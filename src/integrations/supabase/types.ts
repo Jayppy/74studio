@@ -14,13 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      exchange_rates: {
+        Row: {
+          base: string
+          fetched_at: string
+          provider_updated_at: string | null
+          rates: Json
+        }
+        Insert: {
+          base: string
+          fetched_at?: string
+          provider_updated_at?: string | null
+          rates: Json
+        }
+        Update: {
+          base?: string
+          fetched_at?: string
+          provider_updated_at?: string | null
+          rates?: Json
+        }
+        Relationships: []
+      }
       inquiries: {
         Row: {
           budget: string | null
           created_at: string
+          currency: string | null
           deadline: string | null
           description: string
           email: string
+          estimate: Json | null
           id: string
           music_link: string | null
           name: string
@@ -32,9 +55,11 @@ export type Database = {
         Insert: {
           budget?: string | null
           created_at?: string
+          currency?: string | null
           deadline?: string | null
           description: string
           email: string
+          estimate?: Json | null
           id?: string
           music_link?: string | null
           name: string
@@ -46,9 +71,11 @@ export type Database = {
         Update: {
           budget?: string | null
           created_at?: string
+          currency?: string | null
           deadline?: string | null
           description?: string
           email?: string
+          estimate?: Json | null
           id?: string
           music_link?: string | null
           name?: string
@@ -95,6 +122,113 @@ export type Database = {
           slug?: string
           title?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      pricing_items: {
+        Row: {
+          description: string
+          id: string
+          included_units: number
+          kind: string
+          max_units: number
+          name: string
+          options: Json
+          position: number
+          rate: number | null
+          service_key: string
+          unit: string | null
+          updated_at: string
+        }
+        Insert: {
+          description?: string
+          id?: string
+          included_units?: number
+          kind: string
+          max_units?: number
+          name: string
+          options?: Json
+          position?: number
+          rate?: number | null
+          service_key: string
+          unit?: string | null
+          updated_at?: string
+        }
+        Update: {
+          description?: string
+          id?: string
+          included_units?: number
+          kind?: string
+          max_units?: number
+          name?: string
+          options?: Json
+          position?: number
+          rate?: number | null
+          service_key?: string
+          unit?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_items_service_key_fkey"
+            columns: ["service_key"]
+            isOneToOne: false
+            referencedRelation: "pricing_services"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
+      pricing_services: {
+        Row: {
+          bundle_discount_percent: number | null
+          bundle_includes: string[] | null
+          inquiry_service: string
+          key: string
+          minimum_charge: number | null
+          name: string
+          position: number
+          summary: string
+          updated_at: string
+        }
+        Insert: {
+          bundle_discount_percent?: number | null
+          bundle_includes?: string[] | null
+          inquiry_service: string
+          key: string
+          minimum_charge?: number | null
+          name: string
+          position?: number
+          summary?: string
+          updated_at?: string
+        }
+        Update: {
+          bundle_discount_percent?: number | null
+          bundle_includes?: string[] | null
+          inquiry_service?: string
+          key?: string
+          minimum_charge?: number | null
+          name?: string
+          position?: number
+          summary?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pricing_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string | null
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: string | null
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string | null
         }
         Relationships: []
       }

@@ -17,6 +17,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as MusicVideosRouteImport } from './routes/music-videos'
 import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SingleReleasePromoRouteImport } from './routes/single-release-promo'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as UgcAdsRouteImport } from './routes/ugc-ads'
@@ -64,6 +65,11 @@ const PortfolioRoute = PortfolioRouteImport.update({
   path: '/portfolio',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SingleReleasePromoRoute = SingleReleasePromoRouteImport.update({
   id: '/single-release-promo',
   path: '/single-release-promo',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/music-videos': typeof MusicVideosRoute
   '/portfolio': typeof PortfolioRoute
+  '/pricing': typeof PricingRoute
   '/single-release-promo': typeof SingleReleasePromoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ugc-ads': typeof UgcAdsRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/music-videos': typeof MusicVideosRoute
   '/portfolio': typeof PortfolioRoute
+  '/pricing': typeof PricingRoute
   '/single-release-promo': typeof SingleReleasePromoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ugc-ads': typeof UgcAdsRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/music-videos': typeof MusicVideosRoute
   '/portfolio': typeof PortfolioRoute
+  '/pricing': typeof PricingRoute
   '/single-release-promo': typeof SingleReleasePromoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ugc-ads': typeof UgcAdsRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/music-videos'
     | '/portfolio'
+    | '/pricing'
     | '/single-release-promo'
     | '/sitemap.xml'
     | '/ugc-ads'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/music-videos'
     | '/portfolio'
+    | '/pricing'
     | '/single-release-promo'
     | '/sitemap.xml'
     | '/ugc-ads'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/music-videos'
     | '/portfolio'
+    | '/pricing'
     | '/single-release-promo'
     | '/sitemap.xml'
     | '/ugc-ads'
@@ -211,6 +223,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   MusicVideosRoute: typeof MusicVideosRoute
   PortfolioRoute: typeof PortfolioRoute
+  PricingRoute: typeof PricingRoute
   SingleReleasePromoRoute: typeof SingleReleasePromoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   UgcAdsRoute: typeof UgcAdsRoute
@@ -275,6 +288,13 @@ declare module '@tanstack/react-router' {
       path: '/portfolio'
       fullPath: '/portfolio'
       preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/single-release-promo': {
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   MusicVideosRoute: MusicVideosRoute,
   PortfolioRoute: PortfolioRoute,
+  PricingRoute: PricingRoute,
   SingleReleasePromoRoute: SingleReleasePromoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   UgcAdsRoute: UgcAdsRoute,

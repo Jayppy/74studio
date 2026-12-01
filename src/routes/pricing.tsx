@@ -1,0 +1,245 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { Check, ChevronsUpDown } from "lucide-react";
+import { PageHero, ClosingCta } from "@/components/SiteChrome";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { getPricing } from "@/lib/pricing.functions";
+import { bundleTotal, choiceOptions, convert, defaultSelection, estimate, formatMoney, lineCost, type PriceItem, type PriceService, type Selection } from "@/lib/pricing";
+import { currencyName, useExchangeRates } from "@/lib/use-currency";
+import { pageHead } from "@/lib/site";
+
+const pricingQuery = queryOptions({ queryKey: ["pricing"], queryFn: () => getPricing() });
+
+export const Route = createFileRoute("/pricing")({
+  staticData: { sitemap: true },
+  head: () => pageHead("Our Pricing | Music Video, Animation & Cover Art Rates | 74 Studio", "Transparent pricing for AI, 2D and 3D music videos, visualizers, editing, album cover art and promo content. Build an estimate in your currency.", "/pricing"),
+  loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
+  errorComponent: () => <div className="mx-auto max-w-3xl px-5 py-28 text-center"><h1 className="text-3xl font-bold uppercase">Pricing is unavailable right now</h1><p className="mt-4 text-muted-foreground">Please try again shortly, or <Link to="/contact" className="text-steel">contact us</Link> for a quote.</p></div>,
+  notFoundComponent: () => <p className="p-10">Not found</p>,
+  component: Pricing,
+});
+
+const FX_NOTE = "Prices displayed in your selected currency are estimates based on current exchange rates. Final invoicing may reflect the applicable rate at the time of confirmation.";
+
+function Pricing() {
+  const { data } = useSuspenseQuery(pricingQuery);
+  const fx = useExchangeRates();
+  const [currency, setCurrency] = useState("USD");
+  const services = data.services.filter((s) => !s.bundle_includes?.length);
+  const bundle = data.services.find((s) => s.bundle_includes?.length);
+  const [active, setActive] = useState(services[0]?.key ?? "");
+  const [sels, setSels] = useState<Record<string, Selection>>(() => Object.fromEntries(data.services.map((s) => [s.key, defaultSelection(s)])));
+  const rate = fx.rates[currency];
+  const money = (usd: number) => formatMoney(convert(usd, rate), currency);
+  const service = services.find((s) => s.key === active);
+
+  const settings = data.settings;
+  const faqs: [string, string][] = [
+    ["How does 74 STUDIO calculate project prices?", "Each service is built from production stages. Every stage has its own rate, and runtime, scene and character counts, complexity and add-ons adjust the total. The calculator adds these up for you."],
+    ["Can I pay in my local currency?", "You can view estimates in your local currency here. The currency you are invoiced in is confirmed with your quotation."],
+    ["Can I request only certain production stages?", "Yes. Untick the stages you don't need and the estimate updates. We'll confirm whether the remaining stages work on their own."],
+    ["What happens if I already have a storyboard or character designs?", "Remove those stages from your estimate and mention what you have in your inquiry. We review your materials before quoting."],
+    ["Can I request a custom project?", "Yes. Choose Custom Project on the contact form and describe what you have in mind."],
+    ["Are revisions included?", settings["revision_policy"] || "Revision rounds are agreed per project and stated in your quotation."],
+    ["How does project runtime affect the price?", "Longer runtimes need more production, so runtime is priced per unit beyond what's included in the base stages."],
+    ["How do I receive a final quotation?", "Send your estimate through the contact form. We review the scope personally and reply with a confirmed quotation."],
+    ["Are the displayed currency conversions final invoice amounts?", FX_NOTE],
+  ];
+  if (settings["turnaround_policy"]) faqs.push(["How long does a project take?", settings["turnaround_policy"]]);
+  if (settings["payment_terms"]) faqs.push(["What are the payment terms?", settings["payment_terms"]]);
+
+  return (
+    <>
+      <PageHero eyebrow="Our pricing" title={<>Transparent rates.<br />Premium work.</>}>
+        <p>Every visual project has its own creative requirements. Explore our production stages, understand what goes into each service, and build a project investment that matches your vision.</p>
+        <p className="mt-4 text-base text-muted-foreground">Your final investment depends on project scope, production complexity, runtime, assets and deliverables. Estimates here are a starting point, confirmed in your personal quotation.</p>
+      </PageHero>
+
+      <section className="sticky top-[var(--header-h,0px)] z-30 border-y border-border bg-background/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0" role="tablist" aria-label="Services">
+            {services.map((s) => (
+              <button key={s.key} role="tab" aria-selected={s.key === active} onClick={() => setActive(s.key)}
+                className="shrink-0 rounded-sm border border-border px-3 py-2 font-display text-xs font-semibold uppercase tracking-wider text-foreground/80 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground">
+                {s.name}
+              </button>
+            ))}
+          </div>
+          <CurrencyPicker value={currency} onChange={setCurrency} codes={Object.keys(fx.rates)} />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-14">
+        <p className="text-sm text-muted-foreground">{fx.error ? "Live exchange rates are unavailable right now, so prices are shown in US Dollars." : fx.updated ? `Exchange rates last updated ${fx.updated}. ${FX_NOTE}` : FX_NOTE}</p>
+        {service && <ServiceCalc key={service.key} service={service} sel={sels[service.key] ?? {}} money={money} currency={currency}
+          setSel={(s) => setSels((all) => ({ ...all, [service.key]: s }))} />}
+      </section>
+
+      {bundle && <BundleSection bundle={bundle} all={data.services} sels={sels} money={money} currency={currency} />}
+
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-3xl px-5 py-20">
+          <h2 className="text-3xl font-bold uppercase md:text-5xl"><span className="text-chrome">Frequently asked</span></h2>
+          <Accordion type="single" collapsible className="mt-8">
+            {faqs.map(([q, a]) => (
+              <AccordionItem key={q} value={q}>
+                <AccordionTrigger className="text-left font-display text-base font-semibold">{q}</AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+      <ClosingCta title="Ready to build your project?" cta="Start a project" />
+    </>
+  );
+}
+
+function CurrencyPicker({ value, onChange, codes }: { value: string; onChange: (c: string) => void; codes: string[] }) {
+  const [open, setOpen] = useState(false);
+  const list = useMemo(() => [...codes].sort().map((c) => ({ c, n: currencyName(c) })), [codes]);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button type="button" role="combobox" aria-expanded={open} aria-label="Display currency" className="flex min-w-[220px] items-center justify-between gap-2 rounded-md border border-input bg-card px-4 py-2.5 text-sm hover:border-steel">
+          <span><span className="font-semibold">{value}</span> · {currencyName(value)}</span><ChevronsUpDown className="h-4 w-4 opacity-60" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent className="w-[280px] p-0" align="end">
+        <Command>
+          <CommandInput placeholder="Search currency…" />
+          <CommandList>
+            <CommandEmpty>No currency found.</CommandEmpty>
+            {list.map(({ c, n }) => (
+              <CommandItem key={c} value={`${c} ${n}`} onSelect={() => { onChange(c); setOpen(false); }}>
+                <Check className={`mr-2 h-4 w-4 ${c === value ? "opacity-100" : "opacity-0"}`} /><span className="font-semibold">{c}</span><span className="ml-2 truncate text-muted-foreground">{n}</span>
+              </CommandItem>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function Price({ v, money }: { v: number | null; money: (n: number) => string }) {
+  return v == null ? <span className="text-sm text-muted-foreground">Quoted on request</span> : <span className="font-semibold text-foreground">{money(v)}</span>;
+}
+
+function summarise(service: PriceService, sel: Selection) {
+  return service.items.filter((i) => {
+    const v = sel[i.id];
+    return i.kind === "choice" || (i.kind === "quantity" ? (typeof v === "number" && v > 0) : !!v);
+  }).map((i) => {
+    const v = sel[i.id];
+    if (i.kind === "quantity") return `${i.name}: ${v}`;
+    if (i.kind === "choice") return `${i.name}: ${choiceOptions(i)[typeof v === "number" ? v : 0]?.label ?? ""}`;
+    return i.name;
+  }).join("; ");
+}
+
+function ServiceCalc({ service, sel, setSel, money, currency }: { service: PriceService; sel: Selection; setSel: (s: Selection) => void; money: (n: number) => string; currency: string }) {
+  const set = (id: string, v: boolean | number) => setSel({ ...sel, [id]: v });
+  const est = estimate(service, sel);
+  const by = (k: PriceItem["kind"]) => service.items.filter((i) => i.kind === k);
+  return (
+    <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="min-w-0">
+        <h2 className="text-3xl font-bold uppercase md:text-5xl"><span className="text-chrome">{service.name}</span></h2>
+        <p className="mt-3 max-w-2xl text-foreground/85">{service.summary}</p>
+
+        <h3 className="eyebrow mt-10">Production workflow</h3>
+        <ol className="mt-4 divide-y divide-border rounded-lg border border-border bg-card">
+          {by("stage").map((i, n) => (
+            <li key={i.id}>
+              <label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-4 p-4 hover:bg-steel-soft">
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-[var(--steel)]" checked={!!sel[i.id]} onChange={(e) => set(i.id, e.target.checked)} />
+                <span className="min-w-0"><span className="font-display font-semibold"><span className="mr-2 text-muted-foreground">{String(n + 1).padStart(2, "0")}</span>{i.name}</span><span className="mt-1 block text-sm text-muted-foreground">{i.description}</span></span>
+                <Price v={i.rate} money={money} />
+              </label>
+            </li>
+          ))}
+        </ol>
+
+        {by("quantity").length > 0 && <>
+          <h3 className="eyebrow mt-10">Runtime and scope</h3>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {by("quantity").map((i) => (
+              <label key={i.id} className="block rounded-lg border border-border bg-card p-4">
+                <span className="font-display text-sm font-semibold uppercase">{i.name}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{i.rate == null ? "Rate quoted on request" : `${money(i.rate)} per ${i.unit ?? "unit"}`}{i.included_units ? ` · ${i.included_units} included` : ""}</span>
+                <input type="number" min={0} max={i.max_units} value={Number(sel[i.id] ?? 0)} onChange={(e) => set(i.id, Math.min(i.max_units, Math.max(0, Number(e.target.value) || 0)))}
+                  className="mt-3 w-full rounded-md border border-input bg-background px-3 py-2 focus:border-steel" />
+              </label>
+            ))}
+          </div>
+        </>}
+
+        {by("choice").length > 0 && <>
+          <h3 className="eyebrow mt-10">Complexity</h3>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {by("choice").map((i) => (
+              <label key={i.id} className="block rounded-lg border border-border bg-card p-4">
+                <span className="font-display text-sm font-semibold uppercase">{i.name}</span>
+                <select value={Number(sel[i.id] ?? 0)} onChange={(e) => set(i.id, Number(e.target.value))} className="mt-3 w-full rounded-md border border-input bg-background px-3 py-2 focus:border-steel">
+                  {choiceOptions(i).map((o, k) => <option key={o.label} value={k}>{o.label}{o.rate != null ? ` (+${money(o.rate)})` : ""}</option>)}
+                </select>
+              </label>
+            ))}
+          </div>
+        </>}
+
+        {by("addon").length > 0 && <>
+          <h3 className="eyebrow mt-10">Optional add-ons</h3>
+          <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-card">
+            {by("addon").map((i) => (
+              <li key={i.id}><label className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 p-4 hover:bg-steel-soft">
+                <input type="checkbox" className="h-4 w-4 accent-[var(--steel)]" checked={!!sel[i.id]} onChange={(e) => set(i.id, e.target.checked)} />
+                <span className="font-display font-semibold">{i.name}</span><Price v={i.rate} money={money} />
+              </label></li>
+            ))}
+          </ul>
+        </>}
+      </div>
+
+      <aside className="lg:sticky lg:top-48 lg:self-start">
+        <div className="rounded-lg border border-steel/50 bg-card p-6 shadow-card" aria-live="polite">
+          <p className="eyebrow">Estimated investment</p>
+          <p className="mt-3 text-4xl font-bold" data-testid="estimate-total">{est.total > 0 ? money(est.total) : "—"}</p>
+          {est.minimumApplied && <p className="mt-2 text-xs text-muted-foreground">Minimum project charge applied.</p>}
+          {est.unpriced > 0 && <p className="mt-2 text-sm text-muted-foreground">{est.unpriced} selected item{est.unpriced > 1 ? "s are" : " is"} quoted on request and not included yet.</p>}
+          <p className="mt-3 text-xs text-muted-foreground">An estimate, not a binding quotation. We confirm scope and final price personally.</p>
+          <Link to="/contact" search={{ service: service.inquiry_service, currency, estimate: Math.round(est.total * 100) / 100, display: est.total > 0 ? money(est.total) : "Quote on request", items: summarise(service, sel).slice(0, 1500) }} className="btn-chrome mt-6 w-full">
+            Request this quote
+          </Link>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function BundleSection({ bundle, all, sels, money, currency }: { bundle: PriceService; all: PriceService[]; sels: Record<string, Selection>; money: (n: number) => string; currency: string }) {
+  const parts = (bundle.bundle_includes ?? []).map((k) => all.find((s) => s.key === k)).filter((s): s is PriceService => !!s);
+  const totals = parts.map((p) => estimate(p, sels[p.key] ?? defaultSelection(p)).total);
+  const total = bundleTotal(totals, bundle.bundle_discount_percent);
+  return (
+    <section className="border-t border-border bg-card">
+      <div className="mx-auto max-w-7xl px-5 py-20">
+        <p className="eyebrow">Package</p>
+        <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl"><span className="text-chrome">{bundle.name}</span></h2>
+        <p className="mt-3 max-w-2xl text-foreground/85">{bundle.summary}</p>
+        <ul className="mt-8 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {parts.map((p, i) => <li key={p.key} className="bg-background p-5"><p className="font-display font-semibold uppercase">{p.name}</p><p className="mt-2 text-sm text-muted-foreground">{(totals[i] ?? 0) > 0 ? money(totals[i] ?? 0) : "Quoted on request"}</p></li>)}
+        </ul>
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-2xl font-bold">{total > 0 ? money(total) : "Quoted on request"}{bundle.bundle_discount_percent ? <span className="ml-3 text-sm font-normal text-muted-foreground">includes {bundle.bundle_discount_percent}% package saving</span> : null}</p>
+          <Link to="/contact" search={{ service: bundle.inquiry_service, currency, estimate: Math.round(total * 100) / 100, display: total > 0 ? money(total) : "Quote on request", items: parts.map((p) => p.name).join("; ") }} className="btn-chrome">Request the package</Link>
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">Package estimate uses your selections for each included service above.</p>
+      </div>
+    </section>
+  );
+}

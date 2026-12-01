@@ -1,0 +1,68 @@
+/** Client-safe pricing types and maths. All rates are stored in the studio base currency (USD). */
+export type PriceOption = { label: string; rate: number | null };
+export type PriceItem = {
+  id: string; kind: "stage" | "quantity" | "choice" | "addon"; name: string; description: string;
+  rate: number | null; unit: string | null; included_units: number; max_units: number; options: PriceOption[];
+};
+export type PriceService = {
+  key: string; name: string; inquiry_service: string; summary: string;
+  minimum_charge: number | null; bundle_includes: string[] | null; bundle_discount_percent: number | null; items: PriceItem[];
+};
+/** Selection per item id: stage/addon = boolean, quantity = units, choice = option index. */
+export type Selection = Record<string, boolean | number>;
+
+export const DEFAULT_CHOICES: PriceOption[] = [
+  { label: "Standard", rate: null }, { label: "Advanced", rate: null }, { label: "Premium", rate: null },
+];
+
+export function choiceOptions(item: PriceItem): PriceOption[] {
+  return item.options.length ? item.options : DEFAULT_CHOICES;
+}
+
+export function defaultSelection(service: PriceService): Selection {
+  const s: Selection = {};
+  for (const i of service.items) s[i.id] = i.kind === "stage" ? true : i.kind === "addon" ? false : i.kind === "quantity" ? i.included_units : 0;
+  return s;
+}
+
+/** Cost of one line in base currency; null when its rate is not set yet. 0 when not selected. */
+export function lineCost(item: PriceItem, sel: Selection): number | null {
+  const v = sel[item.id];
+  if (item.kind === "stage" || item.kind === "addon") return v ? item.rate : 0;
+  if (item.kind === "quantity") {
+    const billable = Math.max(0, (typeof v === "number" ? v : 0) - item.included_units);
+    if (billable === 0) return 0;
+    return item.rate == null ? null : item.rate * billable;
+  }
+  const opt = choiceOptions(item)[typeof v === "number" ? v : 0];
+  return opt ? opt.rate ?? (opt.rate === 0 ? 0 : null) : 0;
+}
+
+export type Estimate = { subtotal: number; total: number; unpriced: number; minimumApplied: boolean };
+
+export function estimate(service: PriceService, sel: Selection): Estimate {
+  let subtotal = 0, unpriced = 0;
+  for (const i of service.items) {
+    const c = lineCost(i, sel);
+    if (c == null) unpriced++; else subtotal += c;
+  }
+  const min = service.minimum_charge ?? 0;
+  const minimumApplied = subtotal > 0 && subtotal < min;
+  return { subtotal, total: minimumApplied ? min : subtotal, unpriced, minimumApplied };
+}
+
+/** Bundle total = sum of included services' full totals minus the bundle discount. */
+export function bundleTotal(parts: number[], discountPercent: number | null): number {
+  const sum = parts.reduce((a, b) => a + b, 0);
+  return sum * (1 - (discountPercent ?? 0) / 100);
+}
+
+/** Always converts from the base amount; never from an already converted figure. */
+export function convert(base: number, rate: number | undefined): number {
+  return base * (rate ?? 1);
+}
+
+export function formatMoney(amount: number, currency: string): string {
+  try { return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount); }
+  catch { return `${amount.toFixed(2)} ${currency}`; }
+}

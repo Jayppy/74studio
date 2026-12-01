@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -10,9 +10,21 @@ import { pageHead, SERVICES, SOCIALS, STUDIO_EMAIL } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
+  validateSearch: (search: Record<string, unknown>): ContactSearch => {
+    const out: ContactSearch = {};
+    const str = (k: string, max: number) => (typeof search[k] === "string" ? String(search[k]).slice(0, max) : undefined);
+    const service = str("service", 200); if (service) out.service = service;
+    const currency = str("currency", 3); if (currency && /^[A-Z]{3}$/.test(currency)) out.currency = currency;
+    const est = Number(search["estimate"]); if (Number.isFinite(est) && est >= 0) out.estimate = est;
+    const display = str("display", 60); if (display) out.display = display;
+    const items = str("items", 1500); if (items) out.items = items;
+    return out;
+  },
   head: () => pageHead("Contact 74 Studio | Start Your Music Video Project", "Tell 74 Studio about your music video, animation, editing or ad project and request a personalized quote.", "/contact"),
   component: Contact,
 });
+
+type ContactSearch = { service?: string; currency?: string; estimate?: number; display?: string; items?: string };
 
 export const contactSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(120),
@@ -33,6 +45,9 @@ function Contact() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const search = Route.useSearch();
+  const [quote, setQuote] = useState(search.estimate != null || search.items ? search : null);
+  const presetService = (SERVICES as readonly string[]).includes(search.service ?? "") ? search.service : "";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -58,6 +73,8 @@ function Contact() {
       budget: parsed.data.budget || null,
       music_link: parsed.data.music_link || null,
       references_text: parsed.data.references_text || null,
+      currency: quote?.currency ?? null,
+      estimate: quote ? { service: quote.service ?? null, base_currency: "USD", base_total: quote.estimate ?? null, display_total: quote.display ?? null, selections: quote.items ?? null, binding: false } : null,
     });
     setBusy(false);
     if (error) {
@@ -65,6 +82,7 @@ function Contact() {
       return;
     }
     form.reset();
+    setQuote(null);
     setSent(true);
     toast.success("Inquiry received. We'll be in touch.");
   }
@@ -92,12 +110,25 @@ function Contact() {
           </div>
         ) : (
           <form onSubmit={onSubmit} noValidate className="grid gap-6 rounded-lg border border-border bg-card p-6 shadow-card sm:grid-cols-2 md:p-10">
+            {quote && (
+              <div className="rounded-md border border-steel/50 bg-background p-5 sm:col-span-2" data-testid="estimate-summary">
+                <p className="eyebrow">Your pricing estimate</p>
+                {quote.service && <p className="mt-2 font-display text-lg font-semibold uppercase">{quote.service}</p>}
+                {quote.display && <p className="mt-1 text-2xl font-bold text-steel">{quote.display}{quote.currency && quote.currency !== "USD" && quote.estimate != null ? <span className="ml-2 text-sm font-normal text-muted-foreground">(≈ ${quote.estimate.toFixed(2)} USD)</span> : null}</p>}
+                {quote.items && <p className="mt-2 text-sm text-muted-foreground">{quote.items}</p>}
+                <p className="mt-3 text-xs text-muted-foreground">This estimate is shared with your inquiry for reference only. We confirm the final scope and price in your quotation.</p>
+                <div className="mt-3 flex flex-wrap gap-4 text-sm">
+                  <Link to="/pricing" className="font-semibold text-steel hover:text-foreground">Change selections</Link>
+                  <button type="button" className="font-semibold text-muted-foreground hover:text-foreground" onClick={() => setQuote(null)}>Remove estimate</button>
+                </div>
+              </div>
+            )}
             <p className="text-sm text-muted-foreground sm:col-span-2">Fields marked * are required. Every inquiry gets a personal reply with a tailored quote.</p>
             <F name="name" label="Name *"><input name="name" className={field} autoComplete="name" /></F>
             <F name="email" label="Email *"><input name="email" type="email" className={field} autoComplete="email" /></F>
             <F name="project_name" label="Artist / Project name"><input name="project_name" className={field} /></F>
             <F name="service" label="Service required *">
-              <select name="service" className={field} defaultValue="">
+              <select name="service" className={field} defaultValue={presetService}>
                 <option value="" disabled>Select a service</option>
                 {SERVICES.map((s) => <option key={s}>{s}</option>)}
               </select>

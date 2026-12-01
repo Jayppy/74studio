@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { bundleTotal, convert, defaultSelection, estimate, type PriceService } from "@/lib/pricing";
+
+const svc: PriceService = {
+  key: "x", name: "X", inquiry_service: "X", summary: "", minimum_charge: 500, bundle_includes: null, bundle_discount_percent: null,
+  items: [
+    { id: "a", kind: "stage", name: "A", description: "", rate: 100, unit: null, included_units: 0, max_units: 1, options: [] },
+    { id: "b", kind: "stage", name: "B", description: "", rate: 300, unit: null, included_units: 0, max_units: 1, options: [] },
+    { id: "q", kind: "quantity", name: "Min", description: "", rate: 200, unit: "minute", included_units: 1, max_units: 10, options: [] },
+    { id: "c", kind: "choice", name: "Cx", description: "", rate: null, unit: null, included_units: 0, max_units: 1, options: [{ label: "Std", rate: 0 }, { label: "Pro", rate: 250 }] },
+    { id: "d", kind: "addon", name: "Add", description: "", rate: null, unit: null, included_units: 0, max_units: 1, options: [] },
+  ],
+};
+
+describe("pricing estimate", () => {
+  it("sums selected stages, applies the minimum charge", () => {
+    expect(estimate(svc, defaultSelection(svc))).toMatchObject({ subtotal: 400, total: 500, minimumApplied: true });
+  });
+  it("removing a stage drops its cost; extra units beyond the included ones are charged", () => {
+    const s = { ...defaultSelection(svc), a: false, q: 3, c: 1 };
+    expect(estimate(svc, s).total).toBe(300 + 400 + 250);
+  });
+  it("an unpriced selected add-on is counted as awaiting quote, not as zero", () => {
+    expect(estimate(svc, { ...defaultSelection(svc), d: true }).unpriced).toBe(1);
+  });
+  it("converts from the base amount and applies bundle discount", () => {
+    expect(convert(100, 1500)).toBe(150000);
+    expect(bundleTotal([100, 300], 10)).toBe(360);
+  });
+});

@@ -3,3 +3,8 @@
 - [x] Preserve service, currency and stage selections when moving between Pricing and Contact.
 - [x] Verify pricing calculations, SEO, currency selection and a real enquiry submission.
 - [x] Check desktop and mobile layouts, then commit the finished work.
+
+# AI project planner
+- [ ] Add a project brief form and AI Gateway service/scope recommendations to Pricing.
+- [ ] Carry the brief and recommended scope into the existing enquiry form.
+- [ ] Test a real recommendation, handoff and mobile layout; save the changes.

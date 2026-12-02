@@ -7,14 +7,22 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { getPricing } from "@/lib/pricing.functions";
-import { bundleTotal, choiceOptions, convert, defaultSelection, estimate, formatMoney, lineCost, type PriceItem, type PriceService, type Selection } from "@/lib/pricing";
-import { currencyName, useExchangeRates } from "@/lib/use-currency";
+import { bundleTotal, choiceOptions, convert, defaultSelection, estimate, formatMoney, selectionFromParam, type PriceItem, type PriceService, type Selection } from "@/lib/pricing";
+import { currencyName, currencySymbol, useExchangeRates } from "@/lib/use-currency";
 import { pageHead } from "@/lib/site";
 
 const pricingQuery = queryOptions({ queryKey: ["pricing"], queryFn: () => getPricing() });
+type PricingSearch = { service?: string; currency?: string; selection?: string };
 
 export const Route = createFileRoute("/pricing")({
   staticData: { sitemap: true },
+  validateSearch: (search: Record<string, unknown>): PricingSearch => {
+    const out: PricingSearch = {};
+    if (typeof search["service"] === "string") out.service = search["service"].slice(0, 80);
+    if (typeof search["currency"] === "string" && /^[A-Z]{3}$/.test(search["currency"])) out.currency = search["currency"];
+    if (typeof search["selection"] === "string") out.selection = search["selection"].slice(0, 8000);
+    return out;
+  },
   head: () => pageHead("Our Pricing | Music Video, Animation & Cover Art Rates | 74 Studio", "Transparent pricing for AI, 2D and 3D music videos, visualizers, editing, album cover art and promo content. Build an estimate in your currency.", "/pricing"),
   loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   errorComponent: () => <div className="mx-auto max-w-3xl px-5 py-28 text-center"><h1 className="text-3xl font-bold uppercase">Pricing is unavailable right now</h1><p className="mt-4 text-muted-foreground">Please try again shortly, or <Link to="/contact" className="text-steel">contact us</Link> for a quote.</p></div>,
@@ -26,14 +34,15 @@ const FX_NOTE = "Prices displayed in your selected currency are estimates based 
 
 function Pricing() {
   const { data } = useSuspenseQuery(pricingQuery);
+  const search = Route.useSearch();
   const fx = useExchangeRates();
-  const [currency, setCurrency] = useState("USD");
+  const [currency, setCurrency] = useState(search.currency ?? "USD");
   const services = data.services.filter((s) => !s.bundle_includes?.length);
   const bundle = data.services.find((s) => s.bundle_includes?.length);
-  const [active, setActive] = useState(services[0]?.key ?? "");
-  const [sels, setSels] = useState<Record<string, Selection>>(() => Object.fromEntries(data.services.map((s) => [s.key, defaultSelection(s)])));
-  const rate = fx.rates[currency];
-  const money = (usd: number) => formatMoney(convert(usd, rate), currency);
+  const [active, setActive] = useState(services.some((s) => s.key === search.service) ? search.service ?? "" : services[0]?.key ?? "");
+  const [sels, setSels] = useState<Record<string, Selection>>(() => Object.fromEntries(data.services.map((s) => [s.key, s.key === search.service ? selectionFromParam(s, search.selection) : defaultSelection(s)])));
+  const rate = currency === "USD" ? 1 : fx.rates[currency];
+  const money = (usd: number) => formatMoney(convert(usd, rate), rate == null ? "USD" : currency);
   const service = services.find((s) => s.key === active);
 
   const settings = data.settings;
@@ -100,12 +109,12 @@ function Pricing() {
 
 function CurrencyPicker({ value, onChange, codes }: { value: string; onChange: (c: string) => void; codes: string[] }) {
   const [open, setOpen] = useState(false);
-  const list = useMemo(() => [...codes].sort().map((c) => ({ c, n: currencyName(c) })), [codes]);
+  const list = useMemo(() => [...codes].sort().map((c) => ({ c, n: currencyName(c), symbol: currencySymbol(c) })), [codes]);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button type="button" role="combobox" aria-expanded={open} aria-label="Display currency" className="flex min-w-[220px] items-center justify-between gap-2 rounded-md border border-input bg-card px-4 py-2.5 text-sm hover:border-steel">
-          <span><span className="font-semibold">{value}</span> · {currencyName(value)}</span><ChevronsUpDown className="h-4 w-4 opacity-60" />
+          <span className="truncate"><span className="font-semibold">{value}</span> · {currencySymbol(value)} · {currencyName(value)}</span><ChevronsUpDown className="h-4 w-4 shrink-0 opacity-60" />
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-[280px] p-0" align="end">
@@ -113,9 +122,9 @@ function CurrencyPicker({ value, onChange, codes }: { value: string; onChange: (
           <CommandInput placeholder="Search currency…" />
           <CommandList>
             <CommandEmpty>No currency found.</CommandEmpty>
-            {list.map(({ c, n }) => (
-              <CommandItem key={c} value={`${c} ${n}`} onSelect={() => { onChange(c); setOpen(false); }}>
-                <Check className={`mr-2 h-4 w-4 ${c === value ? "opacity-100" : "opacity-0"}`} /><span className="font-semibold">{c}</span><span className="ml-2 truncate text-muted-foreground">{n}</span>
+            {list.map(({ c, n, symbol }) => (
+              <CommandItem key={c} value={`${c} ${symbol} ${n}`} onSelect={() => { onChange(c); setOpen(false); }}>
+                <Check className={`mr-2 h-4 w-4 ${c === value ? "opacity-100" : "opacity-0"}`} /><span className="font-semibold">{c} {symbol}</span><span className="ml-2 truncate text-muted-foreground">{n}</span>
               </CommandItem>
             ))}
           </CommandList>
@@ -212,7 +221,7 @@ function ServiceCalc({ service, sel, setSel, money, currency }: { service: Price
           {est.minimumApplied && <p className="mt-2 text-xs text-muted-foreground">Minimum project charge applied.</p>}
           {est.unpriced > 0 && <p className="mt-2 text-sm text-muted-foreground">{est.unpriced} selected item{est.unpriced > 1 ? "s are" : " is"} quoted on request and not included yet.</p>}
           <p className="mt-3 text-xs text-muted-foreground">An estimate, not a binding quotation. We confirm scope and final price personally.</p>
-          <Link to="/contact" search={{ service: service.inquiry_service, currency, estimate: Math.round(est.total * 100) / 100, display: est.total > 0 ? money(est.total) : "Quote on request", items: summarise(service, sel).slice(0, 1500) }} className="btn-chrome mt-6 w-full">
+          <Link to="/contact" search={{ service: service.inquiry_service, service_key: service.key, currency, estimate: Math.round(est.total * 100) / 100, display: est.total > 0 ? money(est.total) : "Quote on request", items: summarise(service, sel).slice(0, 1500), selection: JSON.stringify(sel) }} className="btn-chrome mt-6 w-full">
             Request this quote
           </Link>
         </div>

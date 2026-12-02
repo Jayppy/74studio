@@ -14,17 +14,19 @@ export const Route = createFileRoute("/contact")({
     const out: ContactSearch = {};
     const str = (k: string, max: number) => (typeof search[k] === "string" ? String(search[k]).slice(0, max) : undefined);
     const service = str("service", 200); if (service) out.service = service;
+    const serviceKey = str("service_key", 80); if (serviceKey) out.service_key = serviceKey;
     const currency = str("currency", 3); if (currency && /^[A-Z]{3}$/.test(currency)) out.currency = currency;
     const est = Number(search["estimate"]); if (Number.isFinite(est) && est >= 0) out.estimate = est;
     const display = str("display", 60); if (display) out.display = display;
     const items = str("items", 1500); if (items) out.items = items;
+    const selection = str("selection", 8000); if (selection) out.selection = selection;
     return out;
   },
   head: () => pageHead("Contact 74 Studio | Start Your Music Video Project", "Tell 74 Studio about your music video, animation, editing or ad project and request a personalized quote.", "/contact"),
   component: Contact,
 });
 
-type ContactSearch = { service?: string; currency?: string; estimate?: number; display?: string; items?: string };
+type ContactSearch = { service?: string; service_key?: string; currency?: string; estimate?: number; display?: string; items?: string; selection?: string };
 
 export const contactSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(120),
@@ -114,11 +116,11 @@ function Contact() {
               <div className="rounded-md border border-steel/50 bg-background p-5 sm:col-span-2" data-testid="estimate-summary">
                 <p className="eyebrow">Your pricing estimate</p>
                 {quote.service && <p className="mt-2 font-display text-lg font-semibold uppercase">{quote.service}</p>}
-                {quote.display && <p className="mt-1 text-2xl font-bold text-steel">{quote.display}{quote.currency && quote.currency !== "USD" && quote.estimate != null ? <span className="ml-2 text-sm font-normal text-muted-foreground">(≈ ${quote.estimate.toFixed(2)} USD)</span> : null}</p>}
+                {quote.display && <p className="mt-1 text-2xl font-bold text-steel">{quote.display}{quote.currency && quote.currency !== "USD" && quote.estimate != null && quote.estimate > 0 ? <span className="ml-2 text-sm font-normal text-muted-foreground">(≈ ${quote.estimate.toFixed(2)} USD)</span> : null}</p>}
                 {quote.items && <p className="mt-2 text-sm text-muted-foreground">{quote.items}</p>}
                 <p className="mt-3 text-xs text-muted-foreground">This estimate is shared with your inquiry for reference only. We confirm the final scope and price in your quotation.</p>
                 <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                  <Link to="/pricing" className="font-semibold text-steel hover:text-foreground">Change selections</Link>
+                  <Link to="/pricing" search={quote.service_key ? { service: quote.service_key, ...(quote.currency ? { currency: quote.currency } : {}), ...(quote.selection ? { selection: quote.selection } : {}) } : {}} className="font-semibold text-steel hover:text-foreground">Change selections</Link>
                   <button type="button" className="font-semibold text-muted-foreground hover:text-foreground" onClick={() => setQuote(null)}>Remove estimate</button>
                 </div>
               </div>

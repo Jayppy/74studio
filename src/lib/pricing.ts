@@ -25,6 +25,28 @@ export function defaultSelection(service: PriceService): Selection {
   return s;
 }
 
+/** Restores only valid values for this service; malformed or stale URL state is ignored. */
+export function selectionFromParam(service: PriceService, raw: string | undefined): Selection {
+  const base = defaultSelection(service);
+  if (!raw) return base;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
+    const values = parsed as Record<string, unknown>;
+    for (const item of service.items) {
+      const value = values[item.id];
+      if (item.kind === "stage" || item.kind === "addon") {
+        if (typeof value === "boolean") base[item.id] = value;
+      } else if (item.kind === "quantity") {
+        if (typeof value === "number" && Number.isFinite(value)) base[item.id] = Math.min(item.max_units, Math.max(0, Math.round(value)));
+      } else if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value < choiceOptions(item).length) {
+        base[item.id] = value;
+      }
+    }
+  } catch { /* Ignore invalid shared estimate state. */ }
+  return base;
+}
+
 /** Cost of one line in base currency; null when its rate is not set yet. 0 when not selected. */
 export function lineCost(item: PriceItem, sel: Selection): number | null {
   const v = sel[item.id];

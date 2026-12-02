@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { PricingAdmin } from "@/components/PricingAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
@@ -17,7 +18,7 @@ const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-"
 function Admin() {
   const qc = useQueryClient();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<"posts" | "inquiries">("posts");
+  const [tab, setTab] = useState<"posts" | "inquiries" | "pricing">("posts");
   const [editing, setEditing] = useState<Partial<Post> | null>(null);
 
   useEffect(() => {
@@ -88,9 +89,9 @@ function Admin() {
         <button className="btn-line" onClick={signOut}>Sign out</button>
       </div>
       <div className="mt-8 flex gap-2">
-        {(["posts", "inquiries"] as const).map((t) => (
+        {(["posts", "inquiries", "pricing"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`rounded-sm border px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] ${tab === t ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground"}`}>
-            {t === "posts" ? "Blog articles" : "Project inquiries"}
+            {t === "posts" ? "Blog articles" : t === "inquiries" ? "Project inquiries" : "Pricing rates"}
           </button>
         ))}
       </div>
@@ -129,6 +130,8 @@ function Admin() {
         </div>
       ))}
 
+      {tab === "pricing" && <PricingAdmin />}
+
       {tab === "inquiries" && (
         <ul className="mt-10 space-y-6">
           {inquiries.data?.length === 0 && <li className="text-muted-foreground">No inquiries yet.</li>}
@@ -139,6 +142,10 @@ function Admin() {
                 <p className="eyebrow">{new Date(q.created_at).toLocaleString()}</p>
               </div>
               <p className="eyebrow mt-2">{q.service}{q.project_name ? ` · ${q.project_name}` : ""}{q.deadline ? ` · due ${q.deadline}` : ""}{q.runtime ? ` · ${q.runtime}` : ""}{q.budget ? ` · budget ${q.budget}` : ""}</p>
+              {q.estimate && typeof q.estimate === "object" && !Array.isArray(q.estimate) && <div className="mt-3 rounded-sm border border-border bg-card p-3 text-sm">
+                <p className="font-semibold">Estimate: {typeof q.estimate["display_total"] === "string" ? q.estimate["display_total"] : "Quote on request"}{q.currency ? ` · ${q.currency}` : ""}</p>
+                {typeof q.estimate["selections"] === "string" && <p className="mt-1 text-muted-foreground">{q.estimate["selections"]}</p>}
+              </div>}
               <p className="mt-4 whitespace-pre-line">{q.description}</p>
               {q.music_link && <a href={q.music_link} target="_blank" rel="noreferrer" className="link-steel mt-3 block text-sm">{q.music_link}</a>}
               {q.references_text && <p className="mt-2 text-sm text-muted-foreground">{q.references_text}</p>}

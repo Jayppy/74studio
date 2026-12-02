@@ -29,3 +29,10 @@ export function useExchangeRates(): Fx {
 export function currencyName(code: string): string {
   try { return new Intl.DisplayNames(["en"], { type: "currency" }).of(code) ?? code; } catch { return code; }
 }
+
+export function currencySymbol(code: string): string {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
+      .formatToParts(0).find((part) => part.type === "currency")?.value ?? code;
+  } catch { return code; }
+}

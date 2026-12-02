@@ -13,7 +13,7 @@ describe("Music service inquiries", () => {
     const service = "Complete Single Release Promo Content (Cover Art + Music Video + Short Promo Visualizer)";
     expect(contactSchema.parse({ ...inquiry, service }).service).toBe(service);
   });
-  it.each(["AI Music Video", "2D Animation", "3D Music Video", "Lyric Video", "Short-Form/Long-Form Editing", "UGC/Product Ads", "Custom Project"])("preserves the existing %s option", (service) => {
+  it.each(["AI Music Video", "2D Animation", "3D Music Video", "Lyric Video", "Music Visualizer", "Short-Form/Long-Form Editing", "UGC/Product Ads", "Custom Project"])("preserves the existing %s option", (service) => {
     expect(SERVICES).toContain(service);
     expect(contactSchema.parse({ ...inquiry, service }).service).toBe(service);
   });

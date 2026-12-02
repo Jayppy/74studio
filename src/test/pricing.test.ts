@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bundleTotal, convert, defaultSelection, estimate, type PriceService } from "@/lib/pricing";
+import { bundleTotal, convert, defaultSelection, estimate, selectionFromParam, type PriceService } from "@/lib/pricing";
 
 const svc: PriceService = {
   key: "x", name: "X", inquiry_service: "X", summary: "", minimum_charge: 500, bundle_includes: null, bundle_discount_percent: null,
@@ -26,5 +26,11 @@ describe("pricing estimate", () => {
   it("converts from the base amount and applies bundle discount", () => {
     expect(convert(100, 1500)).toBe(150000);
     expect(bundleTotal([100, 300], 10)).toBe(360);
+  });
+  it("restores valid shared selections and ignores malformed or out-of-range values", () => {
+    const restored = selectionFromParam(svc, JSON.stringify({ a: false, q: 99, c: 1, d: true }));
+    expect(restored).toMatchObject({ a: false, q: 10, c: 1, d: true });
+    expect(selectionFromParam(svc, "not json")).toEqual(defaultSelection(svc));
+    expect(selectionFromParam(svc, JSON.stringify({ a: "no", c: 20 }))).toEqual(defaultSelection(svc));
   });
 });

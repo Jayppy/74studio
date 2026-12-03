@@ -69,7 +69,8 @@ export function estimate(service: PriceService, sel: Selection): Estimate {
     if (c == null) unpriced++; else subtotal += c;
   }
   const min = service.minimum_charge ?? 0;
-  const minimumApplied = subtotal > 0 && subtotal < min;
+  const hasSelectedStage = service.items.some((i) => i.kind === "stage" && sel[i.id] === true);
+  const minimumApplied = (subtotal > 0 || (hasSelectedStage && unpriced === 0)) && subtotal < min;
   return { subtotal, total: minimumApplied ? min : subtotal, unpriced, minimumApplied };
 }
 

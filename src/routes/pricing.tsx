@@ -10,6 +10,9 @@ import { getPricing } from "@/lib/pricing.functions";
 import { bundleTotal, choiceOptions, convert, defaultSelection, estimate, formatMoney, selectionFromParam, type PriceItem, type PriceService, type Selection } from "@/lib/pricing";
 import { currencyName, currencySymbol, useExchangeRates } from "@/lib/use-currency";
 import { pageHead } from "@/lib/site";
+import { ProjectPlanner } from "@/components/ProjectPlanner";
+import { useCampaign } from "@/components/Festive";
+import { seasonalEstimate } from "@/lib/campaign";
 
 const pricingQuery = queryOptions({ queryKey: ["pricing"], queryFn: () => getPricing() });
 type PricingSearch = { service?: string; currency?: string; selection?: string };
@@ -36,6 +39,7 @@ function Pricing() {
   const { data } = useSuspenseQuery(pricingQuery);
   const search = Route.useSearch();
   const fx = useExchangeRates();
+  const campaign = useCampaign();
   const [currency, setCurrency] = useState(search.currency ?? "USD");
   const services = data.services.filter((s) => !s.bundle_includes?.length);
   const bundle = data.services.find((s) => s.bundle_includes?.length);
@@ -67,6 +71,8 @@ function Pricing() {
         <p className="mt-4 text-base text-muted-foreground">Your final investment depends on project scope, production complexity, runtime, assets and deliverables. Estimates here are a starting point, confirmed in your personal quotation.</p>
       </PageHero>
 
+      <ProjectPlanner />
+
       <section className="sticky top-[var(--header-h,0px)] z-30 border-y border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
           <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0" role="tablist" aria-label="Services">
@@ -84,10 +90,10 @@ function Pricing() {
       <section className="mx-auto max-w-7xl px-5 py-14">
         <p className="text-sm text-muted-foreground">{fx.error ? "Live exchange rates are unavailable right now, so prices are shown in US Dollars." : fx.updated ? `Exchange rates last updated ${fx.updated}. ${FX_NOTE}` : FX_NOTE}</p>
         {service && <ServiceCalc key={service.key} service={service} sel={sels[service.key] ?? {}} money={money} currency={currency}
-          setSel={(s) => setSels((all) => ({ ...all, [service.key]: s }))} />}
+          now={campaign.now} setSel={(s) => setSels((all) => ({ ...all, [service.key]: s }))} />}
       </section>
 
-      {bundle && <BundleSection bundle={bundle} all={data.services} sels={sels} money={money} currency={currency} />}
+      {bundle && <BundleSection bundle={bundle} all={data.services} sels={sels} money={money} currency={currency} now={campaign.now} />}
 
       <section className="border-t border-border">
         <div className="mx-auto max-w-3xl px-5 py-20">
@@ -150,17 +156,20 @@ function summarise(service: PriceService, sel: Selection) {
   }).join("; ");
 }
 
-function ServiceCalc({ service, sel, setSel, money, currency }: { service: PriceService; sel: Selection; setSel: (s: Selection) => void; money: (n: number) => string; currency: string }) {
+function ServiceCalc({ service, sel, setSel, money, currency, now }: { service: PriceService; sel: Selection; setSel: (s: Selection) => void; money: (n: number) => string; currency: string; now: number | null }) {
   const set = (id: string, v: boolean | number) => setSel({ ...sel, [id]: v });
   const est = estimate(service, sel);
+  const offer = seasonalEstimate(est.total, now);
   const by = (k: PriceItem["kind"]) => service.items.filter((i) => i.kind === k);
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div className="min-w-0">
         <h2 className="text-3xl font-bold uppercase md:text-5xl"><span className="text-chrome">{service.name}</span></h2>
         <p className="mt-3 max-w-2xl text-foreground/85">{service.summary}</p>
+        {service.minimum_charge != null && <p className="mt-4 text-sm text-steel">Minimum project charge: {money(service.minimum_charge)}{offer.percent > 0 ? ` · ${money(seasonalEstimate(service.minimum_charge, now).total)} with the seasonal offer` : ""}</p>}
 
         <h3 className="eyebrow mt-10">Production workflow</h3>
+        <p className="mt-2 text-xs text-muted-foreground">Original rates below. Any seasonal saving is applied once to your estimated investment.</p>
         <ol className="mt-4 divide-y divide-border rounded-lg border border-border bg-card">
           {by("stage").map((i, n) => (
             <li key={i.id}>
@@ -217,9 +226,11 @@ function ServiceCalc({ service, sel, setSel, money, currency }: { service: Price
       <aside className="lg:sticky lg:top-48 lg:self-start">
         <div className="rounded-lg border border-steel/50 bg-card p-6 shadow-card" aria-live="polite">
           <p className="eyebrow">Estimated investment</p>
-          <p className="mt-3 text-4xl font-bold" data-testid="estimate-total">{est.total > 0 ? money(est.total) : "—"}</p>
+          {offer.percent > 0 && est.total > 0 && <p className="mt-3 text-sm text-muted-foreground">Original estimate <span className="line-through">{money(est.total)}</span></p>}
+          <p className="mt-3 break-words text-4xl font-bold" data-testid="estimate-total">{est.total > 0 ? money(offer.total) : "Quoted on request"}</p>
+          {offer.percent > 0 && est.total > 0 && <p className="mt-2 text-sm font-semibold text-steel">10% Christmas & New Year saving · confirmed in your quotation</p>}
           {est.minimumApplied && <p className="mt-2 text-xs text-muted-foreground">Minimum project charge applied.</p>}
-          {est.unpriced > 0 && <p className="mt-2 text-sm text-muted-foreground">{est.unpriced} selected item{est.unpriced > 1 ? "s are" : " is"} quoted on request and not included yet.</p>}
+          {est.unpriced > 0 && <p className="mt-2 text-sm text-muted-foreground">Partial estimate: {est.unpriced} selected item{est.unpriced > 1 ? "s are" : " is"} quoted on request and not included yet.</p>}
           <p className="mt-3 text-xs text-muted-foreground">An estimate, not a binding quotation. We confirm scope and final price personally.</p>
           <Link to="/contact" search={{ service: service.inquiry_service, service_key: service.key, currency, estimate: Math.round(est.total * 100) / 100, display: est.total > 0 ? money(est.total) : "Quote on request", items: summarise(service, sel).slice(0, 1500), selection: JSON.stringify(sel) }} className="btn-chrome mt-6 w-full">
             Request this quote
@@ -230,10 +241,11 @@ function ServiceCalc({ service, sel, setSel, money, currency }: { service: Price
   );
 }
 
-function BundleSection({ bundle, all, sels, money, currency }: { bundle: PriceService; all: PriceService[]; sels: Record<string, Selection>; money: (n: number) => string; currency: string }) {
+function BundleSection({ bundle, all, sels, money, currency, now }: { bundle: PriceService; all: PriceService[]; sels: Record<string, Selection>; money: (n: number) => string; currency: string; now: number | null }) {
   const parts = (bundle.bundle_includes ?? []).map((k) => all.find((s) => s.key === k)).filter((s): s is PriceService => !!s);
   const totals = parts.map((p) => estimate(p, sels[p.key] ?? defaultSelection(p)).total);
   const total = bundleTotal(totals, bundle.bundle_discount_percent);
+  const offer = seasonalEstimate(total, now);
   return (
     <section className="border-t border-border bg-card">
       <div className="mx-auto max-w-7xl px-5 py-20">
@@ -244,7 +256,7 @@ function BundleSection({ bundle, all, sels, money, currency }: { bundle: PriceSe
           {parts.map((p, i) => <li key={p.key} className="bg-background p-5"><p className="font-display font-semibold uppercase">{p.name}</p><p className="mt-2 text-sm text-muted-foreground">{(totals[i] ?? 0) > 0 ? money(totals[i] ?? 0) : "Quoted on request"}</p></li>)}
         </ul>
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-2xl font-bold">{total > 0 ? money(total) : "Quoted on request"}{bundle.bundle_discount_percent ? <span className="ml-3 text-sm font-normal text-muted-foreground">includes {bundle.bundle_discount_percent}% package saving</span> : null}</p>
+          <p className="text-2xl font-bold">{offer.percent > 0 && total > 0 && <span className="mr-3 text-sm font-normal text-muted-foreground line-through">{money(total)}</span>}{total > 0 ? money(offer.total) : "Quoted on request"}{offer.percent > 0 && <span className="ml-3 text-sm text-steel">10% seasonal saving</span>}{bundle.bundle_discount_percent ? <span className="ml-3 text-sm font-normal text-muted-foreground">includes {bundle.bundle_discount_percent}% package saving</span> : null}</p>
           <Link to="/contact" search={{ service: bundle.inquiry_service, currency, estimate: Math.round(total * 100) / 100, display: total > 0 ? money(total) : "Quote on request", items: parts.map((p) => p.name).join("; ") }} className="btn-chrome">Request the package</Link>
         </div>
         <p className="mt-4 text-xs text-muted-foreground">Package estimate uses your selections for each included service above.</p>

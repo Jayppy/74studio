@@ -1,0 +1,759 @@
+[
+  {
+    "key": "3d_music_video",
+    "name": "3D Music Videos",
+    "minimum_charge": 600,
+    "scope": "Starter: 1 character, 1 environment, 1 minute and 3 scenes.",
+    "items": [
+      {
+        "name": "Creative Discovery",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Creative Discovery for the agreed project scope."
+      },
+      {
+        "name": "Creative Direction and Treatment",
+        "kind": "stage",
+        "rate": 35,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Creative Direction and Treatment for the agreed project scope."
+      },
+      {
+        "name": "Story and Storyboarding",
+        "kind": "stage",
+        "rate": 55,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Story and Storyboarding for the agreed project scope."
+      },
+      {
+        "name": "3D Modeling and Asset Creation",
+        "kind": "stage",
+        "rate": 120,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "3D Modeling and Asset Creation for the agreed project scope."
+      },
+      {
+        "name": "Texturing and Materials",
+        "kind": "stage",
+        "rate": 55,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Texturing and Materials for the agreed project scope."
+      },
+      {
+        "name": "Environment and Lighting",
+        "kind": "stage",
+        "rate": 65,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Environment and Lighting for the agreed project scope."
+      },
+      {
+        "name": "3D Animation Production",
+        "kind": "stage",
+        "rate": 140,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "3D Animation Production for the agreed project scope."
+      },
+      {
+        "name": "Rendering and Compositing",
+        "kind": "stage",
+        "rate": 65,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Rendering and Compositing for the agreed project scope."
+      },
+      {
+        "name": "Editing and Sound Synchronisation",
+        "kind": "stage",
+        "rate": 35,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Editing and Sound Synchronisation for the agreed project scope."
+      },
+      {
+        "name": "Quality Control and Delivery",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Quality Control and Delivery for the agreed project scope."
+      },
+      {
+        "name": "Characters",
+        "kind": "quantity",
+        "rate": 75,
+        "included_units": 1,
+        "max_units": 20,
+        "unit": "character",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Environments",
+        "kind": "quantity",
+        "rate": 60,
+        "included_units": 1,
+        "max_units": 20,
+        "unit": "environment",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Scenes",
+        "kind": "quantity",
+        "rate": 25,
+        "included_units": 3,
+        "max_units": 20,
+        "unit": "scene",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Final runtime",
+        "kind": "quantity",
+        "rate": 150,
+        "included_units": 1,
+        "max_units": 20,
+        "unit": "minute",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Visual complexity",
+        "kind": "choice",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [
+          {
+            "label": "Standard",
+            "rate": 0
+          },
+          {
+            "label": "Advanced",
+            "rate": 75
+          },
+          {
+            "label": "Premium",
+            "rate": 150
+          }
+        ],
+        "description": "One project-level surcharge for the selected complexity."
+      },
+      {
+        "name": "Animation complexity",
+        "kind": "choice",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [
+          {
+            "label": "Standard",
+            "rate": 0
+          },
+          {
+            "label": "Advanced",
+            "rate": 100
+          },
+          {
+            "label": "Premium",
+            "rate": 200
+          }
+        ],
+        "description": "One project-level surcharge for the selected complexity."
+      }
+    ]
+  },
+  {
+    "key": "visualizer",
+    "name": "Music Visualizers",
+    "minimum_charge": 120,
+    "scope": "Starter runtime: 3 minutes.",
+    "items": [
+      {
+        "name": "Music Analysis",
+        "kind": "stage",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Music Analysis for the agreed project scope."
+      },
+      {
+        "name": "Creative Concept Development",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Creative Concept Development for the agreed project scope."
+      },
+      {
+        "name": "Visual Design and Art Direction",
+        "kind": "stage",
+        "rate": 20,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Visual Design and Art Direction for the agreed project scope."
+      },
+      {
+        "name": "Graphic and Asset Creation",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Graphic and Asset Creation for the agreed project scope."
+      },
+      {
+        "name": "Motion Graphics Production",
+        "kind": "stage",
+        "rate": 30,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Motion Graphics Production for the agreed project scope."
+      },
+      {
+        "name": "Audio Synchronisation",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Audio Synchronisation for the agreed project scope."
+      },
+      {
+        "name": "Editing and Visual Effects",
+        "kind": "stage",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Editing and Visual Effects for the agreed project scope."
+      },
+      {
+        "name": "Quality Control and Delivery",
+        "kind": "stage",
+        "rate": 5,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Quality Control and Delivery for the agreed project scope."
+      },
+      {
+        "name": "Final runtime",
+        "kind": "quantity",
+        "rate": 20,
+        "included_units": 3,
+        "max_units": 20,
+        "unit": "minute",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Visual style complexity",
+        "kind": "choice",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [
+          {
+            "label": "Standard",
+            "rate": 0
+          },
+          {
+            "label": "Advanced",
+            "rate": 50
+          },
+          {
+            "label": "Premium",
+            "rate": 100
+          }
+        ],
+        "description": "One project-level surcharge for the selected complexity."
+      }
+    ]
+  },
+  {
+    "key": "video_editing",
+    "name": "Music Video Editing and Footage Enhancement",
+    "minimum_charge": 150,
+    "scope": "Starter runtime: 3 minutes.",
+    "items": [
+      {
+        "name": "Footage Review and Assessment",
+        "kind": "stage",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Footage Review and Assessment for the agreed project scope."
+      },
+      {
+        "name": "Editing Direction and Planning",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Editing Direction and Planning for the agreed project scope."
+      },
+      {
+        "name": "Video Assembly and Editing",
+        "kind": "stage",
+        "rate": 35,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Video Assembly and Editing for the agreed project scope."
+      },
+      {
+        "name": "Pacing, Transitions and Refinement",
+        "kind": "stage",
+        "rate": 25,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Pacing, Transitions and Refinement for the agreed project scope."
+      },
+      {
+        "name": "Colour Grading and Footage Enhancement",
+        "kind": "stage",
+        "rate": 25,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Colour Grading and Footage Enhancement for the agreed project scope."
+      },
+      {
+        "name": "Audio Cleanup and Synchronisation",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Audio Cleanup and Synchronisation for the agreed project scope."
+      },
+      {
+        "name": "Titles and Visual Elements",
+        "kind": "stage",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Titles and Visual Elements for the agreed project scope."
+      },
+      {
+        "name": "Quality Control and Delivery",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Quality Control and Delivery for the agreed project scope."
+      },
+      {
+        "name": "Final runtime",
+        "kind": "quantity",
+        "rate": 30,
+        "included_units": 3,
+        "max_units": 20,
+        "unit": "minute",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Additional final formats",
+        "kind": "quantity",
+        "rate": 5,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "format",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      }
+    ]
+  },
+  {
+    "key": "album_cover",
+    "name": "Album Cover Art",
+    "minimum_charge": 75,
+    "scope": "Starter: one original human-designed single cover; no AI-generated artwork.",
+    "items": [
+      {
+        "name": "Creative Brief and Discovery",
+        "kind": "stage",
+        "rate": 5,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Creative Brief and Discovery for the agreed project scope."
+      },
+      {
+        "name": "Concept Development",
+        "kind": "stage",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Concept Development for the agreed project scope."
+      },
+      {
+        "name": "Art Direction and Composition",
+        "kind": "stage",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Art Direction and Composition for the agreed project scope."
+      },
+      {
+        "name": "Illustration and Artwork Design",
+        "kind": "stage",
+        "rate": 25,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Illustration and Artwork Design for the agreed project scope."
+      },
+      {
+        "name": "Typography and Layout",
+        "kind": "stage",
+        "rate": 8,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Typography and Layout for the agreed project scope."
+      },
+      {
+        "name": "Retouching and Visual Effects",
+        "kind": "stage",
+        "rate": 7,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Retouching and Visual Effects for the agreed project scope."
+      },
+      {
+        "name": "Final Preparation and Export",
+        "kind": "stage",
+        "rate": 5,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Final Preparation and Export for the agreed project scope."
+      },
+      {
+        "name": "Quality Control and Delivery",
+        "kind": "stage",
+        "rate": 5,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Quality Control and Delivery for the agreed project scope."
+      },
+      {
+        "name": "Additional concepts",
+        "kind": "quantity",
+        "rate": 25,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "concept",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Additional formats",
+        "kind": "quantity",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "format",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      }
+    ]
+  },
+  {
+    "key": "short_form",
+    "name": "Short-Form Promotional Content",
+    "minimum_charge": 180,
+    "scope": "Starter: 3 promotional videos, maximum 30 seconds per video.",
+    "items": [
+      {
+        "name": "Content Discovery and Planning",
+        "kind": "stage",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Content Discovery and Planning for the agreed project scope."
+      },
+      {
+        "name": "Creative Direction",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Creative Direction for the agreed project scope."
+      },
+      {
+        "name": "Hooks and Script Development",
+        "kind": "stage",
+        "rate": 20,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Hooks and Script Development for the agreed project scope."
+      },
+      {
+        "name": "Video Editing and Assembly",
+        "kind": "stage",
+        "rate": 45,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Video Editing and Assembly for the agreed project scope."
+      },
+      {
+        "name": "Motion Graphics and Captions",
+        "kind": "stage",
+        "rate": 25,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Motion Graphics and Captions for the agreed project scope."
+      },
+      {
+        "name": "Colour and Audio Enhancement",
+        "kind": "stage",
+        "rate": 20,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Colour and Audio Enhancement for the agreed project scope."
+      },
+      {
+        "name": "Platform Formatting and Variations",
+        "kind": "stage",
+        "rate": 25,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Platform Formatting and Variations for the agreed project scope."
+      },
+      {
+        "name": "Quality Control and Delivery",
+        "kind": "stage",
+        "rate": 20,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Quality Control and Delivery for the agreed project scope."
+      },
+      {
+        "name": "Promotional videos",
+        "kind": "quantity",
+        "rate": 45,
+        "included_units": 3,
+        "max_units": 20,
+        "unit": "video",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Additional platform formats",
+        "kind": "quantity",
+        "rate": 10,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "format",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      }
+    ]
+  },
+  {
+    "key": "single_release",
+    "name": "Complete Single Release Promotion",
+    "minimum_charge": 450,
+    "scope": "Starter: one single release campaign, one original human-designed cover artwork, three short-form promotional videos and supporting teaser assets. Paid advertising budgets and ongoing campaign management are excluded.",
+    "items": [
+      {
+        "name": "Release Discovery and Planning",
+        "kind": "stage",
+        "rate": 20,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Release Discovery and Planning for the agreed project scope."
+      },
+      {
+        "name": "Campaign Strategy",
+        "kind": "stage",
+        "rate": 45,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Campaign Strategy for the agreed project scope."
+      },
+      {
+        "name": "Creative Direction",
+        "kind": "stage",
+        "rate": 30,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Creative Direction for the agreed project scope."
+      },
+      {
+        "name": "Single Cover Artwork",
+        "kind": "stage",
+        "rate": 75,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Single Cover Artwork for the agreed project scope."
+      },
+      {
+        "name": "Promotional Concepts and Scripts",
+        "kind": "stage",
+        "rate": 40,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Promotional Concepts and Scripts for the agreed project scope."
+      },
+      {
+        "name": "Short-Form Video Production",
+        "kind": "stage",
+        "rate": 120,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Short-Form Video Production for the agreed project scope."
+      },
+      {
+        "name": "Teasers and Additional Visual Assets",
+        "kind": "stage",
+        "rate": 55,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Teasers and Additional Visual Assets for the agreed project scope."
+      },
+      {
+        "name": "Platform Formatting and Copy Preparation",
+        "kind": "stage",
+        "rate": 30,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Platform Formatting and Copy Preparation for the agreed project scope."
+      },
+      {
+        "name": "Quality Control and Final Delivery",
+        "kind": "stage",
+        "rate": 35,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Quality Control and Final Delivery for the agreed project scope."
+      },
+      {
+        "name": "Promotional videos",
+        "kind": "quantity",
+        "rate": 45,
+        "included_units": 3,
+        "max_units": 20,
+        "unit": "video",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      },
+      {
+        "name": "Additional artwork variations",
+        "kind": "quantity",
+        "rate": 25,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "variation",
+        "options": [],
+        "description": "Only units beyond the included quantity are charged."
+      }
+    ]
+  }
+]

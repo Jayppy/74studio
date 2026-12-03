@@ -37,6 +37,7 @@ export const SERVICES = [
   "UGC/Product Ads",
   "Album Cover Artwork (Non-AI / Human-Designed)",
   "Complete Single Release Promo Content (Cover Art + Music Video + Short Promo Visualizer)",
+  "Complete Single Release Promotion",
   "Custom Project",
 ] as const;
 

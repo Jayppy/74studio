@@ -41,3 +41,7 @@ use the editor.
 - The Discord invite lives once in DISCORD_URL (src/lib/site.ts); the floating chat button, closing CTAs, socials and the contact thank-you all read it, so a new invite is a one-line change.
 - New standalone service offerings use public leaf routes with pageHead and sitemap flags; inquiry options extend SERVICES so dropdown validation and submission stay in sync without changing the stored text format.
 - Seasonal campaigns live in src/components/Festive.tsx + src/lib/campaign.ts + one marked block in src/styles.css, so the campaign can be removed without touching page structure.
+- Project planning uses a server-only AI Gateway stream, validated catalogue-bound output, and durable private usage counters; this keeps paid inference and credentials out of the browser.
+- AI enquiry drafts travel via same-origin session storage referenced by a random ID, not project text in URLs; this keeps briefs out of URL logs until clients submit them.
+- Approved service pricing seeds use a one-time database marker and existing service keys; reruns preserve administrator edits and never touch other service configurations.
+- Public estimates and enquiry summaries apply the shared seasonalEstimate helper to original totals after minimum charges, never to already-discounted values.

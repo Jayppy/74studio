@@ -8,7 +8,7 @@ import { PricingAdmin } from "@/components/PricingAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Studio admin | 74 Studio" }, { name: "description", content: "Manage blog articles and project inquiries." }, { property: "og:title", content: "Studio admin" }, { property: "og:description", content: "Manage blog articles." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Studio admin | 74 Studio" }, { name: "description", content: "Manage blog articles, pricing and project inquiries for 74 Studio." }, { property: "og:title", content: "Studio admin | 74 Studio" }, { property: "og:description", content: "Manage blog articles, pricing and project inquiries for 74 Studio." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Admin,
 });
 

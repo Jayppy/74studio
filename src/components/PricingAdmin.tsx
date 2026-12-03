@@ -56,7 +56,7 @@ export function PricingAdmin() {
   if (query.error) return <p className="mt-10 text-destructive">Could not load pricing: {query.error.message}</p>;
 
   const service = query.data.services.find((s) => s.key === active) ?? query.data.services[0];
-  const policies = query.data.settings.filter((s) => s.key !== "base_currency");
+  const policies = query.data.settings.filter((s) => ["revision_policy", "turnaround_policy", "payment_terms"].includes(s.key));
 
   return (
     <div className="mt-10">

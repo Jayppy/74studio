@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Studio sign in | 74 Studio" }, { name: "description", content: "Admin sign in for 74 STUDIO." }, { property: "og:title", content: "Studio sign in" }, { property: "og:description", content: "Admin sign in for 74 STUDIO." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Studio sign in | 74 Studio" }, { name: "description", content: "Admin sign in for 74 STUDIO." }, { property: "og:title", content: "Studio sign in | 74 Studio" }, { property: "og:description", content: "Admin sign in for 74 STUDIO." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Auth,
 });
 

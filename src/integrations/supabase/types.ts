@@ -19,19 +19,20 @@ export type Database = {
           base: string
           fetched_at: string
           provider_updated_at: string | null
-          rates: Json
+          rates: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           base: string
           fetched_at?: string
           provider_updated_at?: string | null
-          rates: Json
+          rates: NonNullable<Json>
         }
         Update: {
           base?: string
           fetched_at?: string
           provider_updated_at?: string | null
-          rates?: Json
+          rates?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -52,6 +53,7 @@ export type Database = {
           runtime: string | null
           service: string
         }
+        ComputedFields: never
         Insert: {
           budget?: string | null
           created_at?: string
@@ -99,6 +101,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           cover_url?: string | null
@@ -133,13 +136,14 @@ export type Database = {
           kind: string
           max_units: number
           name: string
-          options: Json
+          options: NonNullable<Json>
           position: number
           rate: number | null
           service_key: string
           unit: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           description?: string
           id?: string
@@ -147,7 +151,7 @@ export type Database = {
           kind: string
           max_units?: number
           name: string
-          options?: Json
+          options?: NonNullable<Json>
           position?: number
           rate?: number | null
           service_key: string
@@ -161,7 +165,7 @@ export type Database = {
           kind?: string
           max_units?: number
           name?: string
-          options?: Json
+          options?: NonNullable<Json>
           position?: number
           rate?: number | null
           service_key?: string
@@ -190,6 +194,7 @@ export type Database = {
           summary: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bundle_discount_percent?: number | null
           bundle_includes?: string[] | null
@@ -220,6 +225,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -232,12 +238,32 @@ export type Database = {
         }
         Relationships: []
       }
+      project_planner_limits: {
+        Row: {
+          bucket: string
+          requests: number
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket: string
+          requests?: number
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          requests?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -255,6 +281,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_project_planner_request: {
+        Args: { client_bucket: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

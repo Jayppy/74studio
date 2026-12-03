@@ -11,7 +11,7 @@ export function useCampaign() {
     return () => clearInterval(id);
   }, []);
   const t = timeLeft(now ?? 0);
-  return { ready: now !== null, ...t, ended: now !== null && t.ended, newYear: now !== null && now >= NEW_YEAR_FROM };
+  return { now, ready: now !== null, ...t, ended: now !== null && t.ended, newYear: now !== null && now >= NEW_YEAR_FROM };
 }
 
 const MSG = "🎄 74 STUDIO CHRISTMAS & NEW YEAR SPECIAL ✨ GET 10% OFF ALL ORDERS 🎁 LIMITED-TIME OFFER — ENDS JANUARY 10, 2027 ✨";

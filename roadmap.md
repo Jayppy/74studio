@@ -5,11 +5,11 @@
 - [x] Check desktop and mobile layouts, then commit the finished work.
 
 # AI project planner
-- [ ] Add a project brief form and AI Gateway service/scope recommendations to Pricing.
-- [ ] Carry the brief and recommended scope into the existing enquiry form.
-- [ ] Test a real recommendation, handoff and mobile layout; save the changes.
+- [x] Add a project brief form and AI Gateway service/scope recommendations to Pricing.
+- [x] Carry the brief and recommended scope into the existing enquiry form.
+- [x] Test a real recommendation, handoff and mobile layout; save the changes.
 
 # Approved service pricing
-- [ ] Populate the six existing services with approved USD stages, minimums, quantities and choices without changing AI/2D rates.
-- [ ] Preserve shared quotation policies and integrate the single seasonal discount into estimates and enquiries.
-- [ ] Verify saved rates, permissions, calculations and desktop/mobile layouts; report publication status.
+- [x] Populate the six existing services with approved USD stages, minimums, quantities and choices without changing AI/2D rates.
+- [x] Preserve shared quotation policies and integrate the single seasonal discount into estimates and enquiries.
+- [x] Verify saved rates, permissions, calculations and desktop/mobile layouts; report publication status.

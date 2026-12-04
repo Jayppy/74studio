@@ -104,7 +104,6 @@ function Contact() {
     toast.success("Inquiry received. We'll be in touch.");
   }
 
-  const F = (props: { name: string; label: string; children: React.ReactNode }) => Field({ ...props, error: errors[props.name] });
 
   return (
     <>
@@ -141,21 +140,21 @@ function Contact() {
               </div>
             )}
             <p className="text-sm text-muted-foreground sm:col-span-2">Fields marked * are required. Every inquiry gets a personal reply with a tailored quote.</p>
-            <F name="name" label="Name *"><input name="name" className={field} autoComplete="name" /></F>
-            <F name="email" label="Email *"><input name="email" type="email" className={field} autoComplete="email" /></F>
-            <F name="project_name" label="Artist / Project name"><input name="project_name" className={field} /></F>
-            <F name="service" label="Service required *">
+            <Field name="name" error={errors["name"]} label="Name *"><input name="name" className={field} autoComplete="name" /></Field>
+            <Field name="email" error={errors["email"]} label="Email *"><input name="email" type="email" className={field} autoComplete="email" /></Field>
+            <Field name="project_name" error={errors["project_name"]} label="Artist / Project name"><input name="project_name" className={field} /></Field>
+            <Field name="service" error={errors["service"]} label="Service required *">
               <select name="service" className={field} defaultValue={presetService}>
                 <option value="" disabled>Select a service</option>
                 {SERVICES.map((s) => <option key={s}>{s}</option>)}
               </select>
-            </F>
-            <F name="deadline" label="Project deadline"><input name="deadline" type="date" className={field} /></F>
-            <F name="runtime" label="Desired runtime"><input name="runtime" placeholder="e.g. 3:20" className={field} /></F>
-            <div className="sm:col-span-2"><F name="budget" label="Budget"><input name="budget" placeholder="e.g. $1,500, under $500, or open to offers" className={field} /></F></div>
-            <div className="sm:col-span-2"><F name="music_link" label="Music link"><input name="music_link" placeholder="https://" className={field} /></F></div>
-            <div className="sm:col-span-2"><F name="references_text" label="Creative references"><textarea name="references_text" rows={3} className={field} /></F></div>
-            <div className="sm:col-span-2"><F name="description" label="Project description *"><textarea name="description" rows={6} className={field} value={description} onChange={(e) => setDescription(e.target.value)} /></F></div>
+            </Field>
+            <Field name="deadline" error={errors["deadline"]} label="Project deadline"><input name="deadline" type="date" className={field} /></Field>
+            <Field name="runtime" error={errors["runtime"]} label="Desired runtime"><input name="runtime" placeholder="e.g. 3:20" className={field} /></Field>
+            <div className="sm:col-span-2"><Field name="budget" error={errors["budget"]} label="Budget"><input name="budget" placeholder="e.g. $1,500, under $500, or open to offers" className={field} /></Field></div>
+            <div className="sm:col-span-2"><Field name="music_link" error={errors["music_link"]} label="Music link"><input name="music_link" placeholder="https://" className={field} /></Field></div>
+            <div className="sm:col-span-2"><Field name="references_text" error={errors["references_text"]} label="Creative references"><textarea name="references_text" rows={3} className={field} /></Field></div>
+            <div className="sm:col-span-2"><Field name="description" error={errors["description"]} label="Project description *"><textarea name="description" rows={6} className={field} value={description} onChange={(e) => setDescription(e.target.value)} /></Field></div>
             <div className="sm:col-span-2"><button type="submit" disabled={busy} className="btn-chrome disabled:opacity-60">{busy ? "Sending…" : "Request a quote"}</button></div>
           </form>
         )}

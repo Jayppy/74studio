@@ -100,3 +100,10 @@ export function ContactPromo() {
     </div>
   );
 }
+
+/** Hanging string of glowing bulbs under the site header for the campaign period. */
+export function FestiveGarland() {
+  const c = useCampaign();
+  if (c.ended) return null;
+  return <div className="festive-garland" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <span key={i} style={{ animationDelay: `${(i % 7) * 0.35}s` }} />)}</div>;
+}

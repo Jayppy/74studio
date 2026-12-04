@@ -14,6 +14,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
 import { FloatingDiscord } from "@/components/DiscordButton";
+import { FestiveGarland } from "@/components/Festive";
+import { ProjectPopup } from "@/components/ProjectPopup";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/74-studio-logo.webp";
@@ -172,11 +174,13 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SiteHeader />
+      <FestiveGarland />
       <main>
         <Outlet />
       </main>
       <SiteFooter />
       <FloatingDiscord />
+      <ProjectPopup />
       <Toaster />
     </QueryClientProvider>
   );

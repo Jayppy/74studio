@@ -13,3 +13,11 @@
 - [x] Populate the six existing services with approved USD stages, minimums, quantities and choices without changing AI/2D rates.
 - [x] Preserve shared quotation policies and integrate the single seasonal discount into estimates and enquiries.
 - [x] Verify saved rates, permissions, calculations and desktop/mobile layouts; report publication status.
+
+# Video editing page & pricing
+- [ ] Migration for creator enquiry fields
+- [ ] Central editing pricing config + estimate tests
+- [ ] Redesign /video-editing (services, value, workflow, showcases, filtered portfolio, FAQs)
+- [ ] Editing pricing section + estimator on /pricing
+- [ ] Contact form creator fields, conditional music link, admin display
+- [ ] Verify maths, currency, enquiry, mobile; commit

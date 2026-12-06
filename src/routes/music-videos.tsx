@@ -2,15 +2,42 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ProjectGrid, VideoFacade } from "@/components/ProjectGrid";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { PROJECTS, type Category } from "@/lib/portfolio";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
+import nothingLastForeverThumb from "@/assets/nothing-last-forever-thumb.jpg";
 
 export const Route = createFileRoute("/music-videos")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "3D, 2D & AI Music Video Production | 74 Studio",
-      "Music video production for independent artists: cinematic 3D music videos, 2D animated music videos, AI music videos, visualizers and lyric videos.",
+      "3D, 2D & Music Video Production | 74 Studio",
+      "Custom 3D music videos, 2D animated music videos, visualizers, lyric videos and AI-assisted visuals crafted for independent artists worldwide.",
       "/music-videos",
+      "website",
+      {
+        image: nothingLastForeverThumb,
+        imageAlt: "74 Studio — 3D, 2D & Music Video Production",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "Music Video Production",
+          serviceType: "3D, 2D & Animated Music Video Production",
+          url: `${SITE_URL}/music-videos`,
+          provider: { "@id": `${SITE_URL}/#organization` },
+          areaServed: { "@type": "Place", name: "Worldwide" },
+          description:
+            "Full-service music video production including 3D environments, custom 2D animation, lyric videos, visualizers and AI-assisted conceptual visuals.",
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "Music Video Formats",
+            itemListElement: [
+              { "@type": "Offer", itemOffered: { "@type": "Service", name: "3D Music Videos" } },
+              { "@type": "Offer", itemOffered: { "@type": "Service", name: "2D Animation" } },
+              { "@type": "Offer", itemOffered: { "@type": "Service", name: "Lyric Videos" } },
+              { "@type": "Offer", itemOffered: { "@type": "Service", name: "AI Music Videos" } },
+            ],
+          },
+        },
+      },
     ),
   component: MusicVideos,
 });

@@ -19,20 +19,53 @@ import { ProjectPopup } from "@/components/ProjectPopup";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/74-studio-logo.webp";
-import { SITE_NAME, SITE_URL, SOCIALS, STUDIO_EMAIL } from "@/lib/site";
+import {
+  absoluteAssetUrl,
+  DEFAULT_SOCIAL_IMAGE,
+  SITE_NAME,
+  SITE_URL,
+  SOCIALS,
+  STUDIO_EMAIL,
+} from "@/lib/site";
 
-// Sitewide structured data: only facts shown on the site (name, URL, logo, email, social profiles).
+// Sitewide structured data: verified studio facts for search engines and AI systems (SEO & GEO).
 const ORG_JSON_LD = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      "@type": ["Organization", "ProfessionalService"],
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
+      alternateName: "74 STUDIO",
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}${logo}`,
+      logo: absoluteAssetUrl(logo),
+      image: absoluteAssetUrl(DEFAULT_SOCIAL_IMAGE),
       email: STUDIO_EMAIL,
+      description:
+        "Independent creative production studio serving creators, artists and brands worldwide with video editing, 3D and 2D music videos, visualizers, human-designed album artwork and commercial video editing.",
       founder: { "@type": "Person", name: "John Peter" },
+      areaServed: { "@type": "Place", name: "Worldwide" },
+      availableLanguage: ["English"],
+      knowsAbout: [
+        "Video Editing",
+        "YouTube & Long-Form Editing",
+        "Short-Form Social Media Editing",
+        "Podcast & Interview Post-Production",
+        "Gaming & Stream Editing",
+        "3D Music Videos",
+        "2D Animated Music Videos",
+        "Music Visualizers",
+        "Human-Designed Album Cover Artwork",
+        "UGC & Promotional Video Editing",
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        email: STUDIO_EMAIL,
+        url: `${SITE_URL}/contact`,
+        areaServed: "Worldwide",
+        availableLanguage: ["English"],
+      },
       sameAs: SOCIALS.map((s) => s.href),
     },
     {
@@ -115,10 +148,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "74 Studio | Music Videos & Creative Production" },
+      { title: "74 Studio | Creative Video Production & Editing Studio" },
       {
         name: "description",
-        content: "Independent creative studio producing music videos, animation and video editing.",
+        content:
+          "Independent creative studio delivering video editing, music videos, animation, cover art and brand visuals for creators, artists and brands worldwide.",
       },
       { name: "author", content: "74 STUDIO" },
       { name: "theme-color", content: "#2a3440" },
@@ -168,12 +202,16 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      router.invalidate();
-      if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
+    try {
+      const { data } = supabase.auth.onAuthStateChange((event) => {
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        router.invalidate();
+        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      });
+      return () => data.subscription.unsubscribe();
+    } catch {
+      return undefined;
+    }
   }, [router, queryClient]);
 
   return (

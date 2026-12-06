@@ -1,15 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
 import logo from "@/assets/74-studio-logo.webp";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "About 74 Studio | Independent Music Video Studio",
-      "Meet 74 Studio, an independent creative studio led by John Peter, turning music and artistic identity into music videos and visual experiences.",
+      "About 74 Studio | Creative Video Production",
+      "Meet 74 Studio, an independent creative production studio led by John Peter, delivering video editing, music videos and brand visuals worldwide.",
       "/about",
+      "website",
+      {
+        image: logo,
+        imageAlt: "74 STUDIO chrome emblem",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          name: "About 74 Studio",
+          url: `${SITE_URL}/about`,
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          mainEntity: { "@id": `${SITE_URL}/#organization` },
+          description:
+            "74 Studio is an independent creative studio led by founder and creative director John Peter, serving creators, artists and brands worldwide.",
+        },
+      },
     ),
   component: About,
 });

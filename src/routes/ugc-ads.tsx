@@ -2,15 +2,32 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { byCategory, DRIVE_FOLDERS } from "@/lib/portfolio";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
+import mixtrapThumb from "@/assets/mixtrap-thumb.jpg";
 
 export const Route = createFileRoute("/ugc-ads")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "UGC, Product & Real Estate Ad Videos | 74 Studio",
-      "UGC ads, product demos, app and SaaS walkthroughs and real estate promo videos for brands, edited for Meta, TikTok and YouTube.",
+      "UGC, Product & Real Estate Video Ads | 74 Studio",
+      "Direct-response UGC ads, product demos, SaaS walkthroughs and real estate promo videos edited for Meta, TikTok and YouTube campaigns worldwide.",
       "/ugc-ads",
+      "website",
+      {
+        image: mixtrapThumb,
+        imageAlt: "74 Studio — UGC & Commercial Product Video Ads",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "UGC & Product Video Ads",
+          serviceType: "Commercial & Direct-Response Video Editing",
+          url: `${SITE_URL}/ugc-ads`,
+          provider: { "@id": `${SITE_URL}/#organization` },
+          areaServed: { "@type": "Place", name: "Worldwide" },
+          description:
+            "Direct-response UGC ads, product demos, app and SaaS walkthroughs, and real estate promo videos shaped for Meta, TikTok and YouTube.",
+        },
+      },
     ),
   component: Ugc,
 });

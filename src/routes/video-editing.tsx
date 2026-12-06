@@ -14,14 +14,57 @@ import { EditingShowcases } from "@/components/EditingShowcases";
 import { EDITING_SERVICES, EDITING_FAQS } from "@/lib/editing-content";
 import { EDITING_SERVICE } from "@/lib/editing-pricing";
 import { byCategory } from "@/lib/portfolio";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
+import thirtySecondsDemoThumb from "@/assets/thirty-seconds-demo-thumb.jpg";
 export const Route = createFileRoute("/video-editing")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "Video Editing & Content Production for Creators | 74 Studio",
-      "Professional YouTube, short-form, podcast, gaming and promotional video editing. Explore supplied-footage editing services, monthly packages and request a personal quote.",
+      "Video Editing & Content Production | 74 Studio",
+      "YouTube, short-form, podcast, gaming and promotional video editing from your footage. Explore editing packages, monthly plans and request a quote.",
       "/video-editing",
+      "website",
+      {
+        image: thirtySecondsDemoThumb,
+        imageAlt: "74 Studio — Video Editing & Content Production",
+        jsonLd: [
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: "Video Editing & Content Production",
+            serviceType: "Video Editing & Post-Production",
+            url: `${SITE_URL}/video-editing`,
+            provider: { "@id": `${SITE_URL}/#organization` },
+            areaServed: { "@type": "Place", name: "Worldwide" },
+            description:
+              "Supplied-footage video editing for YouTube creators, short-form social channels, podcasts, gaming streams and promotional campaigns.",
+            hasOfferCatalog: {
+              "@type": "OfferCatalog",
+              name: "Video Editing Categories",
+              itemListElement: EDITING_SERVICES.map((service) => ({
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "Service",
+                  name: service.name,
+                  description: service.description,
+                },
+              })),
+            },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: EDITING_FAQS.map(([question, answer]) => ({
+              "@type": "Question",
+              name: question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: answer,
+              },
+            })),
+          },
+        ],
+      },
     ),
   component: Editing,
 });

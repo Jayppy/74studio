@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { PageHero } from "@/components/SiteChrome";
 import { listPublishedPosts } from "@/lib/blog.functions";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
 
 const postsQuery = queryOptions({ queryKey: ["posts"], queryFn: () => listPublishedPosts() });
 
@@ -10,9 +10,21 @@ export const Route = createFileRoute("/blog/")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "Blog: Music Video & Editing Insights | 74 Studio",
-      "Articles on music videos, animation, video editing and visual storytelling from 74 Studio.",
+      "Blog: Video Editing & Music Visuals | 74 Studio",
+      "Articles, production breakdowns and practical guides on video editing, music videos, animation and creative direction from 74 Studio.",
       "/blog",
+      "website",
+      {
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          name: "74 Studio Blog",
+          url: `${SITE_URL}/blog`,
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          publisher: { "@id": `${SITE_URL}/#organization` },
+          inLanguage: "en",
+        },
+      },
     ),
   loader: ({ context }) => context.queryClient.ensureQueryData(postsQuery),
   component: Blog,

@@ -21,29 +21,35 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         const routeId = "/blog/$slug";
         if (isSitemapRouteIncluded(router.routesById[routeId])) {
-          const { publicSupabase } = await import("@/lib/public-supabase");
-          const supabase = publicSupabase();
-          const pageSize = 1000;
-          for (let offset = 0; ;) {
-            const { data, error } = await supabase
-              .from("posts")
-              .select("id, slug, updated_at")
-              .eq("published", true)
-              .order("id")
-              .range(offset, offset + pageSize - 1);
-            if (error) throw error;
-            if (!data || data.length === 0) break;
-            for (const row of data) {
-              const location = router.buildLocation({
-                to: "/blog/$slug",
-                params: { slug: row.slug },
-                search: () => ({}),
-                hash: "",
-              });
-              const path = sitemapPathForLocation(router, location, routeId);
-              if (path) entries.push({ path, lastmod: row.updated_at ?? undefined });
+          try {
+            const { publicSupabase } = await import("@/lib/public-supabase");
+            const supabase = publicSupabase();
+            const pageSize = 1000;
+            for (let offset = 0; ;) {
+              const { data, error } = await supabase
+                .from("posts")
+                .select("id, slug, updated_at")
+                .eq("published", true)
+                .order("id")
+                .range(offset, offset + pageSize - 1);
+              if (error) throw error;
+              if (!data || data.length === 0) break;
+              for (const row of data) {
+                const location = router.buildLocation({
+                  to: "/blog/$slug",
+                  params: { slug: row.slug },
+                  search: () => ({}),
+                  hash: "",
+                });
+                const path = sitemapPathForLocation(router, location, routeId);
+                if (path) entries.push({ path, lastmod: row.updated_at ?? undefined });
+              }
+              offset += data.length;
             }
-            offset += data.length;
+          } catch (err) {
+            if (!(err instanceof Error && err.message.includes("Blog storage is not configured"))) {
+              throw err;
+            }
           }
         }
 

@@ -37,11 +37,78 @@ const slugify = (s: string) =>
     .replace(/^-|-$/g, "")
     .slice(0, 80);
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "image/avif",
+]);
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+async function compressImageToDataUrl(file: File): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Could not read image file."));
+      el.src = objectUrl;
+    });
+    const maxW = 1400;
+    const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+    const width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Image processing is unavailable in this browser.");
+    ctx.drawImage(img, 0, 0, width, height);
+    const webp = canvas.toDataURL("image/webp", 0.84);
+    if (webp.startsWith("data:image/webp")) return webp;
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function uploadCoverImage(file: File): Promise<string> {
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    throw new Error("Choose a JPG, PNG, WebP, GIF, or AVIF image.");
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("Image must be 10 MB or smaller.");
+  }
+  const ext =
+    file.name
+      .split(".")
+      .pop()
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/g, "") || "webp";
+  const path = `covers/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  try {
+    const { error } = await supabase.storage.from("blog-covers").upload(path, file, {
+      cacheControl: "31536000",
+      upsert: false,
+      contentType: file.type,
+    });
+    if (!error) {
+      const { data } = supabase.storage.from("blog-covers").getPublicUrl(path);
+      if (data?.publicUrl) return data.publicUrl;
+    }
+  } catch {
+    /* Fall back to optimized inline image when storage bucket is not configured. */
+  }
+  return compressImageToDataUrl(file);
+}
+
 function Admin() {
   const qc = useQueryClient();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<"posts" | "inquiries" | "pricing">("posts");
   const [editing, setEditing] = useState<Partial<Post> | null>(null);
+  const [uploadingCover, setUploadingCover] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -196,15 +263,90 @@ function Admin() {
                 onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })}
               />
             </label>
-            <label className="block">
-              <span className="eyebrow">Cover image link (optional)</span>
-              <input
-                className={field}
-                placeholder="https://"
-                value={editing.cover_url ?? ""}
-                onChange={(e) => setEditing({ ...editing, cover_url: e.target.value })}
-              />
-            </label>
+            <div className="block">
+              <span className="eyebrow">Cover image (optional)</span>
+              <div className="mt-2 rounded-sm border border-border bg-card p-4">
+                {editing.cover_url ? (
+                  <div className="space-y-4">
+                    <img
+                      src={editing.cover_url}
+                      alt="Blog cover preview"
+                      className="aspect-video w-full max-w-md rounded-sm border border-border object-cover"
+                    />
+                    <div className="flex flex-wrap gap-3">
+                      <label className="btn-line cursor-pointer">
+                        <span>{uploadingCover ? "Uploading…" : "Replace image"}</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                          className="sr-only"
+                          disabled={uploadingCover}
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = "";
+                            if (!file) return;
+                            setUploadingCover(true);
+                            try {
+                              const url = await uploadCoverImage(file);
+                              setEditing((prev) => (prev ? { ...prev, cover_url: url } : prev));
+                              toast.success("Cover image uploaded");
+                            } catch (err) {
+                              toast.error(
+                                err instanceof Error ? err.message : "Could not upload image.",
+                              );
+                            } finally {
+                              setUploadingCover(false);
+                            }
+                          }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        className="btn-line"
+                        disabled={uploadingCover}
+                        onClick={() =>
+                          setEditing((prev) => (prev ? { ...prev, cover_url: null } : prev))
+                        }
+                      >
+                        Remove image
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center justify-center rounded-sm border border-dashed border-border bg-background px-6 py-8 text-center transition hover:border-steel">
+                    <span className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">
+                      {uploadingCover ? "Uploading image…" : "Upload cover image"}
+                    </span>
+                    <span className="mt-2 text-xs text-muted-foreground">
+                      JPG, PNG, WebP, GIF, or AVIF up to 10 MB
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                      className="sr-only"
+                      disabled={uploadingCover}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        setUploadingCover(true);
+                        try {
+                          const url = await uploadCoverImage(file);
+                          setEditing((prev) => (prev ? { ...prev, cover_url: url } : prev));
+                          toast.success("Cover image uploaded");
+                        } catch (err) {
+                          toast.error(
+                            err instanceof Error ? err.message : "Could not upload image.",
+                          );
+                        } finally {
+                          setUploadingCover(false);
+                        }
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
+            </div>
             <label className="block">
               <span className="eyebrow">
                 Article — blank line between paragraphs, start a line with "## " for a heading
@@ -217,13 +359,17 @@ function Admin() {
               />
             </label>
             <div className="flex flex-wrap gap-3">
-              <button className="btn-chrome" onClick={() => save(true)}>
+              <button className="btn-chrome" disabled={uploadingCover} onClick={() => save(true)}>
                 Publish
               </button>
-              <button className="btn-line" onClick={() => save(false)}>
+              <button className="btn-line" disabled={uploadingCover} onClick={() => save(false)}>
                 Save as draft
               </button>
-              <button className="btn-line" onClick={() => setEditing(null)}>
+              <button
+                className="btn-line"
+                disabled={uploadingCover}
+                onClick={() => setEditing(null)}
+              >
                 Cancel
               </button>
             </div>

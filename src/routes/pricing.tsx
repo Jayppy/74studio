@@ -31,7 +31,7 @@ import {
   type Selection,
 } from "@/lib/pricing";
 import { currencyName, currencySymbol, useExchangeRates } from "@/lib/use-currency";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
 import { EditingPricing } from "@/components/EditingPricing";
 import { EDITING_FAQS } from "@/lib/editing-content";
 import { ProjectPlanner } from "@/components/ProjectPlanner";
@@ -40,6 +40,108 @@ import { seasonalEstimate } from "@/lib/campaign";
 
 const pricingQuery = queryOptions({ queryKey: ["pricing"], queryFn: () => getPricing() });
 type PricingSearch = { service?: string; currency?: string; selection?: string };
+
+const PRICING_OFFER_CATALOG = {
+  "@context": "https://schema.org",
+  "@type": "OfferCatalog",
+  name: "74 Studio Production & Video Editing Rates",
+  url: `${SITE_URL}/pricing`,
+  itemListElement: [
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "35",
+      itemOffered: {
+        "@type": "Service",
+        name: "Short-Form Social Media Editing",
+        url: `${SITE_URL}/video-editing`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "110",
+      itemOffered: {
+        "@type": "Service",
+        name: "YouTube & Long-Form Video Editing",
+        url: `${SITE_URL}/video-editing`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "135",
+      itemOffered: {
+        "@type": "Service",
+        name: "Monthly Creator Editing Retainer",
+        url: `${SITE_URL}/video-editing`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "450",
+      itemOffered: {
+        "@type": "Service",
+        name: "2D Animated Music Videos",
+        url: `${SITE_URL}/music-videos`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "600",
+      itemOffered: {
+        "@type": "Service",
+        name: "3D Music Videos",
+        url: `${SITE_URL}/music-videos`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "120",
+      itemOffered: {
+        "@type": "Service",
+        name: "Music Visualizers",
+        url: `${SITE_URL}/music-videos`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "75",
+      itemOffered: {
+        "@type": "Service",
+        name: "Human-Designed Album Cover Art",
+        url: `${SITE_URL}/album-cover-artwork`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "450",
+      itemOffered: {
+        "@type": "Service",
+        name: "Complete Single Release Promotion",
+        url: `${SITE_URL}/single-release-promo`,
+      },
+    },
+  ],
+};
+
+const PRICING_FAQ_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: EDITING_FAQS.map(([question, answer]) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: answer,
+    },
+  })),
+};
 
 export const Route = createFileRoute("/pricing")({
   staticData: { sitemap: true },
@@ -53,9 +155,13 @@ export const Route = createFileRoute("/pricing")({
   },
   head: () =>
     pageHead(
-      "Editing Packages, Music Video & Creative Rates | 74 Studio",
-      "Transparent pricing for AI, 2D and 3D music videos, visualizers, editing, album cover art and promo content. Build an estimate in your currency.",
+      "Video Editing & Production Pricing | 74 Studio",
+      "Transparent rates for video editing, 2D and 3D music videos, visualizers, album cover art and promo content. Build a live estimate in your currency.",
       "/pricing",
+      "website",
+      {
+        jsonLd: [PRICING_OFFER_CATALOG, PRICING_FAQ_JSON_LD],
+      },
     ),
   loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   errorComponent: () => (

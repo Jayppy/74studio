@@ -1,14 +1,28 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/album-cover-artwork")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "Non-AI Album Cover Design & Single Artwork | 74 Studio",
-      "Human-designed album artwork and custom single cover art for independent artists. Original creative direction and professional artwork, without AI-generated imagery.",
+      "Non-AI Album Cover Design & Art | 74 Studio",
+      "Original, 100% human-designed album cover art and custom single artwork for independent musicians. Crafted without AI imagery for streaming releases.",
       "/album-cover-artwork",
+      "website",
+      {
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "Human-Designed Album Cover Artwork",
+          serviceType: "Album & Single Cover Design",
+          url: `${SITE_URL}/album-cover-artwork`,
+          provider: { "@id": `${SITE_URL}/#organization` },
+          areaServed: { "@type": "Place", name: "Worldwide" },
+          description:
+            "Original, human-designed album and single cover artwork crafted without AI-generated imagery for independent artists.",
+        },
+      },
     ),
   component: AlbumCoverArtwork,
 });

@@ -1,21 +1,36 @@
 # 74 STUDIO
 
-> 74 STUDIO is an independent creative studio producing music videos, animation, editing, cover artwork and release promotion for independent artists and brands worldwide. Quotes are personal; pricing is shown in USD with live currency conversion.
+> 74 STUDIO is an independent creative production studio led by John Peter, serving creators, artists, and brands worldwide with video editing, 3D and 2D music videos, visualizers, human-designed album cover art, and commercial ad editing. Quotes are confirmed personally; interactive rates are displayed in USD with live currency conversion.
 
-## Services
-- [3D & AI music videos](https://74-studio.com/music-videos): concept, storyboard, 3D/2D/AI animation, rendering and delivery.
-- [Video editing & footage enhancement](https://74-studio.com/video-editing): assembly edits, colour grading, audio sync.
-- [Album cover artwork](https://74-studio.com/album-cover-artwork): original human-designed covers (not AI generated).
-- [Single release promotion](https://74-studio.com/single-release-promo): cover art, short-form videos and teasers for a release.
-- [UGC & product ads](https://74-studio.com/ugc-ads): short-form promotional content for social platforms.
+## Video Editing & Content Production
+- [Video Editing Services](https://74-studio.com/video-editing): supplied-footage post-production across five categories:
+  1. YouTube & Long-Form Editing: Creator Essential ($110 USD, up to 10 min final / 45 min raw, 1 revision), Creator Studio ($175 USD, up to 15 min final / 90 min raw, 2 revisions), Story-led Production (from $275 USD, 15–30 min custom scope).
+  2. Short-Form & Social Media Editing (Reels, TikTok, Shorts): Essential Edit ($35 USD, 15–30s, 1 revision), Signature Edit ($55 USD, up to 60s, 2 revisions), Advanced Edit (from $85 USD, up to 90s).
+  3. Podcast & Interview Editing: Single-camera episode (from $150 USD), Multi-camera episode (from $225 USD), 3 Vertical Podcast Clips ($90 USD), 5 Vertical Podcast Clips ($140 USD).
+  4. Gaming & Stream Content: Stream Highlight Video (from $125 USD), Gaming Montage (from $150 USD), Stream-to-Short-form Clips (from $35 USD per clip).
+  5. Brand & Promotional Video Editing: Basic Promotional Edit (from $175 USD), Advanced Promotional Edit (from $275 USD), Product & Commercial Editing (custom quote).
+  6. Monthly Creator Retainers: Creator Starter ($135 USD/month for 4 Essential-style videos), Creator Consistency ($260 USD/month for 8), Creator Publishing Partner ($390 USD/month for 12).
+  - Scope note: clients supply raw footage unless otherwise agreed. Filming, original AI video generation, and full UGC campaign production are separately scoped.
 
-## Key pages
-- [Pricing](https://74-studio.com/pricing): service stages, minimum charges, estimate calculator and FAQs.
-- [Portfolio](https://74-studio.com/portfolio): selected music videos and visual work.
-- [Blog](https://74-studio.com/blog): articles on music visuals and releases.
-- [Contact](https://74-studio.com/contact): request a custom project and quote.
+## Music Videos, Animation & Artwork
+- [Music Video Production](https://74-studio.com/music-videos):
+  - 3D Music Videos (from $600 USD starter: 1 character, 1 environment, 1 minute, 3 scenes).
+  - 2D Animated Music Videos (from $450 USD starter distributed across 10 production stages; extra characters, environments, scenes, runtime, complexity, and revisions quoted on request).
+  - Music Visualizers (from $120 USD for 3 minutes starter).
+  - Music Video Editing & Footage Enhancement (from $150 USD for 3 minutes starter).
+  - Lyric Videos and AI-assisted conceptual music videos.
+- [Album Cover Artwork](https://74-studio.com/album-cover-artwork): 100% human-designed, never AI-generated, from $75 USD starter.
+- [Complete Single Release Promo Content](https://74-studio.com/single-release-promo): cohesive release visual identity combining Cover Artwork, Music Video, and Short Promo Visualizer (Complete Single Release Promotion from $450 USD starter).
+- [UGC & Product Ads](https://74-studio.com/ugc-ads): creator-style UGC ads, product demos, SaaS/app walkthroughs, and real estate promos edited for Meta, TikTok, and YouTube.
 
-## Policies
-- 50% upfront, 50% before final watermark-free delivery.
-- Two revisions included; extra revisions at an agreed cost.
-- Timelines are agreed before production.
+## Key Pages & Contact
+- [Pricing & Live Estimator](https://74-studio.com/pricing): stage-by-stage cost breakdowns, video editing rate cards, interactive USD + multi-currency estimator, and FAQs.
+- [Portfolio](https://74-studio.com/portfolio): selected 3D, 2D, AI, lyric, video editing, and UGC works.
+- [About](https://74-studio.com/about): studio philosophy and founder John Peter.
+- [Blog](https://74-studio.com/blog): insights on video editing, music visuals, and production workflows.
+- [Contact](https://74-studio.com/contact): request a tailored production or editing quote (`inquire@74-studio.com` or Discord at `https://discord.gg/XDCjD8Xu6V`).
+
+## Policies & Geographic Availability
+- Service area: Worldwide remote creative production; all written communications and project direction in English.
+- Estimates vs. quotes: online calculators provide indicative starting estimates; final scope, deliverables, currency, and price are confirmed personally via quotation.
+- Payment & revisions: standard split is 50% upfront, 50% prior to watermark-free final delivery; revision counts vary by selected package as listed above, and timelines are agreed prior to production.

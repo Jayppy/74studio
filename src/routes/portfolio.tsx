@@ -3,16 +3,32 @@ import { useState } from "react";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { CATEGORY_LABELS, PROJECTS, type Category } from "@/lib/portfolio";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
 import { OfferStrip, Snowfall } from "@/components/Festive";
+import thirtySecondsDemoThumb from "@/assets/thirty-seconds-demo-thumb.jpg";
 
 export const Route = createFileRoute("/portfolio")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "Portfolio: Music Videos, 3D Animation & Edits | 74 Studio",
-      "Watch 3D music videos, visualizers, animated visuals, video edits and ad work produced by 74 Studio.",
+      "Portfolio: Edits, 3D & Music Videos | 74 Studio",
+      "Explore selected 3D music videos, 2D animation, lyric videos, YouTube and short-form video edits and brand ad productions created by 74 Studio.",
       "/portfolio",
+      "website",
+      {
+        image: thirtySecondsDemoThumb,
+        imageAlt: "74 Studio Portfolio — Selected Works",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "74 Studio Selected Works",
+          url: `${SITE_URL}/portfolio`,
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          about: { "@id": `${SITE_URL}/#organization` },
+          description:
+            "Curated showcase of 74 Studio video editing, 3D and 2D animation, music videos, visualizers and commercial ad work.",
+        },
+      },
     ),
   component: Portfolio,
 });

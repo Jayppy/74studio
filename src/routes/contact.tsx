@@ -11,7 +11,7 @@ import { seasonalEstimate } from "@/lib/campaign";
 import { convert, formatMoney } from "@/lib/pricing";
 import { useExchangeRates } from "@/lib/use-currency";
 import { supabase } from "@/integrations/supabase/client";
-import { pageHead, SERVICES, SOCIALS, STUDIO_EMAIL } from "@/lib/site";
+import { pageHead, SERVICES, SITE_URL, SOCIALS, STUDIO_EMAIL } from "@/lib/site";
 
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
@@ -42,9 +42,20 @@ export const Route = createFileRoute("/contact")({
   },
   head: () =>
     pageHead(
-      "Contact 74 Studio | Request a Creative or Editing Quote",
-      "Tell 74 Studio about your music video, animation, editing or ad project and request a personalized quote.",
+      "Contact 74 Studio | Request a Production Quote",
+      "Tell 74 Studio about your YouTube or short-form video edit, music video, cover artwork or brand ad project to receive a tailored production quote.",
       "/contact",
+      "website",
+      {
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact 74 Studio",
+          url: `${SITE_URL}/contact`,
+          isPartOf: { "@id": `${SITE_URL}/#website` },
+          mainEntity: { "@id": `${SITE_URL}/#organization` },
+        },
+      },
     ),
   component: Contact,
 });

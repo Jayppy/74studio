@@ -1,14 +1,31 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
-import { pageHead } from "@/lib/site";
+import { pageHead, SITE_URL } from "@/lib/site";
+import nothingLastForeverThumb from "@/assets/nothing-last-forever-thumb.jpg";
 
 export const Route = createFileRoute("/single-release-promo")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "Complete Single Release Promo Content | 74 Studio",
-      "Single release promotional content for independent artists: human-designed cover artwork, music video production and a short promo visualizer with a cohesive visual identity.",
+      "Single Release Promo Content Package | 74 Studio",
+      "Complete single release visual package for artists: human-designed cover artwork, music video production and short promo visualizers under one roof.",
       "/single-release-promo",
+      "website",
+      {
+        image: nothingLastForeverThumb,
+        imageAlt: "74 Studio — Complete Single Release Promo Content",
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: "Complete Single Release Promo Content",
+          serviceType: "Music Release Visual Package",
+          url: `${SITE_URL}/single-release-promo`,
+          provider: { "@id": `${SITE_URL}/#organization` },
+          areaServed: { "@type": "Place", name: "Worldwide" },
+          description:
+            "Unified single-release visual package combining human-designed cover artwork, music video production and short promo visualizers.",
+        },
+      },
     ),
   component: SingleReleasePromo,
 });

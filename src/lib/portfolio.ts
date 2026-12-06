@@ -31,15 +31,29 @@ export type Project = {
 };
 
 const yt = (videoId: string, title: string, client = "74 STUDIO"): Project => ({
-  id: `yt-${videoId}`, title, client, category: "3D", source: "youtube", videoId,
+  id: `yt-${videoId}`,
+  title,
+  client,
+  category: "3D",
+  source: "youtube",
+  videoId,
 });
 const dr = (videoId: string, title: string, category: Category, concept = true): Project => ({
-  id: `dr-${videoId}`, title, client: concept ? "Concept project" : "74 STUDIO", category, source: "drive", videoId, concept,
+  id: `dr-${videoId}`,
+  title,
+  client: concept ? "Concept project" : "74 STUDIO",
+  category,
+  source: "drive",
+  videoId,
+  concept,
 });
 
 function MUSIC_VIDEOS_DRIVE(): Project[] {
   return [
-    { ...dr("1XGjGPO92HIOL_bnPKGRCrip3kq2-ElmD", "Nothing Last Forever", "2D", false), thumb: nothingLastForeverThumb },
+    {
+      ...dr("1XGjGPO92HIOL_bnPKGRCrip3kq2-ElmD", "Nothing Last Forever", "2D", false),
+      thumb: nothingLastForeverThumb,
+    },
     dr("16AMVTNBU4MOrNhCp3-2karmjWh-WzoYC", "Tunde Visual Track", "AI", false),
     dr("1u7yhdTLstS-HKZTocKfYLh-iTJeA9Aqm", "I Am Music", "3D", false),
     dr("18H1apHNPbkEZCAd2acqTwaeSOawY1sOT", "Animated Music Video", "2D", false),
@@ -56,7 +70,11 @@ function SELECTED_WORKS_DRIVE(): Project[] {
     dr("11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5", "Music Video 3", "AI", false),
     dr("1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl", "Music Video 2", "AI", false),
     dr("1OD1-xp7GvFcey68WOLOjsY0b-dCJAM0T", "Music Video 1", "3D", false),
-    { ...dr("1v7X-57LmZgb98f_b4lk1PXEpuTK6FRIR", "Mixtrap Version 1", "3D", false), thumb: mixtrapThumb, vertical: true },
+    {
+      ...dr("1v7X-57LmZgb98f_b4lk1PXEpuTK6FRIR", "Mixtrap Version 1", "3D", false),
+      thumb: mixtrapThumb,
+      vertical: true,
+    },
     dr("1Qloh4FPUV4R_fAah3If17yjzHgr4PXpU", "Memories Together", "Editing", false),
     dr("17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA", "Lyric Video", "Lyric", false),
     dr("1VweRgOeq-eH4xcBwuPYukKLopyIT0wms", "Gig Kimi", "2D", false),
@@ -64,7 +82,10 @@ function SELECTED_WORKS_DRIVE(): Project[] {
     dr("1V4vzxLwsDF3VQPfXY68WrZHDLhl6dtzQ", "Confetti", "Editing", false),
     dr("1A18q9DrOZP6RTpr72VKYzvcHJhaeVhz2", "Chevy Song", "Editing", false),
     dr("1fs1cjjHNoj0JpKIFVWTlG6gmJM_NhUtw", "Anime Music Video", "2D", false),
-    { ...dr("1GiA_H2fHkTdGUhUxBLkVFddclUAahqZF", "30 Seconds Demo", "Editing", false), thumb: thirtySecondsDemoThumb },
+    {
+      ...dr("1GiA_H2fHkTdGUhUxBLkVFddclUAahqZF", "30 Seconds Demo", "Editing", false),
+      thumb: thirtySecondsDemoThumb,
+    },
     dr("1W9ScQJBCW7kWwLcjo_l7Qt2vR5Pri8YN", "3D Music Video", "3D", false),
   ];
 }
@@ -72,7 +93,11 @@ function SELECTED_WORKS_DRIVE(): Project[] {
 /** Other videos from the same Drive folder: portfolio only, not on the home page. */
 function MORE_FROM_SELECTED_FOLDER(): Project[] {
   return [
-    { ...dr("15u5laDcjF0eI2hSVm5ObTWWWlOqQlaO6", "Music Video Edit", "Editing", false), editType: "Music", blurb: "Selected music video editing work." },
+    {
+      ...dr("15u5laDcjF0eI2hSVm5ObTWWWlOqQlaO6", "Music Video Edit", "Editing", false),
+      editType: "Music",
+      blurb: "Selected music video editing work.",
+    },
     dr("1XZ4WEEweSdHHcuwwGo28S2mG8cuyQP6b", "Music Video", "Editing", false),
     dr("1zSE2mJIyQbAcVI3qp7sKNwFuVO6aksu6", "Summer Sounds Anthem", "3D", false),
     dr("1pktvyad0aWlyvGX220l8rSdmWloX6mtT", "You're the Spark", "AI", false),
@@ -132,9 +157,11 @@ export const DRIVE_FOLDERS = [
 ];
 
 export const thumbUrl = (p: Project) =>
-  p.thumb ? p.thumb : p.source === "youtube"
-    ? `https://i.ytimg.com/vi/${p.videoId}/hqdefault.jpg`
-    : `https://drive.google.com/thumbnail?id=${p.videoId}&sz=w800`;
+  p.thumb
+    ? p.thumb
+    : p.source === "youtube"
+      ? `https://i.ytimg.com/vi/${p.videoId}/hqdefault.jpg`
+      : `https://drive.google.com/thumbnail?id=${p.videoId}&sz=w800`;
 
 export const embedUrl = (p: Project) =>
   p.source === "youtube"

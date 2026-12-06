@@ -8,7 +8,15 @@ type Props = { className?: string; loading?: "lazy" | "eager" };
 export function BrandLogo({ className = "h-12 w-auto", loading }: Props) {
   return (
     <span className="relative inline-block">
-      <img src={logo} alt="74 STUDIO logo" width={1200} height={400} decoding="async" className={className} {...(loading ? { loading } : {})} />
+      <img
+        src={logo}
+        alt="74 STUDIO logo"
+        width={1200}
+        height={400}
+        decoding="async"
+        className={className}
+        {...(loading ? { loading } : {})}
+      />
       {FESTIVE_LOGO && (
         <img
           src={santaHat}

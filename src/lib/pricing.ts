@@ -1,18 +1,33 @@
 /** Client-safe pricing types and maths. All rates are stored in the studio base currency (USD). */
 export type PriceOption = { label: string; rate: number | null };
 export type PriceItem = {
-  id: string; kind: "stage" | "quantity" | "choice" | "addon"; name: string; description: string;
-  rate: number | null; unit: string | null; included_units: number; max_units: number; options: PriceOption[];
+  id: string;
+  kind: "stage" | "quantity" | "choice" | "addon";
+  name: string;
+  description: string;
+  rate: number | null;
+  unit: string | null;
+  included_units: number;
+  max_units: number;
+  options: PriceOption[];
 };
 export type PriceService = {
-  key: string; name: string; inquiry_service: string; summary: string;
-  minimum_charge: number | null; bundle_includes: string[] | null; bundle_discount_percent: number | null; items: PriceItem[];
+  key: string;
+  name: string;
+  inquiry_service: string;
+  summary: string;
+  minimum_charge: number | null;
+  bundle_includes: string[] | null;
+  bundle_discount_percent: number | null;
+  items: PriceItem[];
 };
 /** Selection per item id: stage/addon = boolean, quantity = units, choice = option index. */
 export type Selection = Record<string, boolean | number>;
 
 export const DEFAULT_CHOICES: PriceOption[] = [
-  { label: "Standard", rate: null }, { label: "Advanced", rate: null }, { label: "Premium", rate: null },
+  { label: "Standard", rate: null },
+  { label: "Advanced", rate: null },
+  { label: "Premium", rate: null },
 ];
 
 export function choiceOptions(item: PriceItem): PriceOption[] {
@@ -21,7 +36,15 @@ export function choiceOptions(item: PriceItem): PriceOption[] {
 
 export function defaultSelection(service: PriceService): Selection {
   const s: Selection = {};
-  for (const i of service.items) s[i.id] = i.kind === "stage" ? true : i.kind === "addon" ? false : i.kind === "quantity" ? i.included_units : 0;
+  for (const i of service.items)
+    s[i.id] =
+      i.kind === "stage"
+        ? true
+        : i.kind === "addon"
+          ? false
+          : i.kind === "quantity"
+            ? i.included_units
+            : 0;
   return s;
 }
 
@@ -38,12 +61,20 @@ export function selectionFromParam(service: PriceService, raw: string | undefine
       if (item.kind === "stage" || item.kind === "addon") {
         if (typeof value === "boolean") base[item.id] = value;
       } else if (item.kind === "quantity") {
-        if (typeof value === "number" && Number.isFinite(value)) base[item.id] = Math.min(item.max_units, Math.max(0, Math.round(value)));
-      } else if (typeof value === "number" && Number.isInteger(value) && value >= 0 && value < choiceOptions(item).length) {
+        if (typeof value === "number" && Number.isFinite(value))
+          base[item.id] = Math.min(item.max_units, Math.max(0, Math.round(value)));
+      } else if (
+        typeof value === "number" &&
+        Number.isInteger(value) &&
+        value >= 0 &&
+        value < choiceOptions(item).length
+      ) {
         base[item.id] = value;
       }
     }
-  } catch { /* Ignore invalid shared estimate state. */ }
+  } catch {
+    /* Ignore invalid shared estimate state. */
+  }
   return base;
 }
 
@@ -57,16 +88,23 @@ export function lineCost(item: PriceItem, sel: Selection): number | null {
     return item.rate == null ? null : item.rate * billable;
   }
   const opt = choiceOptions(item)[typeof v === "number" ? v : 0];
-  return opt ? opt.rate ?? (opt.rate === 0 ? 0 : null) : 0;
+  return opt ? (opt.rate ?? (opt.rate === 0 ? 0 : null)) : 0;
 }
 
-export type Estimate = { subtotal: number; total: number; unpriced: number; minimumApplied: boolean };
+export type Estimate = {
+  subtotal: number;
+  total: number;
+  unpriced: number;
+  minimumApplied: boolean;
+};
 
 export function estimate(service: PriceService, sel: Selection): Estimate {
-  let subtotal = 0, unpriced = 0;
+  let subtotal = 0,
+    unpriced = 0;
   for (const i of service.items) {
     const c = lineCost(i, sel);
-    if (c == null) unpriced++; else subtotal += c;
+    if (c == null) unpriced++;
+    else subtotal += c;
   }
   const min = service.minimum_charge ?? 0;
   const hasSelectedStage = service.items.some((i) => i.kind === "stage" && sel[i.id] === true);
@@ -86,6 +124,13 @@ export function convert(base: number, rate: number | undefined): number {
 }
 
 export function formatMoney(amount: number, currency: string): string {
-  try { return new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 2 }).format(amount); }
-  catch { return `${amount.toFixed(2)} ${currency}`; }
+  try {
+    return new Intl.NumberFormat("en", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency}`;
+  }
 }

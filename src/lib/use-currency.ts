@@ -11,28 +11,59 @@ export function useExchangeRates(): Fx {
   useEffect(() => {
     let cancelled = false;
     try {
-      const c = JSON.parse(localStorage.getItem(KEY) ?? "null") as { at: number; rates: Record<string, number>; updated: string } | null;
-      if (c && Date.now() - c.at < TTL) { setFx({ rates: c.rates, updated: c.updated, error: false }); return; }
-    } catch { /* ignore bad cache */ }
-    fetch(URL).then((r) => r.json()).then((d: { result?: string; rates?: Record<string, number>; time_last_update_utc?: string }) => {
-      if (cancelled) return;
-      if (d.result !== "success" || !d.rates) throw new Error("bad response");
-      const updated = d.time_last_update_utc ?? new Date().toUTCString();
-      localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rates: d.rates, updated }));
-      setFx({ rates: d.rates, updated, error: false });
-    }).catch(() => { if (!cancelled) setFx((f) => ({ ...f, error: true })); });
-    return () => { cancelled = true; };
+      const c = JSON.parse(localStorage.getItem(KEY) ?? "null") as {
+        at: number;
+        rates: Record<string, number>;
+        updated: string;
+      } | null;
+      if (c && Date.now() - c.at < TTL) {
+        setFx({ rates: c.rates, updated: c.updated, error: false });
+        return;
+      }
+    } catch {
+      /* ignore bad cache */
+    }
+    fetch(URL)
+      .then((r) => r.json())
+      .then(
+        (d: { result?: string; rates?: Record<string, number>; time_last_update_utc?: string }) => {
+          if (cancelled) return;
+          if (d.result !== "success" || !d.rates) throw new Error("bad response");
+          const updated = d.time_last_update_utc ?? new Date().toUTCString();
+          localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rates: d.rates, updated }));
+          setFx({ rates: d.rates, updated, error: false });
+        },
+      )
+      .catch(() => {
+        if (!cancelled) setFx((f) => ({ ...f, error: true }));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
   return fx;
 }
 
 export function currencyName(code: string): string {
-  try { return new Intl.DisplayNames(["en"], { type: "currency" }).of(code) ?? code; } catch { return code; }
+  try {
+    return new Intl.DisplayNames(["en"], { type: "currency" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
 }
 
 export function currencySymbol(code: string): string {
   try {
-    return new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
-      .formatToParts(0).find((part) => part.type === "currency")?.value ?? code;
-  } catch { return code; }
+    return (
+      new Intl.NumberFormat("en", {
+        style: "currency",
+        currency: code,
+        currencyDisplay: "narrowSymbol",
+      })
+        .formatToParts(0)
+        .find((part) => part.type === "currency")?.value ?? code
+    );
+  } catch {
+    return code;
+  }
 }

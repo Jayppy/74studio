@@ -14,13 +14,28 @@ describe("SEO rules", () => {
     expect(canonicalUrl("/music-videos")).toBe("https://74-studio.com/music-videos");
     const head = pageHead("T", "D", "/about");
     expect(head.links).toEqual([{ rel: "canonical", href: "https://74-studio.com/about" }]);
-    expect(head.meta).toContainEqual({ property: "og:url", content: "https://74-studio.com/about" });
+    expect(head.meta).toContainEqual({
+      property: "og:url",
+      content: "https://74-studio.com/about",
+    });
   });
 
   it("sitemap lists every public page and no private ones", () => {
     const paths = sitemapStaticPaths(router());
     expect(paths).toEqual(
-       ["/", "/about", "/album-cover-artwork", "/blog", "/contact", "/music-videos", "/portfolio", "/pricing", "/single-release-promo", "/ugc-ads", "/video-editing"].sort(),
+      [
+        "/",
+        "/about",
+        "/album-cover-artwork",
+        "/blog",
+        "/contact",
+        "/music-videos",
+        "/portfolio",
+        "/pricing",
+        "/single-release-promo",
+        "/ugc-ads",
+        "/video-editing",
+      ].sort(),
     );
     expect(paths).not.toContain("/admin");
     expect(paths).not.toContain("/auth");

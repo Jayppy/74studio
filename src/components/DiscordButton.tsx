@@ -9,9 +9,20 @@ export function DiscordIcon({ className = "h-5 w-5" }: { className?: string }) {
 }
 
 /** Inline call to action: opens the studio's Discord server in a new tab. */
-export function DiscordLink({ label = "Chat with our team on Discord", className = "" }: { label?: string; className?: string }) {
+export function DiscordLink({
+  label = "Chat with our team on Discord",
+  className = "",
+}: {
+  label?: string;
+  className?: string;
+}) {
   return (
-    <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={`btn-discord ${className}`}>
+    <a
+      href={DISCORD_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`btn-discord ${className}`}
+    >
       <DiscordIcon />
       {label}
     </a>
@@ -30,7 +41,9 @@ export function FloatingDiscord() {
     >
       <DiscordIcon className="h-6 w-6" />
       <span className="hidden flex-col items-start leading-tight sm:flex">
-        <span className="text-[0.68rem] font-semibold tracking-[0.14em] opacity-85">Questions?</span>
+        <span className="text-[0.68rem] font-semibold tracking-[0.14em] opacity-85">
+          Questions?
+        </span>
         <span>Chat with our team</span>
       </span>
     </a>

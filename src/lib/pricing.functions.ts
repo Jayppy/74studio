@@ -4,9 +4,19 @@ import type { PriceItem, PriceOption, PriceService } from "@/lib/pricing";
 
 function toOptions(v: unknown): PriceOption[] {
   if (!Array.isArray(v)) return [];
-  return v.flatMap((o) => (o && typeof o === "object" && typeof (o as { label?: unknown }).label === "string")
-    ? [{ label: (o as { label: string }).label, rate: typeof (o as { rate?: unknown }).rate === "number" ? (o as { rate: number }).rate : null }]
-    : []);
+  return v.flatMap((o) =>
+    o && typeof o === "object" && typeof (o as { label?: unknown }).label === "string"
+      ? [
+          {
+            label: (o as { label: string }).label,
+            rate:
+              typeof (o as { rate?: unknown }).rate === "number"
+                ? (o as { rate: number }).rate
+                : null,
+          },
+        ]
+      : [],
+  );
 }
 
 export const getPricing = createServerFn({ method: "GET" }).handler(async () => {
@@ -20,13 +30,27 @@ export const getPricing = createServerFn({ method: "GET" }).handler(async () => 
   if (i.error) throw new Error(i.error.message);
   const items = i.data ?? [];
   const services: PriceService[] = (s.data ?? []).map((r) => ({
-    key: r.key, name: r.name, inquiry_service: r.inquiry_service, summary: r.summary,
+    key: r.key,
+    name: r.name,
+    inquiry_service: r.inquiry_service,
+    summary: r.summary,
     minimum_charge: r.minimum_charge == null ? null : Number(r.minimum_charge),
-    bundle_includes: r.bundle_includes, bundle_discount_percent: r.bundle_discount_percent == null ? null : Number(r.bundle_discount_percent),
-    items: items.filter((x) => x.service_key === r.key).map((x): PriceItem => ({
-      id: x.id, kind: x.kind as PriceItem["kind"], name: x.name, description: x.description,
-      rate: x.rate == null ? null : Number(x.rate), unit: x.unit, included_units: x.included_units, max_units: x.max_units, options: toOptions(x.options),
-    })),
+    bundle_includes: r.bundle_includes,
+    bundle_discount_percent:
+      r.bundle_discount_percent == null ? null : Number(r.bundle_discount_percent),
+    items: items
+      .filter((x) => x.service_key === r.key)
+      .map((x): PriceItem => ({
+        id: x.id,
+        kind: x.kind as PriceItem["kind"],
+        name: x.name,
+        description: x.description,
+        rate: x.rate == null ? null : Number(x.rate),
+        unit: x.unit,
+        included_units: x.included_units,
+        max_units: x.max_units,
+        options: toOptions(x.options),
+      })),
   }));
   const settings: Record<string, string | null> = {};
   for (const r of st.data ?? []) settings[r.key] = r.value;

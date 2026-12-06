@@ -93,42 +93,63 @@
   --primary-foreground: oklch(0.99 0.002 250);
   --secondary: oklch(0.41 0.027 250);
   --secondary-foreground: oklch(0.96 0.005 250);
-  --muted: oklch(0.40 0.025 250);
+  --muted: oklch(0.4 0.025 250);
   /* Body copy on slate: around 7:1 contrast so long text stays easy to read. */
   --muted-foreground: oklch(0.82 0.018 250);
   --accent: oklch(0.43 0.05 250);
   --accent-foreground: oklch(0.97 0.005 250);
-  --destructive: oklch(0.70 0.17 25);
+  --destructive: oklch(0.7 0.17 25);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.46 0.025 250);
   --input: oklch(0.52 0.025 250);
-  --ring: oklch(0.76 0.10 248);
+  --ring: oklch(0.76 0.1 248);
   /* "Chrome" is polished silver, matching the logo's metal. */
   --chrome: oklch(0.92 0.01 250);
   /* Steel blue from the logo's highlights, lifted for slate: links, active nav, focus and labels. */
-  --steel: oklch(0.77 0.10 248);
-  --steel-soft: oklch(0.70 0.10 250 / 0.16);
+  --steel: oklch(0.77 0.1 248);
+  --steel-soft: oklch(0.7 0.1 250 / 0.16);
   /* Discord brand blurple, only for buttons that open the Discord server. */
   --discord: oklch(0.55 0.2 277);
   --discord-foreground: oklch(0.99 0 0);
-  --chart-1: oklch(0.70 0.10 250);
+  --chart-1: oklch(0.7 0.1 250);
   --chart-2: oklch(0.82 0.018 250);
   --chart-3: oklch(0.62 0.06 250);
   --chart-4: oklch(0.52 0.04 250);
   --chart-5: oklch(0.45 0.02 250);
-  --sidebar: oklch(0.30 0.025 250);
+  --sidebar: oklch(0.3 0.025 250);
   --sidebar-foreground: oklch(0.96 0.005 250);
   --sidebar-primary: oklch(0.55 0.11 249);
   --sidebar-primary-foreground: oklch(0.99 0.002 250);
   --sidebar-accent: oklch(0.43 0.05 250);
   --sidebar-accent-foreground: oklch(0.97 0.005 250);
   --sidebar-border: oklch(0.46 0.025 250);
-  --sidebar-ring: oklch(0.76 0.10 248);
+  --sidebar-ring: oklch(0.76 0.1 248);
   /* Headline metal: bright silver with a steel sheen band through the middle, like the logo lettering. */
-  --gradient-chrome: linear-gradient(180deg, oklch(0.99 0.003 250) 0%, oklch(0.88 0.015 250) 42%, oklch(0.78 0.08 248) 58%, oklch(0.95 0.008 250) 100%);
-  --gradient-button: linear-gradient(180deg, oklch(0.62 0.10 249) 0%, oklch(0.54 0.11 249) 55%, oklch(0.46 0.11 246) 100%);
-  --gradient-fade: linear-gradient(180deg, oklch(0.33 0.025 250 / 0.25) 0%, oklch(0.33 0.025 250 / 0.65) 55%, oklch(0.33 0.025 250) 100%);
-  --gradient-side: linear-gradient(90deg, oklch(0.33 0.025 250 / 0.9) 0%, oklch(0.33 0.025 250 / 0.45) 55%, transparent 100%);
+  --gradient-chrome: linear-gradient(
+    180deg,
+    oklch(0.99 0.003 250) 0%,
+    oklch(0.88 0.015 250) 42%,
+    oklch(0.78 0.08 248) 58%,
+    oklch(0.95 0.008 250) 100%
+  );
+  --gradient-button: linear-gradient(
+    180deg,
+    oklch(0.62 0.1 249) 0%,
+    oklch(0.54 0.11 249) 55%,
+    oklch(0.46 0.11 246) 100%
+  );
+  --gradient-fade: linear-gradient(
+    180deg,
+    oklch(0.33 0.025 250 / 0.25) 0%,
+    oklch(0.33 0.025 250 / 0.65) 55%,
+    oklch(0.33 0.025 250) 100%
+  );
+  --gradient-side: linear-gradient(
+    90deg,
+    oklch(0.33 0.025 250 / 0.9) 0%,
+    oklch(0.33 0.025 250 / 0.45) 55%,
+    transparent 100%
+  );
   --shadow-card: 0 1px 0 oklch(1 0 0 / 0.06) inset, 0 18px 36px -22px oklch(0.12 0.02 255 / 0.7);
 }
 
@@ -144,12 +165,36 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; color-scheme: dark; }
-  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; line-height: 1.65; }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; }
-  ::selection { background: var(--steel); color: var(--background); }
-  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 2px; }
-  input::placeholder, textarea::placeholder { color: oklch(0.68 0.02 250); }
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  ::selection {
+    background: var(--steel);
+    color: var(--background);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: oklch(0.68 0.02 250);
+  }
 }
 
 @utility text-chrome {
@@ -181,42 +226,100 @@
 }
 
 @utility btn-chrome {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 3rem; padding: 0.85rem 1.6rem; font-family: var(--font-display); font-weight: 700;
-  font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
-  background: var(--gradient-button); color: var(--primary-foreground);
-  border-radius: var(--radius); box-shadow: 0 0 0 1px oklch(1 0 0 / 0.22) inset, 0 12px 26px -14px oklch(0.15 0.05 246 / 0.8);
-  transition: filter .2s, transform .2s, box-shadow .2s;
-  &:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 0 0 1px oklch(1 0 0 / 0.3) inset, 0 16px 30px -12px oklch(0.42 0.11 246 / 0.8); }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.85rem 1.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--gradient-button);
+  color: var(--primary-foreground);
+  border-radius: var(--radius);
+  box-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.22) inset,
+    0 12px 26px -14px oklch(0.15 0.05 246 / 0.8);
+  transition:
+    filter 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 1px oklch(1 0 0 / 0.3) inset,
+      0 16px 30px -12px oklch(0.42 0.11 246 / 0.8);
+  }
 }
 
 @utility btn-line {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 3rem; padding: 0.85rem 1.6rem; font-family: var(--font-display); font-weight: 700;
-  font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
-  border: 1px solid oklch(0.92 0.01 250 / 0.35); color: var(--foreground); border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.85rem 1.6rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid oklch(0.92 0.01 250 / 0.35);
+  color: var(--foreground);
+  border-radius: var(--radius);
   background: oklch(1 0 0 / 0.04);
-  transition: border-color .2s, background .2s, color .2s;
-  &:hover { border-color: var(--steel); background: var(--steel-soft); color: var(--foreground); }
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+  &:hover {
+    border-color: var(--steel);
+    background: var(--steel-soft);
+    color: var(--foreground);
+  }
 }
 
 @utility link-steel {
   color: var(--steel);
   text-decoration: underline;
-  text-decoration-color: oklch(0.77 0.10 248 / 0.5);
+  text-decoration-color: oklch(0.77 0.1 248 / 0.5);
   text-underline-offset: 4px;
-  transition: text-decoration-color .2s, color .2s;
-  &:hover { color: var(--foreground); text-decoration-color: var(--foreground); }
+  transition:
+    text-decoration-color 0.2s,
+    color 0.2s;
+  &:hover {
+    color: var(--foreground);
+    text-decoration-color: var(--foreground);
+  }
 }
 
 @utility btn-discord {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-  min-height: 3rem; padding: 0.85rem 1.4rem; font-family: var(--font-display); font-weight: 700;
-  font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase;
-  background: var(--discord); color: var(--discord-foreground); border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.85rem 1.4rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--discord);
+  color: var(--discord-foreground);
+  border-radius: var(--radius);
   box-shadow: 0 12px 26px -14px oklch(0.15 0.1 277 / 0.8);
-  transition: filter .2s, transform .2s;
-  &:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  transition:
+    filter 0.2s,
+    transform 0.2s;
+  &:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
 }
 
 /* ---------- Christmas & New Year campaign (remove this block and src/components/Festive.tsx usages to end it) ---------- */
@@ -235,85 +338,296 @@
 .festive-banner {
   position: relative;
   color: var(--festive-foreground);
-  background: linear-gradient(90deg, var(--festive-green), color-mix(in oklab, var(--festive-green) 60%, var(--festive-red)) 50%, var(--festive-red));
+  background: linear-gradient(
+    90deg,
+    var(--festive-green),
+    color-mix(in oklab, var(--festive-green) 60%, var(--festive-red)) 50%,
+    var(--festive-red)
+  );
   border-bottom: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
 }
-.festive-ticker { animation: festive-marquee 60s linear infinite; will-change: transform; }
-.festive-banner:hover .festive-ticker { animation-play-state: paused; }
-@keyframes festive-marquee { to { transform: translateX(-50%); } }
+.festive-ticker {
+  animation: festive-marquee 60s linear infinite;
+  will-change: transform;
+}
+.festive-banner:hover .festive-ticker {
+  animation-play-state: paused;
+}
+@keyframes festive-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
 
 .festive-card {
   border-radius: var(--radius-lg);
   border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
-  background: linear-gradient(135deg, color-mix(in oklab, var(--festive-green) 55%, var(--background)), color-mix(in oklab, var(--festive-red) 35%, var(--background)));
-  box-shadow: 0 0 40px -12px color-mix(in oklab, var(--gold) 45%, transparent), var(--shadow-card);
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--festive-green) 55%, var(--background)),
+    color-mix(in oklab, var(--festive-red) 35%, var(--background))
+  );
+  box-shadow:
+    0 0 40px -12px color-mix(in oklab, var(--gold) 45%, transparent),
+    var(--shadow-card);
 }
 .text-gold-shine {
   background: linear-gradient(180deg, oklch(0.97 0.03 90), var(--gold) 55%, oklch(0.72 0.11 75));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .btn-gold {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem;
-  padding: 0.7rem 1.4rem; border-radius: var(--radius-sm);
-  font-family: var(--font-display); font-weight: 700; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: oklch(0.2 0.03 160);
   background: linear-gradient(180deg, oklch(0.93 0.07 90), var(--gold) 55%, oklch(0.74 0.11 75));
   box-shadow: 0 8px 24px -10px color-mix(in oklab, var(--gold) 70%, transparent);
-  transition: transform .2s, filter .2s;
+  transition:
+    transform 0.2s,
+    filter 0.2s;
 }
-.btn-gold:hover { transform: translateY(-1px); filter: brightness(1.06); }
-.btn-gold:focus-visible { outline: 2px solid var(--steel); outline-offset: 3px; }
+.btn-gold:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+.btn-gold:focus-visible {
+  outline: 2px solid var(--steel);
+  outline-offset: 3px;
+}
 
 .snowfall span {
-  position: absolute; top: -10px; border-radius: 9999px;
-  background: oklch(1 0 0 / 0.8); box-shadow: 0 0 6px oklch(1 0 0 / 0.6);
-  animation-name: festive-snow; animation-timing-function: linear; animation-iteration-count: infinite;
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: oklch(1 0 0 / 0.8);
+  box-shadow: 0 0 6px oklch(1 0 0 / 0.6);
+  animation-name: festive-snow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
-@keyframes festive-snow { to { transform: translate3d(30px, 110vh, 0); opacity: 0.2; } }
+@keyframes festive-snow {
+  to {
+    transform: translate3d(30px, 110vh, 0);
+    opacity: 0.2;
+  }
+}
 
-.festive-lights { display: flex; justify-content: space-between; padding: 0 1rem; height: 10px; overflow: hidden; }
+.festive-lights {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1rem;
+  height: 10px;
+  overflow: hidden;
+}
 .festive-lights span {
-  width: 6px; height: 6px; margin-top: 2px; border-radius: 9999px; background: var(--gold);
+  width: 6px;
+  height: 6px;
+  margin-top: 2px;
+  border-radius: 9999px;
+  background: var(--gold);
   box-shadow: 0 0 8px 2px color-mix(in oklab, var(--gold) 70%, transparent);
   animation: festive-twinkle 2.4s ease-in-out infinite;
 }
-.festive-lights span:nth-child(3n) { background: oklch(0.65 0.18 20); box-shadow: 0 0 8px 2px oklch(0.65 0.18 20 / 0.6); }
-.festive-lights span:nth-child(3n+1) { background: oklch(0.72 0.14 155); box-shadow: 0 0 8px 2px oklch(0.72 0.14 155 / 0.6); }
-@keyframes festive-twinkle { 50% { opacity: 0.35; } }
+.festive-lights span:nth-child(3n) {
+  background: oklch(0.65 0.18 20);
+  box-shadow: 0 0 8px 2px oklch(0.65 0.18 20 / 0.6);
+}
+.festive-lights span:nth-child(3n + 1) {
+  background: oklch(0.72 0.14 155);
+  box-shadow: 0 0 8px 2px oklch(0.72 0.14 155 / 0.6);
+}
+@keyframes festive-twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
 
-.festive-glow { background: radial-gradient(60% 50% at 80% 20%, color-mix(in oklab, var(--gold) 22%, transparent), transparent 70%), radial-gradient(40% 40% at 10% 80%, color-mix(in oklab, var(--festive-green) 40%, transparent), transparent 70%); }
+.festive-glow {
+  background:
+    radial-gradient(
+      60% 50% at 80% 20%,
+      color-mix(in oklab, var(--gold) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 40% at 10% 80%,
+      color-mix(in oklab, var(--festive-green) 40%, transparent),
+      transparent 70%
+    );
+}
 
-@media (max-width: 640px) { .snowfall span:nth-child(n+12) { display: none; } .festive-ticker { animation-duration: 45s; } }
+@media (max-width: 640px) {
+  .snowfall span:nth-child(n + 12) {
+    display: none;
+  }
+  .festive-ticker {
+    animation-duration: 45s;
+  }
+}
 
 /* Hanging garland bulbs */
-.festive-garland { position: relative; display: flex; justify-content: space-between; padding: 0 0.75rem; height: 22px; pointer-events: none; overflow: hidden;
-  background: radial-gradient(120% 14px at 50% -6px, transparent 11px, color-mix(in oklab, var(--gold) 55%, transparent) 12px, transparent 13px) 0 0 / 7.14% 22px repeat-x; }
-.festive-garland span { width: 8px; height: 12px; margin-top: 7px; border-radius: 50% 50% 45% 45%; background: var(--gold); box-shadow: 0 0 10px 3px color-mix(in oklab, var(--gold) 55%, transparent); animation: festive-twinkle 2.1s ease-in-out infinite, festive-sway 4s ease-in-out infinite; transform-origin: top center; }
-.festive-garland span:nth-child(3n) { background: oklch(0.65 0.2 22); box-shadow: 0 0 10px 3px oklch(0.65 0.2 22 / 0.6); }
-.festive-garland span:nth-child(3n+1) { background: oklch(0.74 0.15 155); box-shadow: 0 0 10px 3px oklch(0.74 0.15 155 / 0.6); }
-@keyframes festive-sway { 50% { transform: rotate(6deg); } }
-@media (max-width: 640px) { .festive-garland span:nth-child(n+15) { display: none; } }
+.festive-garland {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0.75rem;
+  height: 22px;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(
+      120% 14px at 50% -6px,
+      transparent 11px,
+      color-mix(in oklab, var(--gold) 55%, transparent) 12px,
+      transparent 13px
+    )
+    0 0 / 7.14% 22px repeat-x;
+}
+.festive-garland span {
+  width: 8px;
+  height: 12px;
+  margin-top: 7px;
+  border-radius: 50% 50% 45% 45%;
+  background: var(--gold);
+  box-shadow: 0 0 10px 3px color-mix(in oklab, var(--gold) 55%, transparent);
+  animation:
+    festive-twinkle 2.1s ease-in-out infinite,
+    festive-sway 4s ease-in-out infinite;
+  transform-origin: top center;
+}
+.festive-garland span:nth-child(3n) {
+  background: oklch(0.65 0.2 22);
+  box-shadow: 0 0 10px 3px oklch(0.65 0.2 22 / 0.6);
+}
+.festive-garland span:nth-child(3n + 1) {
+  background: oklch(0.74 0.15 155);
+  box-shadow: 0 0 10px 3px oklch(0.74 0.15 155 / 0.6);
+}
+@keyframes festive-sway {
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@media (max-width: 640px) {
+  .festive-garland span:nth-child(n + 15) {
+    display: none;
+  }
+}
 
 /* Text animations: headings rise in as they scroll into view; gold text shimmers. */
 @supports (animation-timeline: view()) {
-  main h2, main h1 { animation: text-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+  main h2,
+  main h1 {
+    animation: text-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
 }
-@keyframes text-rise { from { opacity: 0; transform: translateY(24px); letter-spacing: 0.04em; } }
-.text-gold-shine { background-image: linear-gradient(100deg, oklch(0.72 0.11 75), var(--gold) 30%, oklch(0.98 0.03 90) 50%, var(--gold) 70%, oklch(0.72 0.11 75)); background-size: 200% auto; animation: gold-sweep 5s linear infinite; }
-@keyframes gold-sweep { to { background-position: 200% center; } }
-main h2:hover, main h1:hover { text-shadow: 0 0 24px color-mix(in oklab, var(--gold) 45%, transparent); transition: text-shadow 0.3s; }
-@media (prefers-reduced-motion: reduce) { .festive-garland span, main h1, main h2, .text-gold-shine { animation: none; } }
+@keyframes text-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    letter-spacing: 0.04em;
+  }
+}
+.text-gold-shine {
+  background-image: linear-gradient(
+    100deg,
+    oklch(0.72 0.11 75),
+    var(--gold) 30%,
+    oklch(0.98 0.03 90) 50%,
+    var(--gold) 70%,
+    oklch(0.72 0.11 75)
+  );
+  background-size: 200% auto;
+  animation: gold-sweep 5s linear infinite;
+}
+@keyframes gold-sweep {
+  to {
+    background-position: 200% center;
+  }
+}
+main h2:hover,
+main h1:hover {
+  text-shadow: 0 0 24px color-mix(in oklab, var(--gold) 45%, transparent);
+  transition: text-shadow 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-garland span,
+  main h1,
+  main h2,
+  .text-gold-shine {
+    animation: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .festive-ticker { animation: none; }
-  .snowfall { display: none; }
-  .festive-lights span { animation: none; }
+  .festive-ticker {
+    animation: none;
+  }
+  .snowfall {
+    display: none;
+  }
+  .festive-lights span {
+    animation: none;
+  }
 }
 
 /* Editing showcase accents are decorative; navigation keeps the studio steel token. */
-:root { --showcase-creator: oklch(0.83 0.10 245); --showcase-social: oklch(0.83 0.12 350); --showcase-podcast: oklch(0.86 0.09 160); --showcase-music: oklch(0.86 0.11 85); --showcase-brand: oklch(0.84 0.08 55); --showcase-shade: linear-gradient(180deg, color-mix(in oklab, var(--background) 55%, transparent), var(--background)); }
-@theme inline { --color-showcase: var(--showcase); }
-.editing-creator { --showcase: var(--showcase-creator); } .editing-social { --showcase: var(--showcase-social); } .editing-podcast { --showcase: var(--showcase-podcast); } .editing-music { --showcase: var(--showcase-music); } .editing-brand { --showcase: var(--showcase-brand); }
-.editing-showcase-shade { background: var(--showcase-shade); }
-.editing-showcase img { filter: saturate(0.65); }
-.editing-input { display: block; width: 100%; min-width: 0; margin-top: 0.5rem; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); padding: 0.65rem 0.75rem; font-size: 1rem; }
+:root {
+  --showcase-creator: oklch(0.83 0.1 245);
+  --showcase-social: oklch(0.83 0.12 350);
+  --showcase-podcast: oklch(0.86 0.09 160);
+  --showcase-music: oklch(0.86 0.11 85);
+  --showcase-brand: oklch(0.84 0.08 55);
+  --showcase-shade: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--background) 55%, transparent),
+    var(--background)
+  );
+}
+@theme inline {
+  --color-showcase: var(--showcase);
+}
+.editing-creator {
+  --showcase: var(--showcase-creator);
+}
+.editing-social {
+  --showcase: var(--showcase-social);
+}
+.editing-podcast {
+  --showcase: var(--showcase-podcast);
+}
+.editing-music {
+  --showcase: var(--showcase-music);
+}
+.editing-brand {
+  --showcase: var(--showcase-brand);
+}
+.editing-showcase-shade {
+  background: var(--showcase-shade);
+}
+.editing-showcase img {
+  filter: saturate(0.65);
+}
+.editing-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0.5rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0.65rem 0.75rem;
+  font-size: 1rem;
+}

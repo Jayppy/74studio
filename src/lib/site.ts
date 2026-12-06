@@ -47,7 +47,12 @@ export function canonicalUrl(path: string) {
   return `${SITE_URL}${clean === "/" ? "/" : clean.replace(/\/+$/, "")}`;
 }
 
-export function pageHead(title: string, description: string, path: string, type: "website" | "article" = "website") {
+export function pageHead(
+  title: string,
+  description: string,
+  path: string,
+  type: "website" | "article" = "website",
+) {
   const url = canonicalUrl(path);
   return {
     meta: [

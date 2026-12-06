@@ -6,21 +6,39 @@ import { pageHead } from "@/lib/site";
 
 export const Route = createFileRoute("/ugc-ads")({
   staticData: { sitemap: true },
-  head: () => pageHead("UGC, Product & Real Estate Ad Videos | 74 Studio", "UGC ads, product demos, app and SaaS walkthroughs and real estate promo videos for brands, edited for Meta, TikTok and YouTube.", "/ugc-ads"),
+  head: () =>
+    pageHead(
+      "UGC, Product & Real Estate Ad Videos | 74 Studio",
+      "UGC ads, product demos, app and SaaS walkthroughs and real estate promo videos for brands, edited for Meta, TikTok and YouTube.",
+      "/ugc-ads",
+    ),
   component: Ugc,
 });
 
 const kinds = [
   { t: "UGC Ads", d: "Creator-style ads that feel native to the feed and drive action." },
-  { t: "Product Ads", d: "Product showcases, demos and launch spots for e-commerce and DTC brands." },
+  {
+    t: "Product Ads",
+    d: "Product showcases, demos and launch spots for e-commerce and DTC brands.",
+  },
   { t: "Real Estate Ads", d: "Property walkthroughs and listing promos edited for social reach." },
 ];
 
 function Ugc() {
   return (
     <>
-      <PageHero eyebrow="UGC & product ads" title={<>Ads that<br />stop the scroll.</>}>
-        Direct-response video for brands: UGC, product demos, app and SaaS walkthroughs, and real estate promos, shaped for each platform.
+      <PageHero
+        eyebrow="UGC & product ads"
+        title={
+          <>
+            Ads that
+            <br />
+            stop the scroll.
+          </>
+        }
+      >
+        Direct-response video for brands: UGC, product demos, app and SaaS walkthroughs, and real
+        estate promos, shaped for each platform.
       </PageHero>
       <section className="border-t border-border">
         <div className="mx-auto grid max-w-7xl gap-px bg-border md:grid-cols-3">
@@ -42,7 +60,12 @@ function Ugc() {
           <ul className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {DRIVE_FOLDERS.map((f) => (
               <li key={f.id}>
-                <a href={`https://drive.google.com/drive/folders/${f.id}`} target="_blank" rel="noreferrer" className="flex justify-between border-b border-border py-4 font-display uppercase hover:text-steel">
+                <a
+                  href={`https://drive.google.com/drive/folders/${f.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex justify-between border-b border-border py-4 font-display uppercase hover:text-steel"
+                >
                   {f.title} <span aria-hidden>↗</span>
                 </a>
               </li>

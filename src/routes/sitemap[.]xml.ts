@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
-import { isSitemapRouteIncluded, sitemapPathForLocation, sitemapStaticPaths, sitemapXML, type SitemapEntry } from "@/lib/sitemap";
+import {
+  isSitemapRouteIncluded,
+  sitemapPathForLocation,
+  sitemapStaticPaths,
+  sitemapXML,
+  type SitemapEntry,
+} from "@/lib/sitemap";
 import { SITE_URL } from "@/lib/site";
 
 const BASE_URL = `${SITE_URL}/`;
@@ -18,7 +24,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           const { publicSupabase } = await import("@/lib/public-supabase");
           const supabase = publicSupabase();
           const pageSize = 1000;
-          for (let offset = 0; ; ) {
+          for (let offset = 0; ;) {
             const { data, error } = await supabase
               .from("posts")
               .select("id, slug, updated_at")
@@ -29,7 +35,10 @@ export const Route = createFileRoute("/sitemap.xml")({
             if (!data || data.length === 0) break;
             for (const row of data) {
               const location = router.buildLocation({
-                to: "/blog/$slug", params: { slug: row.slug }, search: () => ({}), hash: "",
+                to: "/blog/$slug",
+                params: { slug: row.slug },
+                search: () => ({}),
+                hash: "",
               });
               const path = sitemapPathForLocation(router, location, routeId);
               if (path) entries.push({ path, lastmod: row.updated_at ?? undefined });

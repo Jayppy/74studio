@@ -116,7 +116,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "74 Studio | Music Videos & Creative Production" },
-      { name: "description", content: "Independent creative studio producing music videos, animation and video editing." },
+      {
+        name: "description",
+        content: "Independent creative studio producing music videos, animation and video editing.",
+      },
       { name: "author", content: "74 STUDIO" },
       { name: "theme-color", content: "#2a3440" },
       { property: "og:type", content: "website" },
@@ -134,7 +137,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/favicon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap",
+      },
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(ORG_JSON_LD) }],
   }),

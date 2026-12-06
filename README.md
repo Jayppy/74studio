@@ -1,12 +1,11 @@
 # 74 Studio
 
 Social media link:https://discord.gg/EaAaSaGe
- https://www.linkedin.com/in/prodby74?utm_source=share_via&utm_content=profile&utm_medium=member_android
+https://www.linkedin.com/in/prodby74?utm_source=share_via&utm_content=profile&utm_medium=member_android
 
 https://youtube.com/@prodby74?si=5DklnyjfjN6eJjDA
 
 https://www.instagram.com/prod.by.74?cplk=MXdsOG15a3hiNmF2MA==
-
 
 https://x.com/prodby74. gmail: inquire@74-studio.com. and also i need you to take create a blog page where i csn publish articles on. lastly i need you to upload the 3d videos from my youtube channel as the porfolio only no marked ai stuff from the channel and also i want you to take the videos in this drive and add
 

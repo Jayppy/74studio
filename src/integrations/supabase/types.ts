@@ -1,444 +1,432 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
-  }
+    PostgrestVersion: "14.18";
+  };
   public: {
     Tables: {
       exchange_rates: {
         Row: {
-          base: string
-          fetched_at: string
-          provider_updated_at: string | null
-          rates: NonNullable<Json>
-        }
-        ComputedFields: never
+          base: string;
+          fetched_at: string;
+          provider_updated_at: string | null;
+          rates: NonNullable<Json>;
+        };
+        ComputedFields: never;
         Insert: {
-          base: string
-          fetched_at?: string
-          provider_updated_at?: string | null
-          rates: NonNullable<Json>
-        }
+          base: string;
+          fetched_at?: string;
+          provider_updated_at?: string | null;
+          rates: NonNullable<Json>;
+        };
         Update: {
-          base?: string
-          fetched_at?: string
-          provider_updated_at?: string | null
-          rates?: NonNullable<Json>
-        }
-        Relationships: []
-      }
+          base?: string;
+          fetched_at?: string;
+          provider_updated_at?: string | null;
+          rates?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
       inquiries: {
         Row: {
-          arrangement: string | null
-          budget: string | null
-          content_type: string | null
-          created_at: string
-          currency: string | null
-          deadline: string | null
-          description: string
-          email: string
-          estimate: Json | null
-          final_duration: string | null
-          id: string
-          music_link: string | null
-          name: string
-          platform: string | null
-          profile_url: string | null
-          project_name: string | null
-          raw_footage_duration: string | null
-          references_text: string | null
-          runtime: string | null
-          service: string
-          video_count: string | null
-        }
-        ComputedFields: never
+          arrangement: string | null;
+          budget: string | null;
+          content_type: string | null;
+          created_at: string;
+          currency: string | null;
+          deadline: string | null;
+          description: string;
+          email: string;
+          estimate: Json | null;
+          final_duration: string | null;
+          id: string;
+          music_link: string | null;
+          name: string;
+          platform: string | null;
+          profile_url: string | null;
+          project_name: string | null;
+          raw_footage_duration: string | null;
+          references_text: string | null;
+          runtime: string | null;
+          service: string;
+          video_count: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          arrangement?: string | null
-          budget?: string | null
-          content_type?: string | null
-          created_at?: string
-          currency?: string | null
-          deadline?: string | null
-          description: string
-          email: string
-          estimate?: Json | null
-          final_duration?: string | null
-          id?: string
-          music_link?: string | null
-          name: string
-          platform?: string | null
-          profile_url?: string | null
-          project_name?: string | null
-          raw_footage_duration?: string | null
-          references_text?: string | null
-          runtime?: string | null
-          service: string
-          video_count?: string | null
-        }
+          arrangement?: string | null;
+          budget?: string | null;
+          content_type?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          deadline?: string | null;
+          description: string;
+          email: string;
+          estimate?: Json | null;
+          final_duration?: string | null;
+          id?: string;
+          music_link?: string | null;
+          name: string;
+          platform?: string | null;
+          profile_url?: string | null;
+          project_name?: string | null;
+          raw_footage_duration?: string | null;
+          references_text?: string | null;
+          runtime?: string | null;
+          service: string;
+          video_count?: string | null;
+        };
         Update: {
-          arrangement?: string | null
-          budget?: string | null
-          content_type?: string | null
-          created_at?: string
-          currency?: string | null
-          deadline?: string | null
-          description?: string
-          email?: string
-          estimate?: Json | null
-          final_duration?: string | null
-          id?: string
-          music_link?: string | null
-          name?: string
-          platform?: string | null
-          profile_url?: string | null
-          project_name?: string | null
-          raw_footage_duration?: string | null
-          references_text?: string | null
-          runtime?: string | null
-          service?: string
-          video_count?: string | null
-        }
-        Relationships: []
-      }
+          arrangement?: string | null;
+          budget?: string | null;
+          content_type?: string | null;
+          created_at?: string;
+          currency?: string | null;
+          deadline?: string | null;
+          description?: string;
+          email?: string;
+          estimate?: Json | null;
+          final_duration?: string | null;
+          id?: string;
+          music_link?: string | null;
+          name?: string;
+          platform?: string | null;
+          profile_url?: string | null;
+          project_name?: string | null;
+          raw_footage_duration?: string | null;
+          references_text?: string | null;
+          runtime?: string | null;
+          service?: string;
+          video_count?: string | null;
+        };
+        Relationships: [];
+      };
       posts: {
         Row: {
-          content: string
-          cover_url: string | null
-          created_at: string
-          excerpt: string
-          id: string
-          published: boolean
-          published_at: string | null
-          slug: string
-          title: string
-          updated_at: string
-        }
-        ComputedFields: never
+          content: string;
+          cover_url: string | null;
+          created_at: string;
+          excerpt: string;
+          id: string;
+          published: boolean;
+          published_at: string | null;
+          slug: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          content?: string
-          cover_url?: string | null
-          created_at?: string
-          excerpt?: string
-          id?: string
-          published?: boolean
-          published_at?: string | null
-          slug: string
-          title: string
-          updated_at?: string
-        }
+          content?: string;
+          cover_url?: string | null;
+          created_at?: string;
+          excerpt?: string;
+          id?: string;
+          published?: boolean;
+          published_at?: string | null;
+          slug: string;
+          title: string;
+          updated_at?: string;
+        };
         Update: {
-          content?: string
-          cover_url?: string | null
-          created_at?: string
-          excerpt?: string
-          id?: string
-          published?: boolean
-          published_at?: string | null
-          slug?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          content?: string;
+          cover_url?: string | null;
+          created_at?: string;
+          excerpt?: string;
+          id?: string;
+          published?: boolean;
+          published_at?: string | null;
+          slug?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       pricing_items: {
         Row: {
-          description: string
-          id: string
-          included_units: number
-          kind: string
-          max_units: number
-          name: string
-          options: NonNullable<Json>
-          position: number
-          rate: number | null
-          service_key: string
-          unit: string | null
-          updated_at: string
-        }
-        ComputedFields: never
+          description: string;
+          id: string;
+          included_units: number;
+          kind: string;
+          max_units: number;
+          name: string;
+          options: NonNullable<Json>;
+          position: number;
+          rate: number | null;
+          service_key: string;
+          unit: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          description?: string
-          id?: string
-          included_units?: number
-          kind: string
-          max_units?: number
-          name: string
-          options?: NonNullable<Json>
-          position?: number
-          rate?: number | null
-          service_key: string
-          unit?: string | null
-          updated_at?: string
-        }
+          description?: string;
+          id?: string;
+          included_units?: number;
+          kind: string;
+          max_units?: number;
+          name: string;
+          options?: NonNullable<Json>;
+          position?: number;
+          rate?: number | null;
+          service_key: string;
+          unit?: string | null;
+          updated_at?: string;
+        };
         Update: {
-          description?: string
-          id?: string
-          included_units?: number
-          kind?: string
-          max_units?: number
-          name?: string
-          options?: NonNullable<Json>
-          position?: number
-          rate?: number | null
-          service_key?: string
-          unit?: string | null
-          updated_at?: string
-        }
+          description?: string;
+          id?: string;
+          included_units?: number;
+          kind?: string;
+          max_units?: number;
+          name?: string;
+          options?: NonNullable<Json>;
+          position?: number;
+          rate?: number | null;
+          service_key?: string;
+          unit?: string | null;
+          updated_at?: string;
+        };
         Relationships: [
           {
-            foreignKeyName: "pricing_items_service_key_fkey"
-            columns: ["service_key"]
-            isOneToOne: false
-            referencedRelation: "pricing_services"
-            referencedColumns: ["key"]
+            foreignKeyName: "pricing_items_service_key_fkey";
+            columns: ["service_key"];
+            isOneToOne: false;
+            referencedRelation: "pricing_services";
+            referencedColumns: ["key"];
           },
-        ]
-      }
+        ];
+      };
       pricing_services: {
         Row: {
-          bundle_discount_percent: number | null
-          bundle_includes: string[] | null
-          inquiry_service: string
-          key: string
-          minimum_charge: number | null
-          name: string
-          position: number
-          summary: string
-          updated_at: string
-        }
-        ComputedFields: never
+          bundle_discount_percent: number | null;
+          bundle_includes: string[] | null;
+          inquiry_service: string;
+          key: string;
+          minimum_charge: number | null;
+          name: string;
+          position: number;
+          summary: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
         Insert: {
-          bundle_discount_percent?: number | null
-          bundle_includes?: string[] | null
-          inquiry_service: string
-          key: string
-          minimum_charge?: number | null
-          name: string
-          position?: number
-          summary?: string
-          updated_at?: string
-        }
+          bundle_discount_percent?: number | null;
+          bundle_includes?: string[] | null;
+          inquiry_service: string;
+          key: string;
+          minimum_charge?: number | null;
+          name: string;
+          position?: number;
+          summary?: string;
+          updated_at?: string;
+        };
         Update: {
-          bundle_discount_percent?: number | null
-          bundle_includes?: string[] | null
-          inquiry_service?: string
-          key?: string
-          minimum_charge?: number | null
-          name?: string
-          position?: number
-          summary?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
+          bundle_discount_percent?: number | null;
+          bundle_includes?: string[] | null;
+          inquiry_service?: string;
+          key?: string;
+          minimum_charge?: number | null;
+          name?: string;
+          position?: number;
+          summary?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       pricing_settings: {
         Row: {
-          key: string
-          updated_at: string
-          value: string | null
-        }
-        ComputedFields: never
+          key: string;
+          updated_at: string;
+          value: string | null;
+        };
+        ComputedFields: never;
         Insert: {
-          key: string
-          updated_at?: string
-          value?: string | null
-        }
+          key: string;
+          updated_at?: string;
+          value?: string | null;
+        };
         Update: {
-          key?: string
-          updated_at?: string
-          value?: string | null
-        }
-        Relationships: []
-      }
+          key?: string;
+          updated_at?: string;
+          value?: string | null;
+        };
+        Relationships: [];
+      };
       project_planner_limits: {
         Row: {
-          bucket: string
-          requests: number
-          window_start: string
-        }
-        ComputedFields: never
+          bucket: string;
+          requests: number;
+          window_start: string;
+        };
+        ComputedFields: never;
         Insert: {
-          bucket: string
-          requests?: number
-          window_start: string
-        }
+          bucket: string;
+          requests?: number;
+          window_start: string;
+        };
         Update: {
-          bucket?: string
-          requests?: number
-          window_start?: string
-        }
-        Relationships: []
-      }
+          bucket?: string;
+          requests?: number;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
       user_roles: {
         Row: {
-          id: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
-        ComputedFields: never
+          id: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
+        ComputedFields: never;
         Insert: {
-          id?: string
-          role: Database["public"]["Enums"]["app_role"]
-          user_id: string
-        }
+          id?: string;
+          role: Database["public"]["Enums"]["app_role"];
+          user_id: string;
+        };
         Update: {
-          id?: string
-          role?: Database["public"]["Enums"]["app_role"]
-          user_id?: string
-        }
-        Relationships: []
-      }
-    }
+          id?: string;
+          role?: Database["public"]["Enums"]["app_role"];
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+    };
     Views: {
-      [_ in never]: never
-    }
+      [_ in never]: never;
+    };
     Functions: {
       claim_project_planner_request: {
-        Args: { client_bucket: string }
-        Returns: boolean
-      }
+        Args: { client_bucket: string };
+        Returns: boolean;
+      };
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-    }
+          _role: Database["public"]["Enums"]["app_role"];
+          _user_id: string;
+        };
+        Returns: boolean;
+      };
+    };
     Enums: {
-      app_role: "admin" | "user"
-    }
+      app_role: "admin" | "user";
+    };
     CompositeTypes: {
-      [_ in never]: never
-    }
-  }
-}
+      [_ in never]: never;
+    };
+  };
+};
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
-      Row: infer R
+      Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
       }
       ? R
       : never
-    : never
+    : never;
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Insert: infer I
+      Insert: infer I;
     }
     ? I
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I
+        Insert: infer I;
       }
       ? I
       : never
-    : never
+    : never;
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
-      Update: infer U
+      Update: infer U;
     }
     ? U
     : never
   : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
     ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U
+        Update: infer U;
       }
       ? U
       : never
-    : never
+    : never;
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
+    : never;
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["CompositeTypes"] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
+    schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
+  schema: keyof DatabaseWithoutInternals;
 }
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
-    : never
+    : never;
 
 export const Constants = {
   public: {
@@ -446,4 +434,4 @@ export const Constants = {
       app_role: ["admin", "user"],
     },
   },
-} as const
+} as const;

@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json, Tables } from "@/integrations/supabase/types";
+import { APPROVED_2D_MINIMUM, APPROVED_2D_STAGE_RATES } from "@/lib/pricing-defaults";
 
 type Service = Tables<"pricing_services">;
 type Item = Tables<"pricing_items">;
@@ -175,13 +176,45 @@ function ServiceEditor({ service, items }: { service: Service; items: Item[] }) 
     }
   }
 
+  function applyApproved2D() {
+    setMinimum(String(APPROVED_2D_MINIMUM));
+    setRates((prev) => {
+      const next = { ...prev };
+      for (const item of items) {
+        if (item.kind === "stage" && APPROVED_2D_STAGE_RATES[item.name] != null) {
+          next[item.id] = String(APPROVED_2D_STAGE_RATES[item.name]);
+        }
+      }
+      return next;
+    });
+    setOptions((prev) => {
+      const next = { ...prev };
+      for (const item of items) {
+        if (item.kind === "choice" && next[item.id]?.length) {
+          next[item.id] = next[item.id]!.map((opt, idx) =>
+            idx === 0 && !opt.rate ? { ...opt, rate: "0" } : opt,
+          );
+        }
+      }
+      return next;
+    });
+    toast.success("Loaded approved $450 2D rates. Click Save service rates to publish.");
+  }
+
   return (
     <section className="mt-6 rounded-sm border border-border p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-display text-xl font-semibold uppercase">{service.name}</h3>
-        <button className="btn-chrome" disabled={busy} onClick={save}>
-          {busy ? "Saving…" : "Save service rates"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {service.key === "2d_music_video" && (
+            <button type="button" className="btn-line" disabled={busy} onClick={applyApproved2D}>
+              Load approved $450 2D rates
+            </button>
+          )}
+          <button className="btn-chrome" disabled={busy} onClick={save}>
+            {busy ? "Saving…" : "Save service rates"}
+          </button>
+        </div>
       </div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">

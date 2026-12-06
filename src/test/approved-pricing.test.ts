@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import approved from "@/lib/approved-pricing.json";
 import { defaultSelection, estimate, type PriceService } from "@/lib/pricing";
 import { CAMPAIGN_ENDS_AT, seasonalEstimate } from "@/lib/campaign";
+import { fallbackPricingData, hydrateApprovedPricing } from "@/lib/pricing-defaults";
 
 const services: PriceService[] = approved.map((s) => ({
   ...s,
@@ -12,11 +13,12 @@ const services: PriceService[] = approved.map((s) => ({
   items: s.items.map((i, n) => ({
     ...i,
     id: String(n),
-    kind: i.kind as "stage" | "quantity" | "choice",
+    kind: i.kind as "stage" | "quantity" | "choice" | "addon",
   })),
 }));
 describe("approved service rates", () => {
   it.each([
+    ["2d_music_video", 450, 10],
     ["3d_music_video", 600, 10],
     ["visualizer", 120, 8],
     ["video_editing", 150, 8],
@@ -73,6 +75,45 @@ describe("approved service rates", () => {
     expect(estimate(s, { ...defaultSelection(s), [i.id]: 2 }).total).toBe(
       (s.minimum_charge ?? 0) + Number(premium),
     );
+  });
+  it("keeps 2D animation extras as quoted on request while summing 10 stages to $450", () => {
+    const s = services.find((svc) => svc.key === "2d_music_video");
+    if (!s) throw new Error("Missing 2d_music_video");
+    const chars = s.items.find((i) => i.name === "Characters designed");
+    const style = s.items.find((i) => i.name === "Animation style");
+    if (!chars || !style) throw new Error("Missing 2D items");
+    expect(estimate(s, { ...defaultSelection(s), [chars.id]: 2 }).unpriced).toBe(1);
+    expect(estimate(s, { ...defaultSelection(s), [style.id]: 1 }).unpriced).toBe(1);
+  });
+  it("hydrates unpriced 2D DB rows with $450 and preserves custom admin rates", () => {
+    const template = services.find((svc) => svc.key === "2d_music_video")!;
+    const unseeded: PriceService = {
+      ...template,
+      minimum_charge: null,
+      items: template.items.map((i) => ({
+        ...i,
+        rate: null,
+        options: i.options.map((o) => ({ ...o, rate: null })),
+      })),
+    };
+    const [hydrated] = hydrateApprovedPricing([unseeded]);
+    expect(hydrated?.minimum_charge).toBe(450);
+    expect(estimate(hydrated!, defaultSelection(hydrated!))).toMatchObject({
+      total: 450,
+      unpriced: 0,
+    });
+
+    const customized: PriceService = {
+      ...unseeded,
+      minimum_charge: 520,
+    };
+    expect(hydrateApprovedPricing([customized])[0]?.minimum_charge).toBe(520);
+  });
+  it("provides offline fallback pricing with all 8 services including 2D Animation", () => {
+    const fallback = fallbackPricingData();
+    const twoD = fallback.services.find((s) => s.key === "2d_music_video");
+    expect(fallback.services.length).toBeGreaterThanOrEqual(8);
+    expect(twoD?.minimum_charge).toBe(450);
   });
   it("applies 10% once after the minimum, and ends at the Lagos deadline", () => {
     expect(seasonalEstimate(600, CAMPAIGN_ENDS_AT - 1)).toEqual({

@@ -75,16 +75,42 @@ function SELECTED_WORKS_DRIVE(): Project[] {
       thumb: mixtrapThumb,
       vertical: true,
     },
-    dr("1Qloh4FPUV4R_fAah3If17yjzHgr4PXpU", "Memories Together", "Editing", false),
+    {
+      ...dr("1Qloh4FPUV4R_fAah3If17yjzHgr4PXpU", "Memories Together", "Editing", false),
+      editType: "Music",
+      blurb:
+        "Commissioned music video edit shaped around rhythmic pacing, colour polish and fluid transitions.",
+      techniques: "Rhythmic pacing · Colour polish · Seamless transitions",
+      format: "16:9 Landscape",
+    },
     dr("17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA", "Lyric Video", "Lyric", false),
     dr("1VweRgOeq-eH4xcBwuPYukKLopyIT0wms", "Gig Kimi", "2D", false),
     dr("1DsWThcdNuALSirXTErgPByuWe6f1CmvX", "Delta Blues Outlaws", "3D", false),
-    dr("1V4vzxLwsDF3VQPfXY68WrZHDLhl6dtzQ", "Confetti", "Editing", false),
-    dr("1A18q9DrOZP6RTpr72VKYzvcHJhaeVhz2", "Chevy Song", "Editing", false),
+    {
+      ...dr("1V4vzxLwsDF3VQPfXY68WrZHDLhl6dtzQ", "Confetti", "Editing", false),
+      editType: "Short-form",
+      blurb:
+        "Fast-paced short-form edit combining beat-locked cuts, motion overlays and expressive typography.",
+      techniques: "Beat-locked cuts · Motion overlays · Dynamic typography",
+      format: "9:16 Vertical",
+    },
+    {
+      ...dr("1A18q9DrOZP6RTpr72VKYzvcHJhaeVhz2", "Chevy Song", "Editing", false),
+      editType: "Music",
+      blurb:
+        "Supplied-footage music edit built around lyric timing, clean shot selection and colour grading.",
+      techniques: "Lyric timing · Shot assembly · Colour grading",
+      format: "16:9 Landscape",
+    },
     dr("1fs1cjjHNoj0JpKIFVWTlG6gmJM_NhUtw", "Anime Music Video", "2D", false),
     {
       ...dr("1GiA_H2fHkTdGUhUxBLkVFddclUAahqZF", "30 Seconds Demo", "Editing", false),
       thumb: thirtySecondsDemoThumb,
+      editType: "Promotional",
+      blurb:
+        "Focused 30-second promotional edit pairing tight pacing with clean titles and audio finishing.",
+      techniques: "Tight pacing · Title callouts · Sound finishing",
+      format: "16:9 Landscape",
     },
     dr("1W9ScQJBCW7kWwLcjo_l7Qt2vR5Pri8YN", "3D Music Video", "3D", false),
   ];
@@ -96,9 +122,19 @@ function MORE_FROM_SELECTED_FOLDER(): Project[] {
     {
       ...dr("15u5laDcjF0eI2hSVm5ObTWWWlOqQlaO6", "Music Video Edit", "Editing", false),
       editType: "Music",
-      blurb: "Selected music video editing work.",
+      blurb:
+        "Selected music video editing work featuring performance sync, transitions and colour treatment.",
+      techniques: "Performance sync · Transitions · Colour treatment",
+      format: "16:9 Landscape",
     },
-    dr("1XZ4WEEweSdHHcuwwGo28S2mG8cuyQP6b", "Music Video", "Editing", false),
+    {
+      ...dr("1XZ4WEEweSdHHcuwwGo28S2mG8cuyQP6b", "Music Video", "Editing", false),
+      editType: "Music",
+      blurb:
+        "Supplied-footage music edit assembled for atmosphere, pacing and audio synchronisation.",
+      techniques: "Audio sync · Pacing · Visual finishing",
+      format: "16:9 Landscape",
+    },
     dr("1zSE2mJIyQbAcVI3qp7sKNwFuVO6aksu6", "Summer Sounds Anthem", "3D", false),
     dr("1pktvyad0aWlyvGX220l8rSdmWloX6mtT", "You're the Spark", "AI", false),
   ];
@@ -129,7 +165,14 @@ export const PROJECTS: Project[] = [
   ...MUSIC_VIDEOS_DRIVE(),
   // Google Drive portfolio folder
   dr("1_IGwbghujXYO-KIabCilEwL6dWjBonLV", "Action Animated Video", "2D"),
-  dr("1NrKF0ApNXIAxS_rC_rfUVf3n7fDl1Z4j", "Arecia", "Editing"),
+  {
+    ...dr("1NrKF0ApNXIAxS_rC_rfUVf3n7fDl1Z4j", "Arecia", "Editing"),
+    editType: "Promotional",
+    blurb:
+      "Concept promotional edit exploring kinetic typography, overlays and atmospheric colour.",
+    techniques: "Kinetic typography · Visual overlays · Atmospheric grade",
+    format: "16:9 Landscape",
+  },
   dr("1DbI5Kh2csj6QOdoDNdByHat2cqQSkNDI", "Abstract Laboratory", "AI"),
   dr("19pnu9BxabRXpZbDLdityLVZL9B6nw8AA", "AI Advisor Character", "AI"),
   dr("15eEdH5UUoTj6p3kKt0L8oAuTJyTZnhDT", "AI Clothing Showcase", "UGC"),

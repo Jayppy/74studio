@@ -96,54 +96,75 @@ export function EditingPricing({
           Project-based edits and recurring creative partnerships. Filming, original AI footage and
           full campaign development are separately scoped.
         </p>
-        {EDITING_CATEGORIES.map((c) => (
-          <div key={c.id} className="mt-14">
-            <h3 className="border-b border-border pb-4 text-2xl font-semibold">{c.name}</h3>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {EDITING_PACKAGES.filter((p) => p.category === c.id).map((p) => (
-                <article
-                  key={p.id}
-                  className={`flex flex-col rounded-md border bg-card p-6 ${p.id === "monthly-8" ? "border-steel" : "border-border"}`}
-                >
-                  {p.id === "monthly-8" && <p className="eyebrow mb-3 text-steel">Recommended</p>}
-                  <h4 className="text-xl font-semibold">{p.name}</h4>
-                  <p className="mt-4 text-3xl font-bold">
-                    {p.price == null
-                      ? "Custom quotation"
-                      : `${p.starting ? "From " : ""}${money(p.price)}`}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {p.monthlyCount
-                      ? "per month"
-                      : p.id === "essential" || p.id === "signature" || p.id === "stream-clip"
-                        ? "per video / clip"
-                        : "package starting estimate"}
-                  </p>
-                  <ul className="my-6 space-y-3 text-sm text-muted-foreground">
-                    {p.features.map((f) => (
-                      <li key={f} className="flex gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-steel" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Button
-                    variant="outline"
-                    className="mt-auto"
-                    onClick={() => {
-                      choose(p.id);
-                      document
-                        .getElementById("editing-estimator")
-                        ?.scrollIntoView({ behavior: "smooth" });
-                    }}
+        {EDITING_CATEGORIES.map((c) => {
+          const categoryNote =
+            c.id === "gaming"
+              ? "Larger source-footage requirements must receive a custom quotation."
+              : c.id === "brand"
+                ? "These prices cover editing of supplied footage, not filming, original production, AI-generated footage or complete advertising campaign development."
+                : c.id === "monthly"
+                  ? "Monthly pricing is based on Essential-style editing, agreed footage limits, agreed delivery schedules and one revision per video. Advanced and Signature editing is quoted separately or according to the agreed package."
+                  : null;
+          return (
+            <div key={c.id} className="mt-14">
+              <div className="border-b border-border pb-4">
+                <h3 className="text-2xl font-semibold">{c.name}</h3>
+                {categoryNote && (
+                  <p className="mt-2 max-w-3xl text-sm text-muted-foreground">{categoryNote}</p>
+                )}
+              </div>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {EDITING_PACKAGES.filter((p) => p.category === c.id).map((p) => (
+                  <article
+                    key={p.id}
+                    className={`flex flex-col rounded-md border bg-card p-6 ${p.id === "monthly-8" ? "border-steel shadow-card" : "border-border"}`}
                   >
-                    Estimate this package <ArrowUpRight />
-                  </Button>
-                </article>
-              ))}
+                    {p.id === "monthly-8" && <p className="eyebrow mb-3 text-steel">Recommended</p>}
+                    <h4 className="text-xl font-semibold">{p.name}</h4>
+                    <p className="mt-4 text-3xl font-bold tabular-nums">
+                      {p.price == null
+                        ? "Custom quotation"
+                        : `${p.starting ? "From " : ""}${money(p.price)}`}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {p.monthlyCount
+                        ? "per month"
+                        : p.id === "essential" || p.id === "signature"
+                          ? "per video"
+                          : p.id === "stream-clip"
+                            ? "per clip"
+                            : p.price == null
+                              ? "tailored to brief"
+                              : p.starting
+                                ? "starting estimate"
+                                : "per project"}
+                    </p>
+                    <ul className="my-6 space-y-3 text-sm text-muted-foreground">
+                      {p.features.map((f) => (
+                        <li key={f} className="flex gap-2">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-steel" />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <Button
+                      variant={p.id === "monthly-8" ? "default" : "outline"}
+                      className="mt-auto whitespace-nowrap"
+                      onClick={() => {
+                        choose(p.id);
+                        document
+                          .getElementById("editing-estimator")
+                          ?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                    >
+                      Estimate this package <ArrowUpRight />
+                    </Button>
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <div id="editing-estimator" className="mt-20 scroll-mt-48 border-t border-border pt-10">
           <h3 className="text-3xl font-semibold uppercase">Your editing estimate</h3>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
@@ -238,7 +259,7 @@ export function EditingPricing({
               <p className="eyebrow">
                 {result.custom ? "Personalised quote needed" : "Indicative investment"}
               </p>
-              <p data-testid="editing-total" className="mt-4 text-3xl font-bold">
+              <p data-testid="editing-total" className="mt-4 text-3xl font-bold tabular-nums">
                 {result.total == null
                   ? "Custom quotation"
                   : `${result.custom ? "From " : ""}${money(result.total)}${p?.monthlyCount ? " / month" : ""}`}

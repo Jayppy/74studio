@@ -143,8 +143,10 @@ function Editing() {
         <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([t, d], i) => (
             <li key={t} className="border-t border-border pt-6">
-              <p className="text-4xl font-bold text-chrome">0{i + 1}</p>
-              <h3 className="mt-5 text-xl font-semibold">{t}</h3>
+              <p className="text-4xl font-bold text-chrome tabular-nums">0{i + 1}</p>
+              <h3 className="mt-5 text-xl font-semibold">
+                0{i + 1} — {t}
+              </h3>
               <p className="mt-3 text-sm text-muted-foreground">{d}</p>
             </li>
           ))}
@@ -157,9 +159,14 @@ function Editing() {
             <p className="eyebrow">Selected work</p>
             <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">Every frame counts.</h2>
           </div>
-          <Link to="/portfolio" className="link-steel">
-            Full portfolio →
-          </Link>
+          <div className="flex flex-wrap gap-6">
+            <Link to="/pricing" hash="editing-estimator" className="link-steel">
+              Estimate your project →
+            </Link>
+            <Link to="/portfolio" className="link-steel">
+              Full portfolio →
+            </Link>
+          </div>
         </div>
         <div className="my-8 flex flex-wrap gap-2" aria-label="Filter editing work">
           {["All", "YouTube", "Short-form", "Podcast", "Gaming", "Music", "Promotional"].map(
@@ -169,6 +176,7 @@ function Editing() {
                 variant={filter === f ? "default" : "outline"}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
+                className="min-h-10 whitespace-nowrap"
               >
                 {f}
               </Button>
@@ -179,7 +187,16 @@ function Editing() {
           <ProjectGrid projects={selected} />
         ) : (
           <p className="border-y border-border py-12 text-muted-foreground">
-            No published {filter.toLowerCase()} projects in this selection yet.
+            No published {filter.toLowerCase()} projects in this selection yet. Choose All to view
+            every video editing project, or{" "}
+            <Link
+              to="/contact"
+              search={{ service: EDITING_SERVICE }}
+              className="text-steel underline"
+            >
+              request a quote
+            </Link>{" "}
+            for your {filter.toLowerCase()} brief.
           </p>
         )}
       </section>

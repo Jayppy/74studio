@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeSelectedWorks, PROJECTS } from "@/lib/portfolio";
+import { byCategory, homeSelectedWorks, PROJECTS } from "@/lib/portfolio";
 
 const FOLDER_ORDER = [
   "1H2ZflNjzIby1v8nmuAMYuNzqQG78NvNz",
@@ -35,6 +35,24 @@ describe("portfolio", () => {
       "1pktvyad0aWlyvGX220l8rSdmWloX6mtT",
     ]) {
       expect(ids).toContain(id);
+    }
+  });
+
+  it("includes complete editing metadata for core video-editing projects", () => {
+    const editing = byCategory("Editing");
+    for (const title of [
+      "Memories Together",
+      "Confetti",
+      "Chevy Song",
+      "30 Seconds Demo",
+      "Music Video Edit",
+    ]) {
+      const project = editing.find((p) => p.title === title);
+      expect(project).toBeDefined();
+      expect(project?.editType).toBeTruthy();
+      expect(project?.blurb).toBeTruthy();
+      expect(project?.techniques).toBeTruthy();
+      expect(project?.format).toBeTruthy();
     }
   });
 });

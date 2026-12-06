@@ -171,53 +171,60 @@ function Contact() {
     }
     setErrors({});
     setBusy(true);
-    const { error } = await supabase.from("inquiries").insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      service: parsed.data.service,
-      description: parsed.data.description,
-      project_name: parsed.data.project_name || null,
-      deadline: parsed.data.deadline || null,
-      runtime: parsed.data.runtime || null,
-      budget: parsed.data.budget || null,
-      music_link: isMusicService(parsed.data.service) ? parsed.data.music_link || null : null,
-      platform: parsed.data.platform || null,
-      content_type: parsed.data.content_type || null,
-      final_duration: parsed.data.final_duration || null,
-      raw_footage_duration: parsed.data.raw_footage_duration || null,
-      video_count: parsed.data.video_count || null,
-      arrangement: parsed.data.arrangement || null,
-      profile_url: parsed.data.profile_url || null,
-      references_text: parsed.data.references_text || null,
-      currency: quote?.currency ?? null,
-      estimate: quote
-        ? {
-            service: quote.service ?? null,
-            base_currency: "USD",
-            base_total: quote.estimate ?? null,
-            seasonal_percent: seasonalEstimate(
-              quote.estimate ?? 0,
-              quote.no_campaign ? null : Date.now(),
-            ).percent,
-            seasonal_base_total: seasonalEstimate(
-              quote.estimate ?? 0,
-              quote.no_campaign ? null : Date.now(),
-            ).total,
-            display_total:
-              quote.estimate != null && quote.estimate > 0
-                ? quoteMoney(
-                    seasonalEstimate(quote.estimate, quote.no_campaign ? null : Date.now()).total,
-                  )
-                : (quote.display ?? null),
-            selections: quote.items ?? null,
-            binding: false,
-          }
-        : null,
-    });
-    setBusy(false);
-    if (error) {
+    let submitError: unknown = null;
+    try {
+      const { error } = await supabase.from("inquiries").insert({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        service: parsed.data.service,
+        description: parsed.data.description,
+        project_name: parsed.data.project_name || null,
+        deadline: parsed.data.deadline || null,
+        runtime: parsed.data.runtime || null,
+        budget: parsed.data.budget || null,
+        music_link: isMusicService(parsed.data.service) ? parsed.data.music_link || null : null,
+        platform: parsed.data.platform || null,
+        content_type: parsed.data.content_type || null,
+        final_duration: parsed.data.final_duration || null,
+        raw_footage_duration: parsed.data.raw_footage_duration || null,
+        video_count: parsed.data.video_count || null,
+        arrangement: parsed.data.arrangement || null,
+        profile_url: parsed.data.profile_url || null,
+        references_text: parsed.data.references_text || null,
+        currency: quote?.currency ?? null,
+        estimate: quote
+          ? {
+              service: quote.service ?? null,
+              base_currency: "USD",
+              base_total: quote.estimate ?? null,
+              seasonal_percent: seasonalEstimate(
+                quote.estimate ?? 0,
+                quote.no_campaign ? null : Date.now(),
+              ).percent,
+              seasonal_base_total: seasonalEstimate(
+                quote.estimate ?? 0,
+                quote.no_campaign ? null : Date.now(),
+              ).total,
+              display_total:
+                quote.estimate != null && quote.estimate > 0
+                  ? quoteMoney(
+                      seasonalEstimate(quote.estimate, quote.no_campaign ? null : Date.now()).total,
+                    )
+                  : (quote.display ?? null),
+              selections: quote.items ?? null,
+              binding: false,
+            }
+          : null,
+      });
+      submitError = error;
+    } catch (err) {
+      submitError = err;
+    } finally {
+      setBusy(false);
+    }
+    if (submitError) {
       toast.error(
-        "Something went wrong sending your inquiry. Please try again or email us directly.",
+        `Could not send inquiry automatically. Please try again or email ${STUDIO_EMAIL} directly.`,
       );
       return;
     }

@@ -74,13 +74,21 @@ export function ProjectGrid({
               </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 {p.client}
-                {p.category === "Editing"
-                  ? ` · ${p.concept ? "Concept project" : "Commissioned work"}`
-                  : ""}
+                {p.category === "Editing" && (
+                  <>
+                    {p.editType ? ` · ${p.editType}` : ""}
+                    {` · ${p.concept ? "Concept project" : "Commissioned work"}`}
+                  </>
+                )}
               </p>
               {p.blurb && <p className="mt-2 text-sm text-muted-foreground">{p.blurb}</p>}
-              {p.format && <p className="mt-1 text-xs text-steel">{p.format}</p>}
-              {p.techniques && <p className="mt-1 text-xs text-muted-foreground">{p.techniques}</p>}
+              {(p.format || p.techniques) && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {p.format && <span className="font-medium text-steel">{p.format}</span>}
+                  {p.format && p.techniques && <span aria-hidden="true"> · </span>}
+                  {p.techniques}
+                </p>
+              )}
             </article>
           </li>
         ))}
@@ -101,10 +109,24 @@ export function ProjectGrid({
               <div className="p-6">
                 <p className="eyebrow">
                   {CATEGORY_LABELS[open.category]}
-                  {open.concept ? " · Concept project" : ""}
+                  {open.editType ? ` · ${open.editType}` : ""}
+                  {open.category === "Editing"
+                    ? open.concept
+                      ? " · Concept project"
+                      : " · Commissioned work"
+                    : open.concept
+                      ? " · Concept project"
+                      : ""}
                 </p>
                 <DialogTitle className="mt-2 font-display text-2xl">{open.title}</DialogTitle>
-                <DialogDescription className="mt-1">{open.client}</DialogDescription>
+                <DialogDescription className="mt-1">
+                  {open.client}
+                  {open.format ? ` · ${open.format}` : ""}
+                </DialogDescription>
+                {open.blurb && <p className="mt-3 text-sm text-foreground/85">{open.blurb}</p>}
+                {open.techniques && (
+                  <p className="mt-2 text-xs text-muted-foreground">{open.techniques}</p>
+                )}
                 {open.source === "youtube" && (
                   <a
                     href={`https://www.youtube.com/watch?v=${open.videoId}`}

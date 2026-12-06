@@ -1,5 +1,232 @@
 [
   {
+    "key": "2d_music_video",
+    "name": "2D Animated Music Videos",
+    "minimum_charge": 450,
+    "scope": "Starter: custom illustration and hand-crafted 2D animation timed to your music. Additional characters, environments, scenes, extended runtime and complexity tiers are quoted on request.",
+    "items": [
+      {
+        "name": "Creative Discovery",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Understanding the track, the artist and the release."
+      },
+      {
+        "name": "Creative Direction and Concept Development",
+        "kind": "stage",
+        "rate": 30,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "The visual concept and style for the video."
+      },
+      {
+        "name": "Script and Story Development",
+        "kind": "stage",
+        "rate": 35,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "The story or script the animation follows."
+      },
+      {
+        "name": "Character Design",
+        "kind": "stage",
+        "rate": 60,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Designing each character (itemised per character below)."
+      },
+      {
+        "name": "Environment and Background Design",
+        "kind": "stage",
+        "rate": 50,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Designing backgrounds and environments (itemised below)."
+      },
+      {
+        "name": "Storyboarding and Animatic",
+        "kind": "stage",
+        "rate": 45,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Storyboards and a timed animatic against the track."
+      },
+      {
+        "name": "2D Animation Production",
+        "kind": "stage",
+        "rate": 130,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Animating every scene."
+      },
+      {
+        "name": "Editing and Post-Production",
+        "kind": "stage",
+        "rate": 35,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Assembling and finishing the video."
+      },
+      {
+        "name": "Colour, Effects and Sound Synchronisation",
+        "kind": "stage",
+        "rate": 35,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Colour, effects and tight sync to the audio."
+      },
+      {
+        "name": "Quality Control and Final Delivery",
+        "kind": "stage",
+        "rate": 15,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Final checks and export of the masters."
+      },
+      {
+        "name": "Characters designed",
+        "kind": "quantity",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "character",
+        "options": [],
+        "description": "Additional characters beyond starter scope are quoted on request."
+      },
+      {
+        "name": "Environments designed",
+        "kind": "quantity",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "environment",
+        "options": [],
+        "description": "Additional environments beyond starter scope are quoted on request."
+      },
+      {
+        "name": "Final runtime",
+        "kind": "quantity",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "minute",
+        "options": [],
+        "description": "Extended runtime is quoted on request."
+      },
+      {
+        "name": "Additional scenes",
+        "kind": "quantity",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": "scene",
+        "options": [],
+        "description": "Additional scenes beyond starter scope are quoted on request."
+      },
+      {
+        "name": "Character design complexity",
+        "kind": "choice",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [
+          {
+            "label": "Standard",
+            "rate": 0
+          },
+          {
+            "label": "Advanced",
+            "rate": null
+          },
+          {
+            "label": "Premium",
+            "rate": null
+          }
+        ],
+        "description": "Standard included in starter scope; higher complexity quoted on request."
+      },
+      {
+        "name": "Animation style",
+        "kind": "choice",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [
+          {
+            "label": "Standard",
+            "rate": 0
+          },
+          {
+            "label": "Advanced",
+            "rate": null
+          },
+          {
+            "label": "Premium",
+            "rate": null
+          }
+        ],
+        "description": "Standard included in starter scope; higher complexity quoted on request."
+      },
+      {
+        "name": "Animation complexity",
+        "kind": "choice",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [
+          {
+            "label": "Standard",
+            "rate": 0
+          },
+          {
+            "label": "Advanced",
+            "rate": null
+          },
+          {
+            "label": "Premium",
+            "rate": null
+          }
+        ],
+        "description": "Standard included in starter scope; higher complexity quoted on request."
+      },
+      {
+        "name": "Additional revision rounds",
+        "kind": "addon",
+        "rate": null,
+        "included_units": 0,
+        "max_units": 20,
+        "unit": null,
+        "options": [],
+        "description": "Quoted on request."
+      }
+    ]
+  },
+  {
     "key": "3d_music_video",
     "name": "3D Music Videos",
     "minimum_charge": 600,

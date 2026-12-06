@@ -489,7 +489,10 @@ function ServiceCalc({
               Original estimate <span className="line-through">{money(est.total)}</span>
             </p>
           )}
-          <p className="mt-3 break-words text-4xl font-bold" data-testid="estimate-total">
+          <p
+            className="mt-3 break-words text-4xl font-bold tabular-nums"
+            data-testid="estimate-total"
+          >
             {est.total > 0 ? money(offer.total) : "Quoted on request"}
           </p>
           {offer.percent > 0 && est.total > 0 && (

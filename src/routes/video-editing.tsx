@@ -1,74 +1,42 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpRight, Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ProjectGrid } from "@/components/ProjectGrid";
-import { ClosingCta, PageHero } from "@/components/SiteChrome";
+import { PageHero } from "@/components/SiteChrome";
+import { EditingShowcases } from "@/components/EditingShowcases";
+import { EDITING_SERVICES, EDITING_FAQS } from "@/lib/editing-content";
+import { EDITING_SERVICE } from "@/lib/editing-pricing";
 import { byCategory } from "@/lib/portfolio";
 import { pageHead } from "@/lib/site";
-
 export const Route = createFileRoute("/video-editing")({
-  staticData: { sitemap: true },
-  head: () => pageHead("Short-Form Video Editing for Reels, TikTok & Shorts | 74 Studio", "Short-form and long-form video editing for artists, creators and brands: Instagram Reels, TikTok, YouTube Shorts, release teasers and promo edits.", "/video-editing"),
-  component: Editing,
+ staticData: { sitemap: true },
+ head: () => pageHead("Video Editing & Content Production for Creators | 74 Studio", "Professional YouTube, short-form, podcast, gaming and promotional video editing. Explore supplied-footage editing services, monthly packages and request a personal quote.", "/video-editing"),
+ component: Editing,
 });
-
-const edits = [
-  { t: "Artist Content", d: "Performance clips, studio sessions, music promos, and artist branding content." },
-  { t: "Social Media Reels", d: "Instagram Reels, TikTok videos, and YouTube Shorts." },
-  { t: "Behind the Scenes", d: "Studio footage, interviews, documentary clips, and creative process videos." },
-  { t: "Promotional Content", d: "Release teasers, announcements, music campaigns, and promotional edits." },
+const caps=["Creative pacing and storytelling","Captions and subtitles","Motion graphics and titles","Sound design and audio polish","Colour correction","Visual effects and transitions","Platform-specific formatting","Quality control"];
+const steps=[
+ ["Project Discovery","Share your footage, platform, creative direction, references and requirements."],
+ ["Creative Editing","The studio handles editing, pacing, captions, motion, sound and visual refinement according to the agreed scope."],
+ ["Review & Refinement","Review the edit and provide consolidated feedback within your included revision allowance."],
+ ["Final Delivery","We complete quality checks and deliver the final files in the agreed formats."]
 ];
-const caps = ["Cinematic pacing", "Dynamic cuts", "Captions and subtitles", "Motion graphics", "Music synchronization", "Sound design", "Color correction", "Platform-ready exports"];
-const steps = [
-  { n: "01", t: "Share your footage", d: "Send your footage, music, and creative references." },
-  { n: "02", t: "Creative editing", d: "We edit your content according to your direction and the intended platform." },
-  { n: "03", t: "Final delivery", d: "Receive polished, platform-ready videos." },
-];
-
-function Editing() {
-  return (
-    <>
-      <PageHero eyebrow="Short-form video editing · Social content production" title={<>Create.<br />Cut.<br />Captivate.</>}>
-        <p>Professional short-form video editing for artists, creators, and brands that want their content to stand out on Instagram Reels, TikTok and YouTube Shorts.</p>
-        <p className="mt-4">From music release teasers to engaging Reels and Shorts, we transform raw footage into polished, compelling content.</p>
-        <div className="mt-10 flex flex-wrap gap-4">
-          <a href="#editing-work" className="btn-chrome">Explore editing work</a>
-          <Link to="/contact" className="btn-line">Start an editing project</Link>
-        </div>
-      </PageHero>
-      <section className="border-t border-border">
-        <div className="mx-auto grid max-w-7xl gap-px bg-border px-0 md:grid-cols-4">
-          {edits.map((e) => (
-            <div key={e.t} className="bg-background p-8">
-              <h2 className="text-xl font-semibold uppercase">{e.t}</h2>
-              <p className="mt-3 text-sm text-muted-foreground">{e.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="mx-auto max-w-7xl px-5 py-24">
-        <p className="eyebrow">Editing capabilities</p>
-        <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-4 font-display text-2xl uppercase md:text-3xl">
-          {caps.map((c) => <li key={c} className="text-chrome">{c}</li>)}
-        </ul>
-      </section>
-      <section id="editing-work" className="border-t border-border bg-card">
-        <div className="mx-auto max-w-7xl px-5 py-24">
-          <h2 className="mb-12 text-4xl font-bold uppercase md:text-5xl">Edited to make every frame count.</h2>
-          <ProjectGrid projects={[...byCategory("Editing"), ...byCategory("UGC").slice(0, 5)]} />
-        </div>
-      </section>
-      <section className="mx-auto max-w-7xl px-5 py-24">
-        <h2 className="text-4xl font-bold uppercase md:text-5xl">How it works</h2>
-        <div className="mt-12 grid gap-10 md:grid-cols-3">
-          {steps.map((s) => (
-            <div key={s.n} className="border-t border-chrome/40 pt-6">
-              <p className="font-display text-5xl text-chrome">{s.n}</p>
-              <h3 className="mt-4 text-xl font-semibold uppercase">{s.t}</h3>
-              <p className="mt-2 text-muted-foreground">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <ClosingCta title="Have content that needs a creative touch?" cta="Request an editing quote" />
-    </>
-  );
+function Editing(){
+ const [filter,setFilter]=useState("All");
+ const projects=byCategory("Editing");
+ const selected=filter==='All'?projects:projects.filter(p=>p.editType===filter);
+ return <>
+ <PageHero eyebrow="74 STUDIO · Video Editing & Content Production" title={<>Your content.<br/>Our creative touch.</>}>
+ <p>Professional video editing for creators, artists and brands who want consistently polished content.</p><p className="mt-4">From long-form YouTube productions to short-form social videos, podcasts and promotional content, we shape your footage into videos ready for your audience.</p>
+ <div className="mt-8 flex flex-wrap gap-4"><Button asChild className="btn-chrome h-auto whitespace-normal"><a href="#editing-services">Explore Editing Services</a></Button><Button asChild variant="outline" className="btn-line h-auto"><Link to="/contact" search={{service:EDITING_SERVICE}}>Request a Quote <ArrowUpRight /></Link></Button></div>
+ </PageHero>
+ <section id="editing-services" className="mx-auto max-w-7xl scroll-mt-48 px-5 py-16"><p className="eyebrow">Supplied-footage post-production</p><h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">Editing services</h2><div className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2">{EDITING_SERVICES.map((s,i)=><article key={s.name} className="border-t border-border pt-6"><p className="eyebrow">0{i+1}</p><h3 className="mt-3 text-2xl font-semibold uppercase">{s.name}</h3><p className="mt-4 text-muted-foreground">{s.description}</p><ul className="mt-6 grid gap-3 text-sm sm:grid-cols-2">{s.includes.map(f=><li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-steel" />{f}</li>)}</ul><Link to="/pricing" hash="editing-pricing" className="link-steel mt-6 inline-block">View editing prices →</Link></article>)}</div><p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">Filming, original AI video production and complete UGC production are separately scoped, not included in normal footage-editing packages.</p></section>
+ <section className="border-y border-border bg-card"><div className="mx-auto max-w-7xl px-5 py-20"><p className="eyebrow">Thoughtful post-production</p><h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">More than just cutting footage.</h2><p className="mt-5 max-w-2xl text-muted-foreground">Editing brings story, sound and visual quality together. We work through each agreed element so your final content feels consistent, purposeful and ready for its platform.</p><ul className="mt-10 grid gap-6 font-display text-xl sm:grid-cols-2 lg:grid-cols-4">{caps.map(c=><li key={c} className="border-t border-steel/40 pt-4">{c}</li>)}</ul></div></section>
+ <section className="mx-auto max-w-7xl px-5 py-20"><p className="eyebrow">A reliable production workflow</p><h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">From brief to final frame.</h2><ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([t,d],i)=><li key={t} className="border-t border-border pt-6"><p className="text-4xl font-bold text-chrome">0{i+1}</p><h3 className="mt-5 text-xl font-semibold">{t}</h3><p className="mt-3 text-sm text-muted-foreground">{d}</p></li>)}</ol></section>
+ <EditingShowcases />
+ <section id="editing-work" className="mx-auto max-w-7xl px-5 py-20"><div className="flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow">Selected work</p><h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">Every frame counts.</h2></div><Link to="/portfolio" className="link-steel">Full portfolio →</Link></div><div className="my-8 flex flex-wrap gap-2" aria-label="Filter editing work">{['All','YouTube','Short-form','Podcast','Gaming','Music','Promotional'].map(f=><Button key={f} variant={filter===f?'default':'outline'} onClick={()=>setFilter(f)} aria-pressed={filter===f}>{f}</Button>)}</div>{selected.length?<ProjectGrid projects={selected} />:<p className="border-y border-border py-12 text-muted-foreground">No published {filter.toLowerCase()} projects in this selection yet.</p>}</section>
+ <section className="border-t border-border"><div className="mx-auto max-w-3xl px-5 py-20"><h2 className="text-3xl font-bold uppercase">Editing questions, answered.</h2><Accordion type="single" collapsible className="mt-8">{EDITING_FAQS.map(([q,a])=><AccordionItem value={q} key={q}><AccordionTrigger className="text-left">{q}</AccordionTrigger><AccordionContent className="text-muted-foreground">{a}</AccordionContent></AccordionItem>)}</Accordion></div></section>
+ <section className="border-t border-border bg-card"><div className="mx-auto max-w-7xl px-5 py-20"><p className="eyebrow">Your next edit</p><h2 className="mt-3 max-w-3xl text-3xl font-bold uppercase md:text-5xl">Let's give your content a creative touch.</h2><div className="mt-8 flex flex-wrap gap-4"><Button asChild className="btn-chrome h-auto whitespace-normal"><Link to="/contact" search={{service:EDITING_SERVICE}}>Request an Editing Quote <ArrowUpRight /></Link></Button><Button asChild variant="outline" className="btn-line h-auto"><Link to="/pricing" hash="editing-pricing">Explore editing packages</Link></Button></div></div></section>
+ </>;
 }

@@ -21,6 +21,10 @@ export type Project = {
   source: "youtube" | "drive";
   videoId: string;
   concept?: boolean;
+  editType?: "YouTube" | "Short-form" | "Podcast" | "Gaming" | "Music" | "Promotional";
+  blurb?: string;
+  techniques?: string;
+  format?: string;
   vertical?: boolean;
   /** Custom cover when the video's own thumbnail is blank. */
   thumb?: string;
@@ -68,7 +72,7 @@ function SELECTED_WORKS_DRIVE(): Project[] {
 /** Other videos from the same Drive folder: portfolio only, not on the home page. */
 function MORE_FROM_SELECTED_FOLDER(): Project[] {
   return [
-    dr("15u5laDcjF0eI2hSVm5ObTWWWlOqQlaO6", "Music Video Edit", "Editing", false),
+    { ...dr("15u5laDcjF0eI2hSVm5ObTWWWlOqQlaO6", "Music Video Edit", "Editing", false), editType: "Music", blurb: "Selected music video editing work." },
     dr("1XZ4WEEweSdHHcuwwGo28S2mG8cuyQP6b", "Music Video", "Editing", false),
     dr("1zSE2mJIyQbAcVI3qp7sKNwFuVO6aksu6", "Summer Sounds Anthem", "3D", false),
     dr("1pktvyad0aWlyvGX220l8rSdmWloX6mtT", "You're the Spark", "AI", false),

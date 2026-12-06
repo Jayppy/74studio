@@ -146,6 +146,8 @@ function Admin() {
                 <p className="font-semibold">Estimate: {typeof q.estimate["display_total"] === "string" ? q.estimate["display_total"] : "Quote on request"}{q.currency ? ` · ${q.currency}` : ""}</p>
                 {typeof q.estimate["selections"] === "string" && <p className="mt-1 text-muted-foreground">{q.estimate["selections"]}</p>}
               </div>}
+              <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">{[["Platform",q.platform],["Content type",q.content_type],["Final duration (minutes)",q.final_duration],["Raw footage (minutes)",q.raw_footage_duration],["Video count",q.video_count],["Arrangement",q.arrangement]].map(([label,value])=>value?<div key={label}><dt className="text-muted-foreground">{label}</dt><dd>{value}</dd></div>:null)}</dl>
+              {q.profile_url && <a className="link-steel mt-3 block text-sm" href={q.profile_url} target="_blank" rel="noreferrer">Channel / profile</a>}
               <p className="mt-4 whitespace-pre-line">{q.description}</p>
               {q.music_link && <a href={q.music_link} target="_blank" rel="noreferrer" className="link-steel mt-3 block text-sm">{q.music_link}</a>}
               {q.references_text && <p className="mt-2 text-sm text-muted-foreground">{q.references_text}</p>}

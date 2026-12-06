@@ -38,53 +38,74 @@ export type Database = {
       }
       inquiries: {
         Row: {
+          arrangement: string | null
           budget: string | null
+          content_type: string | null
           created_at: string
           currency: string | null
           deadline: string | null
           description: string
           email: string
           estimate: Json | null
+          final_duration: string | null
           id: string
           music_link: string | null
           name: string
+          platform: string | null
+          profile_url: string | null
           project_name: string | null
+          raw_footage_duration: string | null
           references_text: string | null
           runtime: string | null
           service: string
+          video_count: string | null
         }
         ComputedFields: never
         Insert: {
+          arrangement?: string | null
           budget?: string | null
+          content_type?: string | null
           created_at?: string
           currency?: string | null
           deadline?: string | null
           description: string
           email: string
           estimate?: Json | null
+          final_duration?: string | null
           id?: string
           music_link?: string | null
           name: string
+          platform?: string | null
+          profile_url?: string | null
           project_name?: string | null
+          raw_footage_duration?: string | null
           references_text?: string | null
           runtime?: string | null
           service: string
+          video_count?: string | null
         }
         Update: {
+          arrangement?: string | null
           budget?: string | null
+          content_type?: string | null
           created_at?: string
           currency?: string | null
           deadline?: string | null
           description?: string
           email?: string
           estimate?: Json | null
+          final_duration?: string | null
           id?: string
           music_link?: string | null
           name?: string
+          platform?: string | null
+          profile_url?: string | null
           project_name?: string | null
+          raw_footage_duration?: string | null
           references_text?: string | null
           runtime?: string | null
           service?: string
+          video_count?: string | null
         }
         Relationships: []
       }

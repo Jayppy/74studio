@@ -10,6 +10,8 @@ import { getPricing } from "@/lib/pricing.functions";
 import { bundleTotal, choiceOptions, convert, defaultSelection, estimate, formatMoney, selectionFromParam, type PriceItem, type PriceService, type Selection } from "@/lib/pricing";
 import { currencyName, currencySymbol, useExchangeRates } from "@/lib/use-currency";
 import { pageHead } from "@/lib/site";
+import { EditingPricing } from "@/components/EditingPricing";
+import { EDITING_FAQS } from "@/lib/editing-content";
 import { ProjectPlanner } from "@/components/ProjectPlanner";
 import { useCampaign } from "@/components/Festive";
 import { seasonalEstimate } from "@/lib/campaign";
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/pricing")({
     if (typeof search["selection"] === "string") out.selection = search["selection"].slice(0, 8000);
     return out;
   },
-  head: () => pageHead("Our Pricing | Music Video, Animation & Cover Art Rates | 74 Studio", "Transparent pricing for AI, 2D and 3D music videos, visualizers, editing, album cover art and promo content. Build an estimate in your currency.", "/pricing"),
+  head: () => pageHead("Editing Packages, Music Video & Creative Rates | 74 Studio", "Transparent pricing for AI, 2D and 3D music videos, visualizers, editing, album cover art and promo content. Build an estimate in your currency.", "/pricing"),
   loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   errorComponent: () => <div className="mx-auto max-w-3xl px-5 py-28 text-center"><h1 className="text-3xl font-bold uppercase">Pricing is unavailable right now</h1><p className="mt-4 text-muted-foreground">Please try again shortly, or <Link to="/contact" className="text-steel">contact us</Link> for a quote.</p></div>,
   notFoundComponent: () => <p className="p-10">Not found</p>,
@@ -51,6 +53,7 @@ function Pricing() {
 
   const settings = data.settings;
   const faqs: [string, string][] = [
+    ...EDITING_FAQS.map(([q,a]): [string,string] => [q,a]),
     ["How does 74 STUDIO calculate project prices?", "Each service is built from production stages. Every stage has its own rate, and runtime, scene and character counts, complexity and add-ons adjust the total. The calculator adds these up for you."],
     ["Can I pay in my local currency?", "You can view estimates in your local currency here. The currency you are invoiced in is confirmed with your quotation."],
     ["Can I request only certain production stages?", "Yes. Untick the stages you don't need and the estimate updates. We'll confirm whether the remaining stages work on their own."],
@@ -71,6 +74,7 @@ function Pricing() {
         <p className="mt-4 text-base text-muted-foreground">Your final investment depends on project scope, production complexity, runtime, assets and deliverables. Estimates here are a starting point, confirmed in your personal quotation.</p>
       </PageHero>
 
+      <div className="mx-auto max-w-7xl px-5 pb-8"><a href="#editing-pricing" className="link-steel">Jump to Video Editing & Content Production packages →</a></div>
       <ProjectPlanner />
 
       <section className="sticky top-[var(--header-h,0px)] z-30 border-y border-border bg-background/95 backdrop-blur-md">
@@ -94,6 +98,8 @@ function Pricing() {
       </section>
 
       {bundle && <BundleSection bundle={bundle} all={data.services} sels={sels} money={money} currency={currency} now={campaign.now} />}
+
+      <EditingPricing money={money} currency={rate == null ? "USD" : currency} now={campaign.now} />
 
       <section className="border-t border-border">
         <div className="mx-auto max-w-3xl px-5 py-20">

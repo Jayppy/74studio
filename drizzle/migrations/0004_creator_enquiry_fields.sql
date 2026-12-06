@@ -1,0 +1,1 @@
+ALTER TABLE public.inquiries ADD COLUMN IF NOT EXISTS platform text, ADD COLUMN IF NOT EXISTS content_type text, ADD COLUMN IF NOT EXISTS final_duration text, ADD COLUMN IF NOT EXISTS raw_footage_duration text, ADD COLUMN IF NOT EXISTS video_count text, ADD COLUMN IF NOT EXISTS arrangement text, ADD COLUMN IF NOT EXISTS profile_url text;

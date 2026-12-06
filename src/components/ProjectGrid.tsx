@@ -44,7 +44,10 @@ export function ProjectGrid({ projects, columns = 3 }: { projects: Project[]; co
                   {CATEGORY_LABELS[p.category]}
                 </Link>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{p.client}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{p.client}{p.category === "Editing" ? ` · ${p.concept ? "Concept project" : "Commissioned work"}` : ""}</p>
+              {p.blurb && <p className="mt-2 text-sm text-muted-foreground">{p.blurb}</p>}
+              {p.format && <p className="mt-1 text-xs text-steel">{p.format}</p>}
+              {p.techniques && <p className="mt-1 text-xs text-muted-foreground">{p.techniques}</p>}
             </article>
           </li>
         ))}

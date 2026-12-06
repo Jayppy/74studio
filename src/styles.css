@@ -309,3 +309,11 @@ main h2:hover, main h1:hover { text-shadow: 0 0 24px color-mix(in oklab, var(--g
   .snowfall { display: none; }
   .festive-lights span { animation: none; }
 }
+
+/* Editing showcase accents are decorative; navigation keeps the studio steel token. */
+:root { --showcase-creator: oklch(0.83 0.10 245); --showcase-social: oklch(0.83 0.12 350); --showcase-podcast: oklch(0.86 0.09 160); --showcase-music: oklch(0.86 0.11 85); --showcase-brand: oklch(0.84 0.08 55); --showcase-shade: linear-gradient(180deg, color-mix(in oklab, var(--background) 55%, transparent), var(--background)); }
+@theme inline { --color-showcase: var(--showcase); }
+.editing-creator { --showcase: var(--showcase-creator); } .editing-social { --showcase: var(--showcase-social); } .editing-podcast { --showcase: var(--showcase-podcast); } .editing-music { --showcase: var(--showcase-music); } .editing-brand { --showcase: var(--showcase-brand); }
+.editing-showcase-shade { background: var(--showcase-shade); }
+.editing-showcase img { filter: saturate(0.65); }
+.editing-input { display: block; width: 100%; min-width: 0; margin-top: 0.5rem; border: 1px solid var(--input); border-radius: var(--radius); background: var(--background); color: var(--foreground); padding: 0.65rem 0.75rem; font-size: 1rem; }

@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,12 +39,26 @@ const slugify = (s: string) =>
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
+  "image/jpg",
   "image/png",
   "image/webp",
   "image/gif",
   "image/avif",
 ]);
+const ALLOWED_IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error("Could not read image file."));
+    };
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.readAsDataURL(file);
+  });
+}
 
 async function compressImageToDataUrl(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
@@ -55,7 +69,7 @@ async function compressImageToDataUrl(file: File): Promise<string> {
       el.onerror = () => reject(new Error("Could not read image file."));
       el.src = objectUrl;
     });
-    const maxW = 1400;
+    const maxW = 1200;
     const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
     const width = Math.max(1, Math.round(img.naturalWidth * scale));
     const height = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -63,18 +77,28 @@ async function compressImageToDataUrl(file: File): Promise<string> {
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("Image processing is unavailable in this browser.");
+    if (!ctx) return readFileAsDataUrl(file);
     ctx.drawImage(img, 0, 0, width, height);
-    const webp = canvas.toDataURL("image/webp", 0.84);
-    if (webp.startsWith("data:image/webp")) return webp;
-    return canvas.toDataURL("image/jpeg", 0.85);
+    for (const quality of [0.82, 0.72, 0.62]) {
+      const webp = canvas.toDataURL("image/webp", quality);
+      if (webp.startsWith("data:image/webp") && webp.length <= 350_000) return webp;
+    }
+    for (const quality of [0.82, 0.7]) {
+      const jpeg = canvas.toDataURL("image/jpeg", quality);
+      if (jpeg.length <= 450_000 || quality === 0.7) return jpeg;
+    }
+    return canvas.toDataURL("image/jpeg", 0.7);
+  } catch {
+    return readFileAsDataUrl(file);
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
 }
 
 async function uploadCoverImage(file: File): Promise<string> {
-  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+  const typeOk = file.type ? ALLOWED_IMAGE_TYPES.has(file.type.toLowerCase()) : false;
+  const extOk = ALLOWED_IMAGE_EXT.test(file.name);
+  if (!typeOk && !extOk) {
     throw new Error("Choose a JPG, PNG, WebP, GIF, or AVIF image.");
   }
   if (file.size > MAX_UPLOAD_BYTES) {
@@ -91,11 +115,18 @@ async function uploadCoverImage(file: File): Promise<string> {
     const { error } = await supabase.storage.from("blog-covers").upload(path, file, {
       cacheControl: "31536000",
       upsert: false,
-      contentType: file.type,
+      contentType: file.type || "image/jpeg",
     });
     if (!error) {
       const { data } = supabase.storage.from("blog-covers").getPublicUrl(path);
-      if (data?.publicUrl) return data.publicUrl;
+      if (data?.publicUrl) {
+        try {
+          const check = await fetch(data.publicUrl, { method: "HEAD" });
+          if (check.ok) return data.publicUrl;
+        } catch {
+          /* Fall back if public URL isn't reachable directly. */
+        }
+      }
     }
   } catch {
     /* Fall back to optimized inline image when storage bucket is not configured. */
@@ -105,10 +136,13 @@ async function uploadCoverImage(file: File): Promise<string> {
 
 function Admin() {
   const qc = useQueryClient();
+  const router = useRouter();
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<"posts" | "inquiries" | "pricing">("posts");
   const [editing, setEditing] = useState<Partial<Post> | null>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
+  const [dragOverCover, setDragOverCover] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -156,6 +190,20 @@ function Admin() {
     window.location.replace("/auth");
   }
 
+  async function handleCoverFile(file: File | undefined) {
+    if (!file) return;
+    setUploadingCover(true);
+    try {
+      const url = await uploadCoverImage(file);
+      setEditing((prev) => (prev ? { ...prev, cover_url: url } : prev));
+      toast.success("Cover image uploaded");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not upload image.");
+    } finally {
+      setUploadingCover(false);
+    }
+  }
+
   async function save(publish: boolean) {
     if (!editing?.title?.trim()) {
       toast.error("Add a title");
@@ -180,8 +228,9 @@ function Admin() {
     }
     toast.success(publish ? "Article published" : "Draft saved");
     setEditing(null);
-    qc.invalidateQueries({ queryKey: ["admin-posts"] });
-    qc.invalidateQueries({ queryKey: ["posts"] });
+    await qc.invalidateQueries({ queryKey: ["admin-posts"] });
+    await qc.invalidateQueries({ queryKey: ["posts"] });
+    router.invalidate();
   }
 
   async function remove(id: string) {
@@ -265,7 +314,34 @@ function Admin() {
             </label>
             <div className="block">
               <span className="eyebrow">Cover image (optional)</span>
-              <div className="mt-2 rounded-sm border border-border bg-card p-4">
+              <input
+                ref={coverInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif"
+                className="hidden"
+                disabled={uploadingCover}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  await handleCoverFile(file);
+                }}
+              />
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOverCover(true);
+                }}
+                onDragLeave={() => setDragOverCover(false)}
+                onDrop={async (e) => {
+                  e.preventDefault();
+                  setDragOverCover(false);
+                  if (uploadingCover) return;
+                  await handleCoverFile(e.dataTransfer.files?.[0]);
+                }}
+                className={`mt-2 rounded-sm border bg-card p-4 transition ${
+                  dragOverCover ? "border-steel bg-steel-soft" : "border-border"
+                }`}
+              >
                 {editing.cover_url ? (
                   <div className="space-y-4">
                     <img
@@ -274,32 +350,14 @@ function Admin() {
                       className="aspect-video w-full max-w-md rounded-sm border border-border object-cover"
                     />
                     <div className="flex flex-wrap gap-3">
-                      <label className="btn-line cursor-pointer">
-                        <span>{uploadingCover ? "Uploading…" : "Replace image"}</span>
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                          className="sr-only"
-                          disabled={uploadingCover}
-                          onChange={async (e) => {
-                            const file = e.target.files?.[0];
-                            e.target.value = "";
-                            if (!file) return;
-                            setUploadingCover(true);
-                            try {
-                              const url = await uploadCoverImage(file);
-                              setEditing((prev) => (prev ? { ...prev, cover_url: url } : prev));
-                              toast.success("Cover image uploaded");
-                            } catch (err) {
-                              toast.error(
-                                err instanceof Error ? err.message : "Could not upload image.",
-                              );
-                            } finally {
-                              setUploadingCover(false);
-                            }
-                          }}
-                        />
-                      </label>
+                      <button
+                        type="button"
+                        className="btn-line"
+                        disabled={uploadingCover}
+                        onClick={() => coverInputRef.current?.click()}
+                      >
+                        {uploadingCover ? "Uploading…" : "Replace image"}
+                      </button>
                       <button
                         type="button"
                         className="btn-line"
@@ -313,37 +371,19 @@ function Admin() {
                     </div>
                   </div>
                 ) : (
-                  <label className="flex cursor-pointer flex-col items-center justify-center rounded-sm border border-dashed border-border bg-background px-6 py-8 text-center transition hover:border-steel">
+                  <button
+                    type="button"
+                    disabled={uploadingCover}
+                    onClick={() => coverInputRef.current?.click()}
+                    className="flex w-full cursor-pointer flex-col items-center justify-center rounded-sm border border-dashed border-border bg-background px-6 py-8 text-center transition hover:border-steel disabled:opacity-60"
+                  >
                     <span className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">
                       {uploadingCover ? "Uploading image…" : "Upload cover image"}
                     </span>
                     <span className="mt-2 text-xs text-muted-foreground">
-                      JPG, PNG, WebP, GIF, or AVIF up to 10 MB
+                      Click to browse or drag & drop · JPG, PNG, WebP, GIF, or AVIF up to 10 MB
                     </span>
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
-                      className="sr-only"
-                      disabled={uploadingCover}
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        e.target.value = "";
-                        if (!file) return;
-                        setUploadingCover(true);
-                        try {
-                          const url = await uploadCoverImage(file);
-                          setEditing((prev) => (prev ? { ...prev, cover_url: url } : prev));
-                          toast.success("Cover image uploaded");
-                        } catch (err) {
-                          toast.error(
-                            err instanceof Error ? err.message : "Could not upload image.",
-                          );
-                        } finally {
-                          setUploadingCover(false);
-                        }
-                      }}
-                    />
-                  </label>
+                  </button>
                 )}
               </div>
             </div>
@@ -385,11 +425,24 @@ function Admin() {
               )}
               {posts.data?.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center justify-between gap-4 py-5">
-                  <div>
-                    <p className="font-display text-lg font-semibold">{p.title}</p>
-                    <p className="eyebrow mt-1">
-                      {p.published ? "Published" : "Draft"} · /blog/{p.slug}
-                    </p>
+                  <div className="flex items-center gap-4">
+                    {p.cover_url ? (
+                      <img
+                        src={p.cover_url}
+                        alt={`Cover image for ${p.title}`}
+                        className="aspect-video w-24 shrink-0 rounded-sm border border-border object-cover"
+                      />
+                    ) : (
+                      <div className="flex aspect-video w-24 shrink-0 items-center justify-center rounded-sm border border-border bg-muted text-[10px] uppercase tracking-wider text-muted-foreground">
+                        No cover
+                      </div>
+                    )}
+                    <div>
+                      <p className="font-display text-lg font-semibold">{p.title}</p>
+                      <p className="eyebrow mt-1">
+                        {p.published ? "Published" : "Draft"} · /blog/{p.slug}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <button className="btn-line" onClick={() => setEditing(p)}>

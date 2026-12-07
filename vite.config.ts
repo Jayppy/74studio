@@ -25,6 +25,8 @@ export default defineConfig({
       watch: {
         ignored: [
           "**/.output/**",
+          "**/dist/**",
+          "**/.wrangler/**",
           "**/public/portfolio-videos/**",
           "**/public/portfolio-thumbs/**",
         ],

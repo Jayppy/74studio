@@ -1,5 +1,6 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
+import { withNoCacheHeaders } from "./lib/cache-headers";
 import { renderErrorPage } from "./lib/error-page";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -33,6 +34,14 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+const noCacheAdminMiddleware = createMiddleware().server(async ({ pathname, next }) => {
+  const result = await next();
+  return {
+    ...result,
+    response: withNoCacheHeaders(result.response, pathname),
+  };
+});
+
 // Start installs this automatically when src/start.ts is absent; defining the
 // file opts out, so re-add it explicitly to keep server functions protected
 // from cross-site requests.
@@ -44,5 +53,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
 export const startInstance = createStart(() => ({
   functionMiddleware: [safeAttachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [errorMiddleware, noCacheAdminMiddleware, csrfMiddleware],
 }));

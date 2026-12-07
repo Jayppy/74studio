@@ -318,7 +318,7 @@ function Admin() {
                 ref={coverInputRef}
                 type="file"
                 accept="image/png,image/jpeg,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif"
-                className="hidden"
+                className="sr-only"
                 disabled={uploadingCover}
                 onChange={async (e) => {
                   const file = e.target.files?.[0];

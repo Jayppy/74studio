@@ -26,7 +26,7 @@ export function ProjectGrid({
                 aria-label={`Play ${p.title}`}
                 className="block w-full text-left"
               >
-                <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-muted shadow-card transition group-hover:border-steel/60">
+                <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-gradient-to-br from-muted to-background shadow-card transition group-hover:border-steel/60">
                   <img
                     src={thumbUrl(p)}
                     alt={`${p.title}, ${CATEGORY_LABELS[p.category]} video by 74 STUDIO`}
@@ -38,7 +38,9 @@ export function ProjectGrid({
                     onError={(e) => {
                       e.currentTarget.style.visibility = "hidden";
                     }}
-                    className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                    className={`h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100 ${
+                      p.vertical ? "object-[50%_22%]" : ""
+                    }`}
                   />
                   <span
                     className="absolute inset-0 flex items-center justify-center"
@@ -97,14 +99,37 @@ export function ProjectGrid({
         <DialogContent className="max-w-5xl border-border bg-background p-0">
           {open && (
             <>
-              <div className="aspect-video w-full bg-muted">
-                <iframe
-                  src={embedUrl(open)}
-                  title={open.title}
-                  className="h-full w-full"
-                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                  allowFullScreen
-                />
+              <div
+                className={
+                  open.source === "local" && open.vertical
+                    ? "flex w-full justify-center bg-black"
+                    : "aspect-video w-full bg-muted"
+                }
+              >
+                {open.source === "local" ? (
+                  <video
+                    key={open.id}
+                    src={embedUrl(open)}
+                    poster={thumbUrl(open)}
+                    controls
+                    autoPlay
+                    playsInline
+                    preload="metadata"
+                    className={
+                      open.vertical
+                        ? "aspect-[9/16] max-h-[75vh] w-auto bg-black"
+                        : "h-full w-full bg-black"
+                    }
+                  />
+                ) : (
+                  <iframe
+                    src={embedUrl(open)}
+                    title={open.title}
+                    className="h-full w-full"
+                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                    allowFullScreen
+                  />
+                )}
               </div>
               <div className="p-6">
                 <p className="eyebrow">
@@ -150,6 +175,19 @@ export function ProjectGrid({
 export function VideoFacade({ project, label }: { project: Project; label: string }) {
   const [playing, setPlaying] = useState(false);
   if (playing) {
+    if (project.source === "local") {
+      return (
+        <video
+          src={embedUrl(project)}
+          poster={thumbUrl(project)}
+          controls
+          autoPlay
+          playsInline
+          preload="metadata"
+          className="h-full w-full bg-black object-contain"
+        />
+      );
+    }
     return (
       <iframe
         src={embedUrl(project)}

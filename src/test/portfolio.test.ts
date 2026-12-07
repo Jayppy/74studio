@@ -1,5 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { byCategory, homeSelectedWorks, PROJECTS } from "@/lib/portfolio";
+import {
+  byCategory,
+  EDITING_NICHES,
+  embedUrl,
+  homeSelectedWorks,
+  PROJECTS,
+  thumbUrl,
+} from "@/lib/portfolio";
 
 const FOLDER_ORDER = [
   "1H2ZflNjzIby1v8nmuAMYuNzqQG78NvNz",
@@ -53,6 +62,28 @@ describe("portfolio", () => {
       expect(project?.blurb).toBeTruthy();
       expect(project?.techniques).toBeTruthy();
       expect(project?.format).toBeTruthy();
+    }
+  });
+
+  it("populates every video-editing niche filter and provides valid local MP4 + thumbnail assets", () => {
+    const editing = byCategory("Editing");
+    for (const niche of EDITING_NICHES) {
+      if (niche === "All") continue;
+      const matches = editing.filter((p) => p.editType === niche);
+      expect(matches.length).toBeGreaterThanOrEqual(2);
+    }
+
+    const localProjects = editing.filter((p) => p.source === "local");
+    expect(localProjects).toHaveLength(28);
+    expect(new Set(localProjects.map((p) => p.videoId)).size).toBe(28);
+
+    for (const p of localProjects) {
+      expect(p.concept).toBe(true);
+      expect(p.client).toBe("Concept project");
+      const videoRel = embedUrl(p).replace(/^\//, "");
+      const thumbRel = thumbUrl(p).replace(/^\//, "");
+      expect(fs.existsSync(path.resolve("public", videoRel))).toBe(true);
+      expect(fs.existsSync(path.resolve("public", thumbRel))).toBe(true);
     }
   });
 });

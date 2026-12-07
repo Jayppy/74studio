@@ -13,7 +13,7 @@ import { PageHero } from "@/components/SiteChrome";
 import { EditingShowcases } from "@/components/EditingShowcases";
 import { EDITING_SERVICES, EDITING_FAQS } from "@/lib/editing-content";
 import { EDITING_SERVICE } from "@/lib/editing-pricing";
-import { byCategory } from "@/lib/portfolio";
+import { byCategory, EDITING_NICHES } from "@/lib/portfolio";
 import { pageHead, SITE_URL } from "@/lib/site";
 import thirtySecondsDemoThumb from "@/assets/thirty-seconds-demo-thumb.jpg";
 export const Route = createFileRoute("/video-editing")({
@@ -212,19 +212,24 @@ function Editing() {
           </div>
         </div>
         <div className="my-8 flex flex-wrap gap-2" aria-label="Filter editing work">
-          {["All", "YouTube", "Short-form", "Podcast", "Gaming", "Music", "Promotional"].map(
-            (f) => (
+          {EDITING_NICHES.map((f) => {
+            const count =
+              f === "All" ? projects.length : projects.filter((p) => p.editType === f).length;
+            return (
               <Button
                 key={f}
                 variant={filter === f ? "default" : "outline"}
                 onClick={() => setFilter(f)}
                 aria-pressed={filter === f}
-                className="min-h-10 whitespace-nowrap"
+                className="min-h-10 shrink-0 whitespace-nowrap"
               >
-                {f}
+                {f}{" "}
+                <span className="ml-1.5 text-xs opacity-75 tabular-nums" aria-hidden="true">
+                  ({count})
+                </span>
               </Button>
-            ),
-          )}
+            );
+          })}
         </div>
         {selected.length ? (
           <ProjectGrid projects={selected} />

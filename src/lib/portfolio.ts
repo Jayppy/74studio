@@ -13,15 +13,27 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   UGC: "UGC/Product Ads",
 };
 
+export type EditNiche = "YouTube" | "Short-form" | "Podcast" | "Gaming" | "Music" | "Promotional";
+
+export const EDITING_NICHES: readonly ("All" | EditNiche)[] = [
+  "All",
+  "YouTube",
+  "Short-form",
+  "Podcast",
+  "Gaming",
+  "Music",
+  "Promotional",
+];
+
 export type Project = {
   id: string;
   title: string;
   client: string;
   category: Category;
-  source: "youtube" | "drive";
+  source: "youtube" | "drive" | "local";
   videoId: string;
   concept?: boolean;
-  editType?: "YouTube" | "Short-form" | "Podcast" | "Gaming" | "Music" | "Promotional";
+  editType?: EditNiche;
   blurb?: string;
   techniques?: string;
   format?: string;
@@ -46,6 +58,28 @@ const dr = (videoId: string, title: string, category: Category, concept = true):
   source: "drive",
   videoId,
   concept,
+});
+const localEdit = (
+  slug: string,
+  title: string,
+  editType: EditNiche,
+  blurb: string,
+  techniques: string,
+  format: "16:9 Landscape" | "9:16 Vertical" | "2.1:1 Widescreen",
+  vertical = false,
+): Project => ({
+  id: `local-${slug}`,
+  title,
+  client: "Concept project",
+  category: "Editing",
+  source: "local",
+  videoId: slug,
+  concept: true,
+  editType,
+  blurb,
+  techniques,
+  format,
+  vertical,
 });
 
 function MUSIC_VIDEOS_DRIVE(): Project[] {
@@ -140,6 +174,245 @@ function MORE_FROM_SELECTED_FOLDER(): Project[] {
   ];
 }
 
+function FIVERR_CONCEPT_EDITS(): Project[] {
+  return [
+    // YouTube & Long-form
+    localEdit(
+      "studio-commentary-cut",
+      "Studio Commentary Cut",
+      "YouTube",
+      "Talking-head YouTube commentary structured with pacing jumps, lighting polish and clear vocal mix.",
+      "Narrative pacing · Jump cuts · Vocal clarity",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "tech-space-explainer",
+      "Tech & Space Explainer",
+      "YouTube",
+      "Documentary-style technology explainer combining presenter footage, archival B-roll and clean subtitles.",
+      "B-roll storytelling · Subtitles · Audio balance",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "creator-reaction-episode",
+      "Creator Reaction Episode",
+      "YouTube",
+      "Fast-cut YouTube reaction edit pairing studio camera framing with overlaid reference clips and sound cues.",
+      "Reaction timing · Picture-in-picture · Sound cues",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "workshop-build-feature",
+      "Workshop Build Feature",
+      "YouTube",
+      "Hands-on maker and fabrication sequence trimmed for momentum, close-up clarity and readable captions.",
+      "Process assembly · Captions · Colour polish",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "split-screen-clip-breakdown",
+      "Split-Screen Clip Breakdown",
+      "YouTube",
+      "Side-by-side creator breakdown blending vertical social clips, punch-ins and energetic transition beats.",
+      "Split-screen framing · Dynamic zoom · Transition SFX",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "convention-street-interviews",
+      "Convention Street Interviews",
+      "YouTube",
+      "On-location pop-culture interview cut featuring animated character overlays, audio cleanup and quick reactions.",
+      "Street interview pacing · Character cut-ins · Dialogue mix",
+      "16:9 Landscape",
+    ),
+    // Short-form & Vertical Reels
+    localEdit(
+      "trading-insights-reel",
+      "Trading Insights Vertical Reel",
+      "Short-form",
+      "Vertical 9:16 finance talking-head edit with bold rhythmic captions, hook pacing and clean vocal polish.",
+      "Animated captions · Tight hook · Audio mastering",
+      "9:16 Vertical",
+      true,
+    ),
+    localEdit(
+      "founder-breakdown-short",
+      "Founder Breakdown Short",
+      "Short-form",
+      "Vertical 9:16 advisory reel designed for retention with high-contrast subtitles and crisp facial framing.",
+      "Retention cuts · Styled subtitles · Colour correction",
+      "9:16 Vertical",
+      true,
+    ),
+    localEdit(
+      "footwear-lookbook-reel",
+      "Footwear Lookbook Reel",
+      "Short-form",
+      "Rhythmic 9:16 lifestyle showcase synced to beat transitions across warm outdoor and studio angles.",
+      "Beat-synced cuts · Speed ramps · Colour grading",
+      "9:16 Vertical",
+      true,
+    ),
+    localEdit(
+      "workflow-hook-vertical-ad",
+      "Workflow Hook Vertical Ad",
+      "Short-form",
+      "Punchy 30-second 9:16 reel mixing moody B-roll, UI screen callouts and animated kinetic captions.",
+      "UI callouts · Motion captions · Hook pacing",
+      "9:16 Vertical",
+      true,
+    ),
+    // Podcast & Interview Editing
+    localEdit(
+      "two-host-studio-discussion",
+      "Two-Host Studio Discussion",
+      "Podcast",
+      "Conversational video podcast cut balancing two-person framing, tight dialogue cleanup and steady rhythm.",
+      "Dialogue cleanup · Conversational pacing · Colour match",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "solo-podcast-episode",
+      "Solo Podcast Episode Cut",
+      "Podcast",
+      "Long-form studio mic show enhanced with dynamic animated callouts, clean subtitles and crisp broadcast audio.",
+      "Broadcast audio polish · Callout graphics · Captions",
+      "16:9 Landscape",
+    ),
+    // Gaming & Stream Content
+    localEdit(
+      "high-energy-gaming-intro",
+      "High-Energy Gaming Intro",
+      "Gaming",
+      "Punchy gaming channel opener packed with character cutouts, kinetic typography, motion blur and hit SFX.",
+      "Cutout compositing · Kinetic titles · Impact SFX",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "block-world-story-skit",
+      "Block-World Story Skit",
+      "Gaming",
+      "Narrative sandbox gaming edit driven by timed subtitle styling, comic pauses and clean sound effects.",
+      "Story pacing · Stylized captions · Comedy timing",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "timed-challenge-gameplay",
+      "Timed Challenge Gameplay",
+      "Gaming",
+      "Challenge gameplay edit combining facecam reactions, countdown overlays and high-tempo cutdowns.",
+      "Facecam sync · HUD overlays · Challenge pacing",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "battle-royale-commentary",
+      "Battle Royale Commentary Edit",
+      "Gaming",
+      "Streamer highlight cut pairing webcam commentary with match highlights, zoom punches and audio polish.",
+      "Stream highlights · Zoom punches · Subtitle emphasis",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "fps-gameplay-highlights",
+      "FPS Gameplay Highlights",
+      "Gaming",
+      "Tactical shooter highlight sequence shaped around match momentum, cutaway reactions and crisp sound design.",
+      "Action montage · Cutaway humor · Sound design",
+      "16:9 Landscape",
+    ),
+    // Music
+    localEdit(
+      "coastal-guitar-performance",
+      "Coastal Guitar Performance",
+      "Music",
+      "Atmospheric indie-guitar performance cut weaving sunlit coastal sequences with natural warm colour grading.",
+      "Performance cutaways · Warm film grade · Rhythm pacing",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "kinetic-lyric-visualizer",
+      "Kinetic Lyric Visualizer",
+      "Music",
+      "High-contrast typographic lyric video timed tightly to vocal cadence with layered dark texture depth.",
+      "Kinetic lyric timing · Dark texture grade · Beat sync",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "coastal-pop-music-edit",
+      "Coastal Pop Music Edit",
+      "Music",
+      "Vibrant coastal music video edit pairing aerial establishing shots, bold opener titles and clean transitions.",
+      "Title opener · Aerial-to-performance flow · Colour polish",
+      "16:9 Landscape",
+    ),
+    // Promotional & Brand Video Editing
+    localEdit(
+      "strength-equipment-film",
+      "Strength Equipment Product Film",
+      "Promotional",
+      "Widescreen commercial gym edit combining training action shots, spec callout overlays and clean transitions.",
+      "Feature callouts · Commercial pacing · Audio finishing",
+      "2.1:1 Widescreen",
+    ),
+    localEdit(
+      "saas-workflow-promo",
+      "SaaS Workflow Promo",
+      "Promotional",
+      "30-second horizontal software promo turning screen captures and workspace scenes into a clear story.",
+      "Screen-capture zooms · Kinetic captions · Brand pacing",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "motion-typography-explainer",
+      "Motion Typography Explainer",
+      "Promotional",
+      "Minimal black-and-gold animated explainer guiding viewers through product mechanics step by step.",
+      "Motion graphics · Step-by-step pacing · Sound mix",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "career-platform-overview",
+      "Career Platform Overview",
+      "Promotional",
+      "Blended promotional overview pairing clean 2D motion slides with live-action scenes and subtitled narration.",
+      "Motion slide integration · Subtitles · Audio balance",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "hospitality-suite-tour",
+      "Hospitality Suite Tour",
+      "Promotional",
+      "Smooth architectural property walkthrough paced for calm luxury viewing with natural light colour balance.",
+      "Walkthrough pacing · Smooth cuts · Colour balance",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "fragrance-launch-spot",
+      "Fragrance Launch Spot",
+      "Promotional",
+      "Moody product commercial cut blending macro bottle cinematography with atmospheric celestial transitions.",
+      "Macro product cuts · Atmospheric transitions · Colour polish",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "executive-brand-film",
+      "Executive Brand Film",
+      "Promotional",
+      "Studio-lit leadership piece weaving direct-to-camera delivery with workspace B-roll and measured sound design.",
+      "Interview + B-roll weave · Vocal polish · Studio grade",
+      "16:9 Landscape",
+    ),
+    localEdit(
+      "live-venue-sizzle-reel",
+      "Live Venue Sizzle Reel",
+      "Promotional",
+      "Energetic hospitality and live-music venue reel pairing drone cityscapes, crowd highlights and motion titles.",
+      "Sizzle montage · Location titles · Music sync",
+      "16:9 Landscape",
+    ),
+  ];
+}
+
 /** Home page "Selected works": exactly the videos from the Selected works Drive folder (max 15). */
 export const homeSelectedWorks = () => {
   const ids = SELECTED_WORKS_DRIVE().map((p) => p.id);
@@ -173,6 +446,8 @@ export const PROJECTS: Project[] = [
     techniques: "Kinetic typography · Visual overlays · Atmospheric grade",
     format: "16:9 Landscape",
   },
+  // Watermark-cleaned concept video-editing showcase reels organized by niche
+  ...FIVERR_CONCEPT_EDITS(),
   dr("1DbI5Kh2csj6QOdoDNdByHat2cqQSkNDI", "Abstract Laboratory", "AI"),
   dr("19pnu9BxabRXpZbDLdityLVZL9B6nw8AA", "AI Advisor Character", "AI"),
   dr("15eEdH5UUoTj6p3kKt0L8oAuTJyTZnhDT", "AI Clothing Showcase", "UGC"),
@@ -202,14 +477,18 @@ export const DRIVE_FOLDERS = [
 export const thumbUrl = (p: Project) =>
   p.thumb
     ? p.thumb
-    : p.source === "youtube"
-      ? `https://i.ytimg.com/vi/${p.videoId}/hqdefault.jpg`
-      : `https://drive.google.com/thumbnail?id=${p.videoId}&sz=w800`;
+    : p.source === "local"
+      ? `/portfolio-thumbs/${p.videoId}.jpg`
+      : p.source === "youtube"
+        ? `https://i.ytimg.com/vi/${p.videoId}/hqdefault.jpg`
+        : `https://drive.google.com/thumbnail?id=${p.videoId}&sz=w800`;
 
 export const embedUrl = (p: Project) =>
-  p.source === "youtube"
-    ? `https://www.youtube-nocookie.com/embed/${p.videoId}?autoplay=1&rel=0`
-    : `https://drive.google.com/file/d/${p.videoId}/preview`;
+  p.source === "local"
+    ? `/portfolio-videos/${p.videoId}.mp4`
+    : p.source === "youtube"
+      ? `https://www.youtube-nocookie.com/embed/${p.videoId}?autoplay=1&rel=0`
+      : `https://drive.google.com/file/d/${p.videoId}/preview`;
 
 export const byCategory = (c: Category) => PROJECTS.filter((p) => p.category === c);
 

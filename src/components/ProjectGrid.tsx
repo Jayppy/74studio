@@ -12,53 +12,113 @@ export function ProjectGrid({
   columns?: 2 | 3 | 4;
 }) {
   const [open, setOpen] = useState<Project | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const cols =
     columns === 4 ? "lg:grid-cols-4" : columns === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3";
+  const allowHoverVideo =
+    typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return (
     <>
       <ul className={`grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 ${cols}`}>
-        {projects.map((p) => (
-          <li key={p.id}>
-            <article className="group">
-              <button
-                type="button"
-                onClick={() => setOpen(p)}
-                aria-label={`Play ${p.title}`}
-                className="block w-full text-left"
+        {projects.map((p) => {
+          const showLivePreview = allowHoverVideo && p.source === "local" && previewId === p.id;
+          return (
+            <li key={p.id}>
+              <article
+                className="group"
+                onMouseEnter={() => {
+                  if (p.source === "local") setPreviewId(p.id);
+                }}
+                onMouseLeave={() => {
+                  if (previewId === p.id) setPreviewId(null);
+                }}
               >
-                <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-gradient-to-br from-muted to-background shadow-card transition group-hover:border-steel/60">
-                  <img
-                    src={thumbUrl(p)}
-                    alt={`${p.title}, ${CATEGORY_LABELS[p.category]} video by 74 STUDIO`}
-                    width={480}
-                    height={270}
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      e.currentTarget.style.visibility = "hidden";
-                    }}
-                    className={`h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-105 group-hover:opacity-100 ${
-                      p.vertical ? "object-[50%_22%]" : ""
-                    }`}
-                  />
-                  <span
-                    className="absolute inset-0 flex items-center justify-center"
-                    aria-hidden="true"
+                <button
+                  type="button"
+                  onClick={() => setOpen(p)}
+                  onFocus={() => {
+                    if (p.source === "local") setPreviewId(p.id);
+                  }}
+                  onBlur={() => {
+                    if (previewId === p.id) setPreviewId(null);
+                  }}
+                  aria-label={`Play ${p.title}`}
+                  className="block w-full text-left"
+                >
+                  <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-gradient-to-br from-muted to-background shadow-card transition duration-300 group-hover:border-steel/70">
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center font-display text-xs uppercase tracking-[0.16em] text-muted-foreground/70">
+                      {p.title}
+                    </span>
+                    <img
+                      src={thumbUrl(p)}
+                      alt={`${p.title}, ${CATEGORY_LABELS[p.category]} video by 74 STUDIO`}
+                      width={480}
+                      height={270}
+                      loading="lazy"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        e.currentTarget.style.visibility = "hidden";
+                      }}
+                      className={`relative h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 ${
+                        p.vertical ? "object-[50%_22%]" : ""
+                      }`}
+                    />
+                    {showLivePreview && (
+                      <video
+                        src={embedUrl(p)}
+                        muted
+                        autoPlay
+                        loop
+                        playsInline
+                        preload="none"
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${
+                          p.vertical ? "object-[50%_22%]" : ""
+                        }`}
+                      />
+                    )}
+                    <span
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/10 transition duration-300 group-hover:bg-transparent"
+                      aria-hidden="true"
+                    >
+                      <span
+                        className={`flex h-12 w-12 items-center justify-center rounded-full border border-chrome/65 bg-background/75 backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel/30 ${
+                          showLivePreview ? "opacity-0 group-hover:opacity-100" : "opacity-90"
+                        }`}
+                      >
+                        <Play className="h-4 w-4 fill-current text-chrome" />
+                      </span>
+                    </span>
+                  </div>
+                </button>
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  <Link
+                    to={SERVICE_ROUTE[p.category]}
+                    className="text-steel transition hover:text-foreground"
                   >
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-chrome/60 bg-background/70 backdrop-blur transition group-hover:scale-110 group-hover:border-steel group-hover:bg-steel/25">
-                      <Play className="h-5 w-5 fill-current text-chrome" />
-                    </span>
-                  </span>
+                    {CATEGORY_LABELS[p.category]}
+                  </Link>
+                  {p.editType && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>{p.editType}</span>
+                    </>
+                  )}
                   {p.concept && (
-                    <span className="absolute left-3 top-3 rounded-sm bg-background/85 px-2 py-1 eyebrow !text-foreground">
-                      Concept
-                    </span>
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>Concept</span>
+                    </>
+                  )}
+                  {p.format && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-foreground/75">{p.format.split(" ")[0]}</span>
+                    </>
                   )}
                 </div>
-              </button>
-              <div className="mt-4 flex items-baseline justify-between gap-4">
-                <h3 className="text-lg font-semibold">
+                <h3 className="mt-1.5 text-lg font-semibold leading-snug">
                   <button
                     type="button"
                     onClick={() => setOpen(p)}
@@ -67,33 +127,20 @@ export function ProjectGrid({
                     {p.title}
                   </button>
                 </h3>
-                <Link
-                  to={SERVICE_ROUTE[p.category]}
-                  className="eyebrow shrink-0 rounded-sm bg-steel-soft px-2 py-1 !text-[0.68rem] hover:!text-foreground"
-                >
-                  {CATEGORY_LABELS[p.category]}
-                </Link>
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {p.client}
-                {p.category === "Editing" && (
-                  <>
-                    {p.editType ? ` · ${p.editType}` : ""}
-                    {` · ${p.concept ? "Concept project" : "Commissioned work"}`}
-                  </>
+                {p.blurb ? (
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                    {p.blurb}
+                  </p>
+                ) : (
+                  <p className="mt-1 text-sm text-muted-foreground">{p.client}</p>
                 )}
-              </p>
-              {p.blurb && <p className="mt-2 text-sm text-muted-foreground">{p.blurb}</p>}
-              {(p.format || p.techniques) && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {p.format && <span className="font-medium text-steel">{p.format}</span>}
-                  {p.format && p.techniques && <span aria-hidden="true"> · </span>}
-                  {p.techniques}
-                </p>
-              )}
-            </article>
-          </li>
-        ))}
+                {p.techniques && (
+                  <p className="mt-2 truncate text-xs text-muted-foreground/80">{p.techniques}</p>
+                )}
+              </article>
+            </li>
+          );
+        })}
       </ul>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-w-5xl border-border bg-background p-0">

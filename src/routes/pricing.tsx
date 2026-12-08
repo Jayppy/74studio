@@ -37,6 +37,7 @@ import { EDITING_FAQS } from "@/lib/editing-content";
 import { ProjectPlanner } from "@/components/ProjectPlanner";
 import { useCampaign } from "@/components/Festive";
 import { seasonalEstimate } from "@/lib/campaign";
+import { sortPricingServices } from "@/lib/pricing-defaults";
 
 const pricingQuery = queryOptions({ queryKey: ["pricing"], queryFn: () => getPricing() });
 type PricingSearch = { service?: string; currency?: string; selection?: string };
@@ -189,8 +190,9 @@ function Pricing() {
   const fx = useExchangeRates();
   const campaign = useCampaign();
   const [currency, setCurrency] = useState(search.currency ?? "USD");
-  const services = data.services.filter((s) => !s.bundle_includes?.length);
-  const bundle = data.services.find((s) => s.bundle_includes?.length);
+  const ordered = sortPricingServices(data.services);
+  const services = ordered.filter((s) => !s.bundle_includes?.length);
+  const bundle = ordered.find((s) => s.bundle_includes?.length);
   const [active, setActive] = useState(
     services.some((s) => s.key === search.service)
       ? (search.service ?? "")
@@ -272,63 +274,92 @@ function Pricing() {
           Your final investment depends on project scope, production complexity, runtime, assets and
           deliverables. Estimates here are a starting point, confirmed in your personal quotation.
         </p>
+        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm">
+          <a href="#editing-pricing" className="link-steel font-display uppercase tracking-wider">
+            Video Editing Packages →
+          </a>
+          <a href="#stage-calculators" className="link-steel font-display uppercase tracking-wider">
+            Custom Stage Calculators →
+          </a>
+          <a href="#project-planner" className="link-steel font-display uppercase tracking-wider">
+            AI Project Planner →
+          </a>
+        </div>
       </PageHero>
 
-      <div className="mx-auto max-w-7xl px-5 pb-8">
-        <a href="#editing-pricing" className="link-steel">
-          Jump to Video Editing & Content Production packages →
-        </a>
-      </div>
-      <ProjectPlanner />
-
-      <section className="sticky top-[var(--header-h,0px)] z-30 border-y border-border bg-background/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
-          <div
-            className="flex gap-2 overflow-x-auto pb-1 md:pb-0"
-            role="tablist"
-            aria-label="Services"
-          >
-            {services.map((s) => (
-              <button
-                key={s.key}
-                role="tab"
-                aria-selected={s.key === active}
-                onClick={() => setActive(s.key)}
-                className="shrink-0 rounded-sm border border-border px-3 py-2 font-display text-xs font-semibold uppercase tracking-wider text-foreground/80 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
-              >
-                {s.name}
-              </button>
-            ))}
-          </div>
+      <EditingPricing
+        money={money}
+        currency={rate == null ? "USD" : currency}
+        now={campaign.now}
+        currencyControl={
           <CurrencyPicker value={currency} onChange={setCurrency} codes={Object.keys(fx.rates)} />
-        </div>
-      </section>
+        }
+      />
 
-      <section className="mx-auto max-w-7xl px-5 py-14">
-        <p className="text-sm text-muted-foreground">
-          {fx.error
-            ? "Live exchange rates are unavailable right now, so prices are shown in US Dollars."
-            : fx.updated
-              ? `Exchange rates last updated ${fx.updated}. ${FX_NOTE}`
-              : FX_NOTE}
-        </p>
-        {service && (
-          <ServiceCalc
-            key={service.key}
-            service={service}
-            sel={sels[service.key] ?? {}}
-            money={money}
-            currency={currency}
-            now={campaign.now}
-            setSel={(s) => setSels((all) => ({ ...all, [service.key]: s }))}
-          />
-        )}
+      <section
+        id="stage-calculators"
+        className="scroll-mt-24 border-t border-border bg-background pt-16"
+      >
+        <div className="mx-auto max-w-7xl px-5 pb-8">
+          <p className="eyebrow">Build by production stage</p>
+          <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
+            <span className="text-chrome">Custom Stage Calculators</span>
+          </h2>
+          <p className="mt-3 max-w-2xl text-muted-foreground">
+            Customize individual stages, runtimes and deliverables for music videos, visualizers,
+            cover art and tailored editing briefs.
+          </p>
+        </div>
+
+        <div className="sticky top-[var(--header-h,0px)] z-30 border-y border-border bg-background/95 backdrop-blur-md">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-4 md:flex-row md:items-center md:justify-between">
+            <div
+              className="flex gap-2 overflow-x-auto pb-1 md:pb-0"
+              role="tablist"
+              aria-label="Services"
+            >
+              {services.map((s) => (
+                <button
+                  key={s.key}
+                  role="tab"
+                  aria-selected={s.key === active}
+                  onClick={() => setActive(s.key)}
+                  className="shrink-0 rounded-sm border border-border px-3 py-2 font-display text-xs font-semibold uppercase tracking-wider text-foreground/80 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
+            <CurrencyPicker value={currency} onChange={setCurrency} codes={Object.keys(fx.rates)} />
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-7xl px-5 py-14">
+          <p className="text-sm text-muted-foreground">
+            {fx.error
+              ? "Live exchange rates are unavailable right now, so prices are shown in US Dollars."
+              : fx.updated
+                ? `Exchange rates last updated ${fx.updated}. ${FX_NOTE}`
+                : FX_NOTE}
+          </p>
+          {service && (
+            <ServiceCalc
+              key={service.key}
+              service={service}
+              sel={sels[service.key] ?? {}}
+              money={money}
+              currency={currency}
+              now={campaign.now}
+              setSel={(s) => setSels((all) => ({ ...all, [service.key]: s }))}
+            />
+          )}
+        </div>
       </section>
 
       {bundle && (
         <BundleSection
           bundle={bundle}
-          all={data.services}
+          all={ordered}
           sels={sels}
           money={money}
           currency={currency}
@@ -336,7 +367,9 @@ function Pricing() {
         />
       )}
 
-      <EditingPricing money={money} currency={rate == null ? "USD" : currency} now={campaign.now} />
+      <div id="project-planner" className="scroll-mt-24">
+        <ProjectPlanner />
+      </div>
 
       <section className="border-t border-border">
         <div className="mx-auto max-w-3xl px-5 py-20">

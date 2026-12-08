@@ -413,10 +413,21 @@ function FIVERR_CONCEPT_EDITS(): Project[] {
   ];
 }
 
-/** Home page "Selected works": exactly the videos from the Selected works Drive folder (max 15). */
+export const HOME_EDITING_SLUGS = [
+  "studio-commentary-cut",
+  "trading-insights-reel",
+  "two-host-studio-discussion",
+  "high-energy-gaming-intro",
+  "fragrance-launch-spot",
+] as const;
+
+/** Home page "Selected works": 5 signature Video Editing reels + the 15 Selected works Drive videos. */
 export const homeSelectedWorks = () => {
-  const ids = SELECTED_WORKS_DRIVE().map((p) => p.id);
-  return ids.map((id) => PROJECTS.find((p) => p.id === id)!).slice(0, 15);
+  const editingIds = HOME_EDITING_SLUGS.map((slug) => `local-${slug}`);
+  const driveIds = SELECTED_WORKS_DRIVE().map((p) => p.id);
+  return [...editingIds, ...driveIds]
+    .map((id) => PROJECTS.find((p) => p.id === id))
+    .filter((p): p is Project => !!p);
 };
 
 export const PROJECTS: Project[] = [

@@ -109,11 +109,15 @@ describe("approved service rates", () => {
     };
     expect(hydrateApprovedPricing([customized])[0]?.minimum_charge).toBe(520);
   });
-  it("provides offline fallback pricing with all 8 services including 2D Animation", () => {
+  it("provides offline fallback pricing with all 8 services leading with general video editing", () => {
     const fallback = fallbackPricingData();
     const twoD = fallback.services.find((s) => s.key === "2d_music_video");
+    const keys = fallback.services.map((s) => s.key);
     expect(fallback.services.length).toBeGreaterThanOrEqual(8);
     expect(twoD?.minimum_charge).toBe(450);
+    expect(keys[0]).toBe("video_editing");
+    expect(keys.indexOf("short_form")).toBeLessThan(keys.indexOf("ai_music_video"));
+    expect(keys.indexOf("video_editing")).toBeLessThan(keys.indexOf("ai_music_video"));
   });
   it("applies 10% once after the minimum, and ends at the Lagos deadline", () => {
     expect(seasonalEstimate(600, CAMPAIGN_ENDS_AT - 1)).toEqual({

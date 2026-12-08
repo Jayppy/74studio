@@ -1,6 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { publicSupabase } from "@/lib/public-supabase";
-import { fallbackPricingData, hydrateApprovedPricing } from "@/lib/pricing-defaults";
+import {
+  fallbackPricingData,
+  hydrateApprovedPricing,
+  sortPricingServices,
+} from "@/lib/pricing-defaults";
 import type { PriceItem, PriceOption, PriceService } from "@/lib/pricing";
 
 function toOptions(v: unknown): PriceOption[] {
@@ -55,7 +59,7 @@ export const getPricing = createServerFn({ method: "GET" }).handler(async () => 
     }));
     const settings: Record<string, string | null> = {};
     for (const r of st.data ?? []) settings[r.key] = r.value;
-    return { services: hydrateApprovedPricing(services), settings };
+    return { services: sortPricingServices(hydrateApprovedPricing(services)), settings };
   } catch {
     return fallbackPricingData();
   }

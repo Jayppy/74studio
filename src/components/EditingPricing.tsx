@@ -13,14 +13,18 @@ import {
   type EditingInput,
 } from "@/lib/editing-pricing";
 import { EditingShowcases } from "@/components/EditingShowcases";
+import type { ReactNode } from "react";
+
 export function EditingPricing({
   money,
   currency,
   now,
+  currencyControl,
 }: {
   money: (n: number) => string;
   currency: string;
   now: number | null;
+  currencyControl?: ReactNode;
 }) {
   const navigate = useNavigate();
   const [input, setInput] = useState<EditingInput>({
@@ -86,12 +90,19 @@ export function EditingPricing({
   };
   return (
     <>
-      <EditingShowcases />
-      <section id="editing-pricing" className="mx-auto max-w-7xl px-5 py-20">
-        <p className="eyebrow">Supplied-footage editing · USD base rates</p>
-        <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
-          Video Editing & Content Production
-        </h2>
+      <section
+        id="editing-pricing"
+        className="mx-auto max-w-7xl scroll-mt-32 border-t border-border px-5 py-16 md:py-20"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="eyebrow">Supplied-footage editing · USD base rates</p>
+            <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
+              <span className="text-chrome">Video Editing & Content Production</span>
+            </h2>
+          </div>
+          {currencyControl}
+        </div>
         <p className="mt-5 max-w-3xl text-muted-foreground">
           Project-based edits and recurring creative partnerships. Filming, original AI footage and
           full campaign development are separately scoped.
@@ -298,6 +309,7 @@ export function EditingPricing({
           </Link>
         </div>
       </section>
+      <EditingShowcases />
     </>
   );
 }

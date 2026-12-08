@@ -181,6 +181,7 @@
     font-family: var(--font-display);
     letter-spacing: -0.02em;
     line-height: 1.05;
+    text-wrap: balance;
   }
   ::selection {
     background: var(--steel);
@@ -340,35 +341,24 @@
   color: var(--festive-foreground);
   background: linear-gradient(
     90deg,
-    var(--festive-green),
-    color-mix(in oklab, var(--festive-green) 60%, var(--festive-red)) 50%,
-    var(--festive-red)
+    color-mix(in oklab, var(--festive-green) 42%, oklch(0.24 0.025 250)),
+    oklch(0.26 0.025 250) 50%,
+    color-mix(in oklab, var(--festive-red) 35%, oklch(0.24 0.025 250))
   );
-  border-bottom: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
-}
-.festive-ticker {
-  animation: festive-marquee 60s linear infinite;
-  will-change: transform;
-}
-.festive-banner:hover .festive-ticker {
-  animation-play-state: paused;
-}
-@keyframes festive-marquee {
-  to {
-    transform: translateX(-50%);
-  }
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 32%, transparent);
 }
 
 .festive-card {
   border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in oklab, var(--gold) 45%, transparent);
+  border: 1px solid color-mix(in oklab, var(--gold) 36%, transparent);
   background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--festive-green) 55%, var(--background)),
-    color-mix(in oklab, var(--festive-red) 35%, var(--background))
+    145deg,
+    color-mix(in oklab, var(--card) 90%, var(--festive-green)),
+    color-mix(in oklab, var(--background) 92%, var(--festive-red))
   );
+  backdrop-filter: blur(12px);
   box-shadow:
-    0 0 40px -12px color-mix(in oklab, var(--gold) 45%, transparent),
+    0 0 28px -14px color-mix(in oklab, var(--gold) 32%, transparent),
     var(--shadow-card);
 }
 .text-gold-shine {
@@ -381,17 +371,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  padding: 0.7rem 1.4rem;
+  min-height: 2.65rem;
+  padding: 0.65rem 1.3rem;
   border-radius: var(--radius-sm);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: oklch(0.2 0.03 160);
   background: linear-gradient(180deg, oklch(0.93 0.07 90), var(--gold) 55%, oklch(0.74 0.11 75));
-  box-shadow: 0 8px 24px -10px color-mix(in oklab, var(--gold) 70%, transparent);
+  box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--gold) 55%, transparent);
   transition:
     transform 0.2s,
     filter 0.2s;
@@ -409,176 +399,107 @@
   position: absolute;
   top: -10px;
   border-radius: 9999px;
-  background: oklch(1 0 0 / 0.8);
-  box-shadow: 0 0 6px oklch(1 0 0 / 0.6);
+  background: oklch(1 0 0 / 0.42);
   animation-name: festive-snow;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 @keyframes festive-snow {
   to {
-    transform: translate3d(30px, 110vh, 0);
-    opacity: 0.2;
+    transform: translate3d(24px, 110vh, 0);
+    opacity: 0.1;
   }
 }
 
 .festive-lights {
   display: flex;
   justify-content: space-between;
-  padding: 0 1rem;
-  height: 10px;
+  padding: 0 1.5rem;
+  height: 6px;
   overflow: hidden;
+  opacity: 0.7;
 }
 .festive-lights span {
-  width: 6px;
-  height: 6px;
-  margin-top: 2px;
+  width: 4px;
+  height: 4px;
+  margin-top: 1px;
   border-radius: 9999px;
   background: var(--gold);
-  box-shadow: 0 0 8px 2px color-mix(in oklab, var(--gold) 70%, transparent);
-  animation: festive-twinkle 2.4s ease-in-out infinite;
+  box-shadow: 0 0 6px 1px color-mix(in oklab, var(--gold) 55%, transparent);
+  animation: festive-twinkle 2.8s ease-in-out infinite;
 }
 .festive-lights span:nth-child(3n) {
   background: oklch(0.65 0.18 20);
-  box-shadow: 0 0 8px 2px oklch(0.65 0.18 20 / 0.6);
+  box-shadow: 0 0 6px 1px oklch(0.65 0.18 20 / 0.45);
 }
 .festive-lights span:nth-child(3n + 1) {
   background: oklch(0.72 0.14 155);
-  box-shadow: 0 0 8px 2px oklch(0.72 0.14 155 / 0.6);
+  box-shadow: 0 0 6px 1px oklch(0.72 0.14 155 / 0.45);
 }
 @keyframes festive-twinkle {
   50% {
-    opacity: 0.35;
+    opacity: 0.3;
   }
 }
 
 .festive-glow {
   background:
     radial-gradient(
-      60% 50% at 80% 20%,
-      color-mix(in oklab, var(--gold) 22%, transparent),
+      55% 45% at 82% 24%,
+      color-mix(in oklab, var(--gold) 12%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      40% 40% at 10% 80%,
-      color-mix(in oklab, var(--festive-green) 40%, transparent),
+      40% 40% at 12% 82%,
+      color-mix(in oklab, var(--festive-green) 22%, transparent),
       transparent 70%
     );
 }
 
 @media (max-width: 640px) {
-  .snowfall span:nth-child(n + 12) {
+  .snowfall span:nth-child(n + 8) {
     display: none;
-  }
-  .festive-ticker {
-    animation-duration: 45s;
   }
 }
 
-/* Hanging garland bulbs */
 .festive-garland {
-  position: relative;
   display: flex;
   justify-content: space-between;
-  padding: 0 0.75rem;
-  height: 22px;
+  padding: 0 1rem;
+  height: 5px;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(
-      120% 14px at 50% -6px,
-      transparent 11px,
-      color-mix(in oklab, var(--gold) 55%, transparent) 12px,
-      transparent 13px
-    )
-    0 0 / 7.14% 22px repeat-x;
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
+  background: color-mix(in oklab, var(--background) 85%, transparent);
 }
 .festive-garland span {
-  width: 8px;
-  height: 12px;
-  margin-top: 7px;
-  border-radius: 50% 50% 45% 45%;
+  width: 3px;
+  height: 3px;
+  margin-top: 1px;
+  border-radius: 9999px;
   background: var(--gold);
-  box-shadow: 0 0 10px 3px color-mix(in oklab, var(--gold) 55%, transparent);
-  animation:
-    festive-twinkle 2.1s ease-in-out infinite,
-    festive-sway 4s ease-in-out infinite;
-  transform-origin: top center;
+  opacity: 0.7;
+  animation: festive-twinkle 2.6s ease-in-out infinite;
 }
 .festive-garland span:nth-child(3n) {
-  background: oklch(0.65 0.2 22);
-  box-shadow: 0 0 10px 3px oklch(0.65 0.2 22 / 0.6);
+  background: oklch(0.65 0.18 22);
 }
 .festive-garland span:nth-child(3n + 1) {
   background: oklch(0.74 0.15 155);
-  box-shadow: 0 0 10px 3px oklch(0.74 0.15 155 / 0.6);
-}
-@keyframes festive-sway {
-  50% {
-    transform: rotate(6deg);
-  }
 }
 @media (max-width: 640px) {
-  .festive-garland span:nth-child(n + 15) {
+  .festive-garland span:nth-child(n + 11) {
     display: none;
   }
 }
 
-/* Text animations: headings rise in as they scroll into view; gold text shimmers. */
-@supports (animation-timeline: view()) {
-  main h2,
-  main h1 {
-    animation: text-rise linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 60%;
-  }
-}
-@keyframes text-rise {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-    letter-spacing: 0.04em;
-  }
-}
-.text-gold-shine {
-  background-image: linear-gradient(
-    100deg,
-    oklch(0.72 0.11 75),
-    var(--gold) 30%,
-    oklch(0.98 0.03 90) 50%,
-    var(--gold) 70%,
-    oklch(0.72 0.11 75)
-  );
-  background-size: 200% auto;
-  animation: gold-sweep 5s linear infinite;
-}
-@keyframes gold-sweep {
-  to {
-    background-position: 200% center;
-  }
-}
-main h2:hover,
-main h1:hover {
-  text-shadow: 0 0 24px color-mix(in oklab, var(--gold) 45%, transparent);
-  transition: text-shadow 0.3s;
-}
 @media (prefers-reduced-motion: reduce) {
   .festive-garland span,
-  main h1,
-  main h2,
-  .text-gold-shine {
-    animation: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .festive-ticker {
+  .festive-lights span {
     animation: none;
   }
   .snowfall {
     display: none;
-  }
-  .festive-lights span {
-    animation: none;
   }
 }
 
@@ -591,8 +512,8 @@ main h1:hover {
   --showcase-brand: oklch(0.84 0.08 55);
   --showcase-shade: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--background) 55%, transparent),
-    var(--background)
+    color-mix(in oklab, var(--background) 25%, transparent) 0%,
+    color-mix(in oklab, var(--background) 85%, transparent) 100%
   );
 }
 @theme inline {
@@ -615,9 +536,6 @@ main h1:hover {
 }
 .editing-showcase-shade {
   background: var(--showcase-shade);
-}
-.editing-showcase img {
-  filter: saturate(0.65);
 }
 .editing-input {
   display: block;

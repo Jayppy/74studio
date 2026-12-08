@@ -102,6 +102,25 @@ export function hydrateApprovedPricing(services: PriceService[]): PriceService[]
   });
 }
 
+export const PRICING_DISPLAY_ORDER = [
+  "video_editing",
+  "short_form",
+  "2d_music_video",
+  "3d_music_video",
+  "visualizer",
+  "album_cover",
+  "ai_music_video",
+  "single_release",
+] as const;
+
+export function sortPricingServices(services: PriceService[]): PriceService[] {
+  return [...services].sort((a, b) => {
+    const ai = PRICING_DISPLAY_ORDER.indexOf(a.key as (typeof PRICING_DISPLAY_ORDER)[number]);
+    const bi = PRICING_DISPLAY_ORDER.indexOf(b.key as (typeof PRICING_DISPLAY_ORDER)[number]);
+    return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+  });
+}
+
 export function fallbackPricingData(): {
   services: PriceService[];
   settings: Record<string, string | null>;
@@ -130,19 +149,7 @@ export function fallbackPricingData(): {
     })),
   }));
 
-  const order = [
-    "ai_music_video",
-    "2d_music_video",
-    "3d_music_video",
-    "visualizer",
-    "video_editing",
-    "album_cover",
-    "short_form",
-    "single_release",
-  ];
-  const combined = [AI_MUSIC_VIDEO_FALLBACK, ...fromApproved].sort(
-    (a, b) => order.indexOf(a.key) - order.indexOf(b.key),
-  );
+  const combined = sortPricingServices([AI_MUSIC_VIDEO_FALLBACK, ...fromApproved]);
 
   return {
     services: combined,

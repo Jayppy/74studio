@@ -5,6 +5,7 @@ import {
   byCategory,
   EDITING_NICHES,
   embedUrl,
+  HOME_EDITING_SLUGS,
   homeSelectedWorks,
   PROJECTS,
   thumbUrl,
@@ -29,8 +30,11 @@ const FOLDER_ORDER = [
 ];
 
 describe("home Selected works", () => {
-  it("shows only the 15 chosen Drive videos, in the chosen order", () => {
-    expect(homeSelectedWorks().map((p) => p.videoId)).toEqual(FOLDER_ORDER);
+  it("leads with 5 featured video editing projects followed by the 15 chosen Drive videos in order", () => {
+    expect(homeSelectedWorks().map((p) => p.videoId)).toEqual([
+      ...HOME_EDITING_SLUGS,
+      ...FOLDER_ORDER,
+    ]);
   });
 });
 

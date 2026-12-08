@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import hero from "@/assets/hero-chrome.jpg";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { ClosingCta } from "@/components/SiteChrome";
 import { FestiveLights, HeroPromo, OfferStrip, Snowfall } from "@/components/Festive";
-import { homeSelectedWorks } from "@/lib/portfolio";
+import { homeSelectedWorks, type Category } from "@/lib/portfolio";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
@@ -124,11 +125,44 @@ const services = [
   },
 ] as const;
 
+const CAPABILITIES = [
+  {
+    title: "Multi-format delivery",
+    detail: "16:9 YouTube, 9:16 Reels & Shorts, and widescreen masters",
+  },
+  {
+    title: "Complete finishing",
+    detail: "Editorial pacing, captions, motion titles, SFX & colour polish",
+  },
+  {
+    title: "One-off or monthly",
+    detail: "Single project rates or recurring 4 / 8 / 12-video retainers",
+  },
+  {
+    title: "Human creative direction",
+    detail: "Real editorial oversight across every cut and release",
+  },
+] as const;
+
+type HomeFilter = "All" | "Editing" | "Animation" | "AI" | "Lyric";
+
+const HOME_FILTERS: { id: HomeFilter; label: string; match: (c: Category) => boolean }[] = [
+  { id: "All", label: "All", match: () => true },
+  { id: "Editing", label: "Video Editing", match: (c) => c === "Editing" },
+  { id: "Animation", label: "3D & 2D", match: (c) => c === "3D" || c === "2D" },
+  { id: "AI", label: "AI", match: (c) => c === "AI" },
+  { id: "Lyric", label: "Lyric", match: (c) => c === "Lyric" },
+];
+
 function Home() {
   const featured = homeSelectedWorks();
+  const [filter, setFilter] = useState<HomeFilter>("All");
+  const activeMatcher = HOME_FILTERS.find((f) => f.id === filter)?.match ?? (() => true);
+  const visibleFeatured = featured.filter((p) => activeMatcher(p.category));
+
   return (
     <>
-      <section className="relative isolate flex min-h-[88vh] items-end overflow-hidden">
+      <section className="relative isolate flex min-h-[82vh] items-end overflow-hidden">
         <img
           src={hero}
           alt="Sculptural chrome forms lit in a dark studio"
@@ -136,40 +170,55 @@ function Home() {
           height={1088}
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70"
+          className="absolute inset-0 -z-10 h-full w-full object-cover opacity-75"
         />
         <div className="bg-fade absolute inset-0 -z-10" />
         <div className="bg-side-fade absolute inset-0 -z-10" />
         <div className="festive-glow absolute inset-0 -z-10" aria-hidden="true" />
         <Snowfall />
-        <div className="mx-auto w-full max-w-7xl px-5 pb-20">
-          <p className="eyebrow">We turn sound into something you can see.</p>
-          <h1 className="mt-6 text-6xl font-bold uppercase leading-[0.88] md:text-[9rem]">
-            <span className="text-chrome">
-              Your music.
-              <br />
-              Our visuals.
-            </span>
-          </h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-foreground/90">
-            74 STUDIO is an independent creative studio producing video editing, cinematic music
-            videos, 2D and 3D animation, visualizers and brand content for creators, artists and
-            brands worldwide.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-4">
-            <Link to="/portfolio" className="btn-chrome">
-              Explore our work
-            </Link>
-            <Link to="/contact" className="btn-line">
-              Start a project
-            </Link>
+        <div className="mx-auto grid w-full max-w-7xl items-end gap-10 px-5 pb-16 pt-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pb-20">
+          <div className="min-w-0">
+            <p className="eyebrow">We turn sound into something you can see.</p>
+            <h1 className="mt-5 text-6xl font-bold uppercase leading-[0.88] md:text-[8.5rem]">
+              <span className="text-chrome">
+                Your music.
+                <br />
+                Our visuals.
+              </span>
+            </h1>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-foreground/90">
+              74 STUDIO is an independent creative studio producing video editing, cinematic music
+              videos, 2D and 3D animation, visualizers and brand content for creators, artists and
+              brands worldwide.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-4">
+              <Link to="/portfolio" className="btn-chrome">
+                Explore our work
+              </Link>
+              <Link to="/pricing" className="btn-line">
+                View pricing
+              </Link>
+            </div>
           </div>
           <HeroPromo />
         </div>
       </section>
 
+      <section className="border-y border-border bg-card/60" aria-label="Studio capabilities">
+        <div className="mx-auto grid max-w-7xl divide-y divide-border px-5 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          {CAPABILITIES.map((item) => (
+            <div key={item.title} className="py-5 sm:px-5 sm:first:pl-0 sm:last:pr-0">
+              <p className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-steel">
+                {item.title}
+              </p>
+              <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="mx-auto max-w-7xl px-5 py-24">
-        <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow">Portfolio</p>
             <h2 className="mt-3 text-4xl font-bold uppercase md:text-6xl">
@@ -183,7 +232,32 @@ function Home() {
             View all projects
           </Link>
         </div>
-        <ProjectGrid projects={featured} />
+        <div
+          className="mb-10 flex flex-wrap items-center gap-2 border-b border-border pb-6"
+          role="tablist"
+          aria-label="Filter selected works"
+        >
+          {HOME_FILTERS.map((f) => {
+            const count = featured.filter((p) => f.match(p.category)).length;
+            const active = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(f.id)}
+                className="rounded-sm border border-border px-3.5 py-2 font-display text-xs font-semibold uppercase tracking-wider text-foreground/80 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
+              >
+                {f.label}{" "}
+                <span className="ml-1 text-[11px] text-muted-foreground tabular-nums">
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <ProjectGrid projects={visibleFeatured} />
       </section>
 
       <section className="border-y border-border bg-card">

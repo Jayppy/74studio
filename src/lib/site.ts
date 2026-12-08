@@ -1,13 +1,23 @@
-import heroChrome from "@/assets/hero-chrome.jpg";
+import {
+  absoluteAssetUrl,
+  buildSeoMeta,
+  canonicalUrl,
+  DEFAULT_SOCIAL_IMAGE,
+  DEFAULT_SOCIAL_IMAGE_ALT,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 export const STUDIO_EMAIL = "inquire@74-studio.com";
 
-/** Preferred public origin. Canonical tags, og:url, the sitemap and structured data all use it. */
-export const SITE_URL = "https://74-studio.com";
-export const SITE_NAME = "74 Studio";
-export const DEFAULT_SOCIAL_IMAGE = heroChrome;
-export const DEFAULT_SOCIAL_IMAGE_ALT =
-  "74 Studio — Independent Creative Production & Video Editing Studio";
+export {
+  absoluteAssetUrl,
+  canonicalUrl,
+  DEFAULT_SOCIAL_IMAGE,
+  DEFAULT_SOCIAL_IMAGE_ALT,
+  SITE_NAME,
+  SITE_URL,
+};
 
 /** Discord server where visitors chat with the team about their projects. */
 export const DISCORD_URL = "https://discord.gg/XDCjD8Xu6V";
@@ -46,18 +56,6 @@ export const SERVICES = [
   "Custom Project",
 ] as const;
 
-/** Absolute canonical URL for a site path, always on the preferred non-www origin (74-studio.com). */
-export function canonicalUrl(path: string) {
-  const clean = path.startsWith("/") ? path : `/${path}`;
-  return `${SITE_URL}${clean === "/" ? "/" : clean.replace(/\/+$/, "")}`;
-}
-
-export function absoluteAssetUrl(assetPath: string) {
-  if (assetPath.startsWith("https://") || assetPath.startsWith("http://")) return assetPath;
-  const clean = assetPath.startsWith("/") ? assetPath : `/${assetPath}`;
-  return `${SITE_URL}${clean}`;
-}
-
 export function pageHead(
   title: string,
   description: string,
@@ -69,40 +67,15 @@ export function pageHead(
     jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   },
 ) {
-  const url = canonicalUrl(path);
-  const rawImage =
-    options?.image && !options.image.startsWith("data:") ? options.image : DEFAULT_SOCIAL_IMAGE;
-  const image = absoluteAssetUrl(rawImage);
-  const imageAlt = options?.imageAlt ?? DEFAULT_SOCIAL_IMAGE_ALT;
-  const scripts = options?.jsonLd
-    ? (Array.isArray(options.jsonLd) ? options.jsonLd : [options.jsonLd]).map((entry) => ({
-        type: "application/ld+json",
-        children: JSON.stringify(entry),
-      }))
-    : undefined;
-  return {
-    meta: [
-      { title },
-      { name: "description", content: description },
-      {
-        name: "robots",
-        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
-      },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: type },
-      { property: "og:url", content: url },
-      { property: "og:image", content: image },
-      { property: "og:image:alt", content: imageAlt },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: title },
-      { name: "twitter:description", content: description },
-      { name: "twitter:image", content: image },
-      { name: "twitter:image:alt", content: imageAlt },
-    ],
-    links: [{ rel: "canonical", href: url }],
-    ...(scripts ? { scripts } : {}),
-  };
+  return buildSeoMeta({
+    title,
+    description,
+    path,
+    type,
+    image: options?.image,
+    imageAlt: options?.imageAlt,
+    jsonLd: options?.jsonLd,
+  });
 }
 
 /** Festive season: shows the Santa hat overlay on the logo. Set to false to restore the normal logo. */

@@ -81,19 +81,30 @@ const ORG_JSON_LD = {
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-20">
+      <div className="max-w-lg text-center">
+        <p className="eyebrow">404 · Not found</p>
+        <h1 className="mt-3 text-6xl font-bold text-foreground md:text-7xl">404</h1>
+        <h2 className="mt-4 text-xl font-semibold uppercase text-foreground">Page not found</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          The page you're looking for doesn't exist or has been moved. Explore our core studio pages
+          below.
         </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link to="/" className="btn-chrome">
             Go home
+          </Link>
+          <Link to="/video-editing" className="btn-line">
+            Video Editing
+          </Link>
+          <Link to="/portfolio" className="btn-line">
+            Portfolio
+          </Link>
+          <Link to="/pricing" className="btn-line">
+            Pricing
+          </Link>
+          <Link to="/contact" className="btn-line">
+            Contact
           </Link>
         </div>
       </div>
@@ -167,8 +178,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

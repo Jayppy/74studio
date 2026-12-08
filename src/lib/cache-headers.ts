@@ -16,6 +16,7 @@ export function withNoCacheHeaders(response: Response, pathname: string): Respon
   headers.set("Cache-Control", ADMIN_NO_CACHE_CONTROL);
   headers.set("Pragma", "no-cache");
   headers.set("Expires", "0");
+  headers.set("X-Robots-Tag", "noindex, nofollow");
 
   return new Response(response.body, {
     status: response.status,

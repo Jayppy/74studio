@@ -3,6 +3,7 @@ import "./lib/error-capture";
 import { applyAdminNoCacheHeaders } from "./lib/cache-headers";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { resolveCanonicalRedirect } from "./lib/redirects";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -45,16 +46,30 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+function withNotFoundNoIndex(response: Response): Response {
+  if (response.status !== 404) return response;
+  const headers = new Headers(response.headers);
+  if (!headers.has("X-Robots-Tag")) headers.set("X-Robots-Tag", "noindex, nofollow");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const redirectResponse = resolveCanonicalRedirect(request);
+      if (redirectResponse) return redirectResponse;
+
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
-      return applyAdminNoCacheHeaders(request, normalized);
+      return applyAdminNoCacheHeaders(request, withNotFoundNoIndex(normalized));
     } catch (error) {
       console.error(error);
       return applyAdminNoCacheHeaders(

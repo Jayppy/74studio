@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Play } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import { CATEGORY_LABELS, SERVICE_ROUTE, embedUrl, thumbUrl, type Project } from "@/lib/portfolio";
 
 export function ProjectGrid({
@@ -13,15 +14,23 @@ export function ProjectGrid({
 }) {
   const [open, setOpen] = useState<Project | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [loadedThumbs, setLoadedThumbs] = useState<Record<string, boolean>>({});
+  const [modalReady, setModalReady] = useState(false);
+
   const cols =
     columns === 4 ? "lg:grid-cols-4" : columns === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3";
   const allowHoverVideo =
     typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const markThumbDone = (id: string) =>
+    setLoadedThumbs((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+
   return (
     <>
       <ul className={`grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 ${cols}`}>
         {projects.map((p) => {
           const showLivePreview = allowHoverVideo && p.source === "local" && previewId === p.id;
+          const thumbPending = !loadedThumbs[p.id];
           return (
             <li key={p.id}>
               <article
@@ -35,7 +44,10 @@ export function ProjectGrid({
               >
                 <button
                   type="button"
-                  onClick={() => setOpen(p)}
+                  onClick={() => {
+                    setModalReady(false);
+                    setOpen(p);
+                  }}
                   onFocus={() => {
                     if (p.source === "local") setPreviewId(p.id);
                   }}
@@ -49,6 +61,13 @@ export function ProjectGrid({
                     <span className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center font-display text-xs uppercase tracking-[0.16em] text-muted-foreground/70">
                       {p.title}
                     </span>
+                    {thumbPending && (
+                      <GlobalSkeletonLoader
+                        variant="video"
+                        label={`Loading ${p.title} preview`}
+                        className="pointer-events-none absolute inset-0 z-[1] rounded-none"
+                      />
+                    )}
                     <img
                       src={thumbUrl(p)}
                       alt={`${p.title}, ${CATEGORY_LABELS[p.category]} video by 74 STUDIO`}
@@ -57,10 +76,15 @@ export function ProjectGrid({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
+                      ref={(el) => {
+                        if (el?.complete) markThumbDone(p.id);
+                      }}
+                      onLoad={() => markThumbDone(p.id)}
                       onError={(e) => {
                         e.currentTarget.style.visibility = "hidden";
+                        markThumbDone(p.id);
                       }}
-                      className={`relative h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 ${
+                      className={`relative z-[2] h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 ${
                         p.vertical ? "object-[50%_22%]" : ""
                       }`}
                     />
@@ -73,13 +97,13 @@ export function ProjectGrid({
                         playsInline
                         preload="none"
                         aria-hidden="true"
-                        className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${
+                        className={`pointer-events-none absolute inset-0 z-[3] h-full w-full object-cover ${
                           p.vertical ? "object-[50%_22%]" : ""
                         }`}
                       />
                     )}
                     <span
-                      className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/10 transition duration-300 group-hover:bg-transparent"
+                      className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center bg-background/10 transition duration-300 group-hover:bg-transparent"
                       aria-hidden="true"
                     >
                       <span
@@ -121,7 +145,10 @@ export function ProjectGrid({
                 <h3 className="mt-1.5 text-lg font-semibold leading-snug">
                   <button
                     type="button"
-                    onClick={() => setOpen(p)}
+                    onClick={() => {
+                      setModalReady(false);
+                      setOpen(p);
+                    }}
                     className="text-left transition hover:text-steel"
                   >
                     {p.title}
@@ -142,17 +169,32 @@ export function ProjectGrid({
           );
         })}
       </ul>
-      <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
+      <Dialog
+        open={!!open}
+        onOpenChange={(o) => {
+          if (!o) {
+            setOpen(null);
+            setModalReady(false);
+          }
+        }}
+      >
         <DialogContent className="max-w-5xl border-border bg-background p-0">
           {open && (
             <>
               <div
                 className={
                   open.source === "local" && open.vertical
-                    ? "flex w-full justify-center bg-black"
-                    : "aspect-video w-full bg-muted"
+                    ? "relative flex w-full justify-center bg-black"
+                    : "relative aspect-video w-full bg-muted"
                 }
               >
+                {!modalReady && (
+                  <GlobalSkeletonLoader
+                    variant="video"
+                    label={`Loading ${open.title} video`}
+                    className="pointer-events-none absolute inset-0 z-[1] rounded-none"
+                  />
+                )}
                 {open.source === "local" ? (
                   <video
                     key={open.id}
@@ -162,17 +204,21 @@ export function ProjectGrid({
                     autoPlay
                     playsInline
                     preload="metadata"
+                    onLoadedData={() => setModalReady(true)}
+                    onCanPlay={() => setModalReady(true)}
+                    onError={() => setModalReady(true)}
                     className={
                       open.vertical
-                        ? "aspect-[9/16] max-h-[75vh] w-auto bg-black"
-                        : "h-full w-full bg-black"
+                        ? "relative z-[2] aspect-[9/16] max-h-[75vh] w-auto bg-black"
+                        : "relative z-[2] h-full w-full bg-black"
                     }
                   />
                 ) : (
                   <iframe
                     src={embedUrl(open)}
                     title={open.title}
-                    className="h-full w-full"
+                    onLoad={() => setModalReady(true)}
+                    className="relative z-[2] h-full w-full"
                     allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                     allowFullScreen
                   />
@@ -221,37 +267,72 @@ export function ProjectGrid({
 /** Thumbnail that only loads the video player after a click, so pages stay fast. */
 export function VideoFacade({ project, label }: { project: Project; label: string }) {
   const [playing, setPlaying] = useState(false);
+  const [playerReady, setPlayerReady] = useState(false);
+  const [thumbReady, setThumbReady] = useState(false);
+
   if (playing) {
     if (project.source === "local") {
       return (
-        <video
-          src={embedUrl(project)}
-          poster={thumbUrl(project)}
-          controls
-          autoPlay
-          playsInline
-          preload="metadata"
-          className="h-full w-full bg-black object-contain"
-        />
+        <div className="relative h-full w-full bg-black">
+          {!playerReady && (
+            <GlobalSkeletonLoader
+              variant="video"
+              label={`Loading ${label}`}
+              className="pointer-events-none absolute inset-0 z-[1] h-full w-full rounded-none"
+            />
+          )}
+          <video
+            src={embedUrl(project)}
+            poster={thumbUrl(project)}
+            controls
+            autoPlay
+            playsInline
+            preload="metadata"
+            onLoadedData={() => setPlayerReady(true)}
+            onCanPlay={() => setPlayerReady(true)}
+            onError={() => setPlayerReady(true)}
+            className="relative z-[2] h-full w-full bg-black object-contain"
+          />
+        </div>
       );
     }
     return (
-      <iframe
-        src={embedUrl(project)}
-        title={label}
-        className="h-full w-full"
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-        allowFullScreen
-      />
+      <div className="relative h-full w-full bg-muted">
+        {!playerReady && (
+          <GlobalSkeletonLoader
+            variant="video"
+            label={`Loading ${label}`}
+            className="pointer-events-none absolute inset-0 z-[1] h-full w-full rounded-none"
+          />
+        )}
+        <iframe
+          src={embedUrl(project)}
+          title={label}
+          onLoad={() => setPlayerReady(true)}
+          className="relative z-[2] h-full w-full"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
     );
   }
   return (
     <button
       type="button"
-      onClick={() => setPlaying(true)}
+      onClick={() => {
+        setPlayerReady(false);
+        setPlaying(true);
+      }}
       aria-label={`Play ${label}`}
       className="group relative block h-full w-full"
     >
+      {!thumbReady && (
+        <GlobalSkeletonLoader
+          variant="video"
+          label={`Loading ${label} cover`}
+          className="pointer-events-none absolute inset-0 z-[1] h-full w-full rounded-none"
+        />
+      )}
       <img
         src={thumbUrl(project)}
         alt={label}
@@ -260,9 +341,14 @@ export function VideoFacade({ project, label }: { project: Project; label: strin
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        className="h-full w-full object-cover opacity-80 transition duration-500 group-hover:opacity-100"
+        ref={(el) => {
+          if (el?.complete) setThumbReady(true);
+        }}
+        onLoad={() => setThumbReady(true)}
+        onError={() => setThumbReady(true)}
+        className="relative z-[2] h-full w-full object-cover opacity-85 transition duration-500 group-hover:opacity-100"
       />
-      <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+      <span className="absolute inset-0 z-[3] flex items-center justify-center" aria-hidden="true">
         <span className="flex h-16 w-16 items-center justify-center rounded-full border border-chrome/50 bg-background/60 backdrop-blur transition group-hover:scale-110">
           <Play className="h-6 w-6 fill-current text-chrome" />
         </span>

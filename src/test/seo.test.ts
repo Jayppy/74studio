@@ -3,6 +3,7 @@ import { createRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
+import { buildSeoMeta, buildTitle, dynamicBlogPostSeo, resolveSocialImage } from "@/lib/seo";
 import { canonicalUrl, pageHead } from "@/lib/site";
 import { sitemapStaticPaths, sitemapXML } from "@/lib/sitemap";
 import { Route as HomeRoute } from "@/routes/index";
@@ -136,5 +137,52 @@ describe("preferred domain and social preview hygiene", () => {
       expect(desc?.content?.length ?? 0).toBeLessThanOrEqual(160);
       expect(head?.scripts?.some((s) => s.type === "application/ld+json")).toBe(true);
     }
+  });
+});
+
+describe("src/lib/seo module", () => {
+  it("buildTitle appends 74 Studio suffix and caps overly long dynamic titles", () => {
+    expect(buildTitle("Video Editing")).toBe("Video Editing | 74 Studio");
+    expect(buildTitle("Portfolio | 74 Studio")).toBe("Portfolio | 74 Studio");
+    const long = buildTitle(
+      "How To Maximize First Week Streams Using Spotify Canvas And Short Form Video Edits",
+    );
+    expect(long.length).toBeLessThanOrEqual(60);
+    expect(long.endsWith("| 74 Studio")).toBe(true);
+  });
+
+  it("resolveSocialImage upgrades relative assets and drops data URIs", () => {
+    expect(resolveSocialImage("/portfolio-thumbs/studio-commentary-cut.jpg").url).toBe(
+      "https://74-studio.com/portfolio-thumbs/studio-commentary-cut.jpg",
+    );
+    expect(
+      resolveSocialImage("data:image/png;base64,ABC").url.startsWith("https://74-studio.com/"),
+    ).toBe(true);
+  });
+
+  it("dynamicBlogPostSeo emits OpenGraph, article timestamps, canonical, and JSON-LD", () => {
+    const head = dynamicBlogPostSeo({
+      slug: "editing-workflow-guide",
+      title: "High-Retention YouTube Editing Workflow",
+      excerpt: "Practical pacing, B-roll structure and sound polish for creators.",
+      published_at: "2026-12-01T10:00:00Z",
+      updated_at: "2026-12-02T12:00:00Z",
+    });
+    expect(head.links).toEqual([
+      { rel: "canonical", href: "https://74-studio.com/blog/editing-workflow-guide" },
+    ]);
+    expect(head.meta).toContainEqual({
+      property: "article:published_time",
+      content: "2026-12-01T10:00:00Z",
+    });
+    expect(head.meta).toContainEqual({ property: "og:site_name", content: "74 Studio" });
+    expect(
+      buildSeoMeta({
+        title: "Missing Page",
+        description: "Missing",
+        path: "/missing",
+        noindex: true,
+      }).meta,
+    ).toContainEqual({ name: "robots", content: "noindex, nofollow" });
   });
 });

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { ProjectGrid } from "@/components/ProjectGrid";
+import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { CATEGORY_LABELS, PROJECTS, type Category } from "@/lib/portfolio";
 import { pageHead, SITE_URL } from "@/lib/site";
@@ -37,6 +38,7 @@ const FILTERS: ("All" | Category)[] = ["All", "AI", "2D", "3D", "Lyric", "Editin
 
 function Portfolio() {
   const [f, setF] = useState<"All" | Category>("All");
+  const [isPending, startTransition] = useTransition();
   const list = f === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === f);
   return (
     <>
@@ -80,14 +82,16 @@ function Portfolio() {
               key={c}
               role="tab"
               aria-selected={f === c}
-              onClick={() => setF(c)}
+              onClick={() => startTransition(() => setF(c))}
               className={`rounded-sm border px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] transition ${f === c ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}
             >
               {c === "All" ? "All" : CATEGORY_LABELS[c]}
             </button>
           ))}
         </div>
-        {list.length ? (
+        {isPending ? (
+          <GlobalSkeletonLoader variant="portfolio" count={6} />
+        ) : list.length ? (
           <ProjectGrid projects={list} />
         ) : (
           <p className="text-muted-foreground">New work in this category is on the way.</p>

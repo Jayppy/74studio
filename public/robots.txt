@@ -47,5 +47,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /auth
+Disallow: /cdn-cgi/
 
 Sitemap: https://74-studio.com/sitemap.xml

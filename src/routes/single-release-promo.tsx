@@ -1,14 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
+import { formatMoney, formatServiceRate } from "@/lib/pricing";
+import { pricingQuery } from "@/lib/pricing-query";
 import { pageHead, SITE_URL } from "@/lib/site";
 import nothingLastForeverThumb from "@/assets/nothing-last-forever-thumb.jpg";
 
 export const Route = createFileRoute("/single-release-promo")({
   staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   head: () =>
     pageHead(
       "Single Release Promo Content Package | 74 Studio",
-      "Complete single release visual package for artists: human-designed cover artwork, music video production and short promo visualizers under one roof.",
+      "Complete single release visual package ($450): human-designed cover artwork, music video production and short promo visualizers under one roof.",
       "/single-release-promo",
       "website",
       {
@@ -35,23 +39,30 @@ const deliverables = [
     n: "01",
     title: "Single Cover Artwork",
     description:
-      "Custom-designed, professionally crafted cover art for the music release. Human-designed artwork, not AI-generated imagery.",
+      "Custom-designed, professionally crafted cover art for your music release. Human-designed artwork, never AI-generated imagery.",
   },
   {
     n: "02",
     title: "Music Video",
     description:
-      "A professionally produced music video that visually interprets the song and its creative direction.",
+      "A cohesive music video asset that translates your song's story and artistic direction into a finished release centerpiece.",
   },
   {
     n: "03",
     title: "Short Promo Visualizer",
     description:
-      "A short, engaging promotional visualizer designed for social media promotion, teasers, and release campaigns.",
+      "A visual branding asset built for Spotify, streaming canvases, and release campaign teasers.",
   },
 ];
 
 function SingleReleasePromo() {
+  const { data } = useSuspenseQuery(pricingQuery);
+  const service = data.catalog.find((s) => s.key === "single_release");
+  const showPrice = service && service.active && service.price != null;
+  const formatted = showPrice
+    ? formatServiceRate(service, (usd) => formatMoney(usd, "USD"))
+    : { amount: "$450", unitLabel: "complete release suite" };
+
   return (
     <>
       <PageHero
@@ -63,17 +74,30 @@ function SingleReleasePromo() {
           </>
         }
       >
-        A complete visual package designed to help independent artists promote a new single with a
-        cohesive and professional visual identity. Instead of sourcing different creatives for
-        different promotional materials, artists can get their essential release visuals together
-        through 74 Studio.
+        A cohesive visual release suite giving independent artists cover art, music video visuals,
+        and promo assets under a single creative direction—priced transparently rather than pieced
+        together across separate vendors.
       </PageHero>
       <section className="border-t border-border">
         <div className="mx-auto max-w-7xl px-5 py-20">
-          <p className="eyebrow">Three deliverables · One creative direction</p>
-          <h2 className="mt-3 text-4xl font-bold uppercase md:text-5xl">
-            Your release essentials.
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow">Three deliverables · One creative direction</p>
+              <h2 className="mt-3 text-4xl font-bold uppercase md:text-5xl">
+                Your release essentials.
+              </h2>
+            </div>
+            {showPrice && (
+              <div className="text-left sm:text-right">
+                <p className="font-display text-3xl font-bold tabular-nums text-steel">
+                  {formatted.amount}
+                </p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {formatted.unitLabel}
+                </p>
+              </div>
+            )}
+          </div>
           <div className="mt-12 grid gap-10 md:grid-cols-3">
             {deliverables.map((item) => (
               <div key={item.n} className="border-t border-chrome/40 pt-6">
@@ -82,6 +106,26 @@ function SingleReleasePromo() {
                 <p className="mt-3 text-muted-foreground">{item.description}</p>
               </div>
             ))}
+          </div>
+          <div className="mt-10 flex flex-wrap gap-4">
+            <Link
+              to="/contact"
+              search={{
+                service:
+                  service?.inquiry_service ??
+                  "Complete Single Release Promo Content (Cover Art + Music Video + Short Promo Visualizer)",
+                service_key: "single_release",
+                ...(showPrice && service?.price != null
+                  ? { estimate: service.price, display: formatted.amount }
+                  : {}),
+              }}
+              className="btn-chrome"
+            >
+              {service?.ctaLabel ?? "Get Started"}
+            </Link>
+            <Link to="/pricing" className="btn-line">
+              View all studio pricing
+            </Link>
           </div>
         </div>
       </section>
@@ -93,9 +137,8 @@ function SingleReleasePromo() {
           <div>
             <p className="text-lg text-muted-foreground">
               From the cover to the music video and social teasers, a shared creative direction
-              keeps your music promotion visuals connected. Music video production and music
-              visualizer production sit alongside your artwork, giving independent artists a
-              complete visual presentation for their new single.
+              keeps your music promotion visuals connected—giving independent artists a unified
+              visual identity for their release.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
               <Link to="/album-cover-artwork" className="btn-line">

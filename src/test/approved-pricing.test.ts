@@ -1,135 +1,190 @@
 import { describe, expect, it } from "vitest";
-import approved from "@/lib/approved-pricing.json";
-import { defaultSelection, estimate, type PriceService } from "@/lib/pricing";
 import { CAMPAIGN_ENDS_AT, seasonalEstimate } from "@/lib/campaign";
-import { fallbackPricingData, hydrateApprovedPricing } from "@/lib/pricing-defaults";
+import { EDITING_FAQS } from "@/lib/editing-content";
+import { LEGACY_PACKAGES_FOR_REVIEW } from "@/lib/editing-pricing";
+import {
+  CATALOG_V2_SETTINGS_KEY,
+  calculateDurationEstimate,
+  formatMoney,
+  formatServiceRate,
+  type PriceService,
+} from "@/lib/pricing";
+import {
+  CATALOG_V2_DEFAULTS,
+  buildCatalogV2SyncPayload,
+  fallbackPricingData,
+  resolveCatalogServices,
+  serializeCatalogV2Config,
+} from "@/lib/pricing-defaults";
 
-const services: PriceService[] = approved.map((s) => ({
-  ...s,
-  summary: s.scope,
-  inquiry_service: s.name,
-  bundle_includes: null,
-  bundle_discount_percent: null,
-  items: s.items.map((i, n) => ({
-    ...i,
-    id: String(n),
-    kind: i.kind as "stage" | "quantity" | "choice" | "addon",
-  })),
-}));
-describe("approved service rates", () => {
+describe("value-based service rates", () => {
   it.each([
-    ["2d_music_video", 450, 10],
-    ["3d_music_video", 600, 10],
-    ["visualizer", 120, 8],
-    ["video_editing", 150, 8],
-    ["album_cover", 75, 8],
-    ["short_form", 180, 8],
-    ["single_release", 450, 9],
-  ])("%s respects its approved minimum and stage total", (key, total, count) => {
-    const s = services.find((s) => s.key === key);
-    if (!s) throw new Error("Missing approved service");
-    expect(s.minimum_charge).toBe(total);
-    expect(s.items.filter((i) => i.kind === "stage")).toHaveLength(Number(count));
-    expect(estimate(s, defaultSelection(s))).toMatchObject({ total, subtotal: total, unpriced: 0 });
+    ["video_editing", 50],
+    ["ai_music_video", 80],
+    ["2d_music_video", 250],
+    ["3d_music_video", 350],
+  ])("%s defaults to %i USD per finished minute", (key, expectedRate) => {
+    const svc = CATALOG_V2_DEFAULTS[key];
+    expect(svc).toBeDefined();
+    expect(svc?.pricingModel).toBe("per_minute");
+    expect(svc?.price).toBe(expectedRate);
+    expect(svc?.unit).toBe("finished minute");
+    expect(svc?.active).toBe(true);
   });
+
   it.each([
-    ["3d_music_video", "Characters", 75, 1],
-    ["3d_music_video", "Environments", 60, 1],
-    ["3d_music_video", "Scenes", 25, 3],
-    ["3d_music_video", "Final runtime", 150, 1],
-    ["visualizer", "Final runtime", 20, 3],
-    ["video_editing", "Final runtime", 30, 3],
-    ["video_editing", "Additional final formats", 5, 0],
-    ["album_cover", "Additional concepts", 25, 0],
-    ["album_cover", "Additional formats", 10, 0],
-    ["short_form", "Promotional videos", 45, 3],
-    ["short_form", "Additional platform formats", 10, 0],
-    ["single_release", "Promotional videos", 45, 3],
-    ["single_release", "Additional artwork variations", 25, 0],
+    ["visualizer", 120, false],
+    ["album_cover", 75, false],
+    ["single_release", 450, false],
+    ["short_form", 180, true],
   ])(
-    "charges the approved %s %s rate only beyond the starter quantity",
-    (key, name, rate, included) => {
-      const s = services.find((s) => s.key === key);
-      const i = s?.items.find((i) => i.name === name);
-      if (!s || !i) throw new Error("Missing quantity");
-      expect(i.rate).toBe(rate);
-      expect(i.included_units).toBe(included);
-      const selection = defaultSelection(s);
-      expect(estimate(s, selection).total).toBe(s.minimum_charge);
-      expect(estimate(s, { ...selection, [i.id]: i.included_units + 1 }).total).toBe(
-        (s.minimum_charge ?? 0) + Number(rate),
-      );
+    "%s retains existing consolidated fixed price (%i USD, needsReview=%s)",
+    (key, price, flagged) => {
+      const svc = CATALOG_V2_DEFAULTS[key];
+      expect(svc).toBeDefined();
+      expect(svc?.pricingModel).toBe("fixed");
+      expect(svc?.price).toBe(price);
+      expect(svc?.needsReview).toBe(flagged);
     },
   );
-  it.each([
-    ["3d_music_video", "Visual complexity", 75, 150],
-    ["3d_music_video", "Animation complexity", 100, 200],
-    ["visualizer", "Visual style complexity", 50, 100],
-  ])("uses the approved %s %s surcharges", (key, name, advanced, premium) => {
-    const s = services.find((s) => s.key === key);
-    const i = s?.items.find((i) => i.name === name);
-    if (!s || !i) throw new Error("Missing complexity");
-    expect(estimate(s, { ...defaultSelection(s), [i.id]: 1 }).total).toBe(
-      (s.minimum_charge ?? 0) + Number(advanced),
-    );
-    expect(estimate(s, { ...defaultSelection(s), [i.id]: 2 }).total).toBe(
-      (s.minimum_charge ?? 0) + Number(premium),
-    );
+
+  it("calculates estimates accurately for whole and decimal minutes", () => {
+    expect(calculateDurationEstimate(50, 0.5)).toEqual({
+      valid: true,
+      original: 25,
+      minutes: 0.5,
+    });
+    expect(calculateDurationEstimate(80, 1.5)).toEqual({
+      valid: true,
+      original: 120,
+      minutes: 1.5,
+    });
+    expect(calculateDurationEstimate(250, 3)).toEqual({
+      valid: true,
+      original: 750,
+      minutes: 3,
+    });
+    expect(calculateDurationEstimate(350, 2.5)).toEqual({
+      valid: true,
+      original: 875,
+      minutes: 2.5,
+    });
+    expect(calculateDurationEstimate(50, 0).valid).toBe(false);
+    expect(calculateDurationEstimate(50, -1).valid).toBe(false);
+    expect(calculateDurationEstimate(null, 2).valid).toBe(false);
   });
-  it("keeps 2D animation extras as quoted on request while summing 10 stages to $450", () => {
-    const s = services.find((svc) => svc.key === "2d_music_video");
-    if (!s) throw new Error("Missing 2d_music_video");
-    const chars = s.items.find((i) => i.name === "Characters designed");
-    const style = s.items.find((i) => i.name === "Animation style");
-    if (!chars || !style) throw new Error("Missing 2D items");
-    expect(estimate(s, { ...defaultSelection(s), [chars.id]: 2 }).unpriced).toBe(1);
-    expect(estimate(s, { ...defaultSelection(s), [style.id]: 1 }).unpriced).toBe(1);
+
+  it("projects authoritative v2 rates over pre-migration legacy DB values", () => {
+    const legacyDb: PriceService[] = [
+      {
+        key: "video_editing",
+        name: "Video Editing",
+        inquiry_service: "Short-Form/Long-Form Editing",
+        summary: "Old summary",
+        minimum_charge: 150,
+        bundle_includes: null,
+        bundle_discount_percent: null,
+        items: [],
+      },
+      {
+        key: "2d_music_video",
+        name: "2D Animated Music Videos",
+        inquiry_service: "2D Animation",
+        summary: "Old 2D stages",
+        minimum_charge: 450,
+        bundle_includes: null,
+        bundle_discount_percent: null,
+        items: [],
+      },
+      {
+        key: "3d_music_video",
+        name: "3D Music Videos",
+        inquiry_service: "3D Music Video",
+        summary: "Old 3D stages",
+        minimum_charge: 600,
+        bundle_includes: null,
+        bundle_discount_percent: null,
+        items: [],
+      },
+      {
+        key: "visualizer",
+        name: "Music Visualizers",
+        inquiry_service: "Music Visualizer",
+        summary: "Old summary",
+        minimum_charge: 120,
+        bundle_includes: null,
+        bundle_discount_percent: null,
+        items: [],
+      },
+    ];
+
+    const resolved = resolveCatalogServices(legacyDb, {});
+    expect(resolved.find((s) => s.key === "video_editing")?.price).toBe(50);
+    expect(resolved.find((s) => s.key === "ai_music_video")?.price).toBe(80);
+    expect(resolved.find((s) => s.key === "2d_music_video")?.price).toBe(250);
+    expect(resolved.find((s) => s.key === "3d_music_video")?.price).toBe(350);
+    expect(resolved.find((s) => s.key === "visualizer")?.price).toBe(120);
   });
-  it("hydrates unpriced 2D DB rows with $450 and preserves custom admin rates", () => {
-    const template = services.find((svc) => svc.key === "2d_music_video")!;
-    const unseeded: PriceService = {
-      ...template,
-      minimum_charge: null,
-      items: template.items.map((i) => ({
-        ...i,
-        rate: null,
-        options: i.options.map((o) => ({ ...o, rate: null })),
-      })),
+
+  it("honors migrated admin edits (rate, visibility toggle, custom quote) immediately", () => {
+    const payload = buildCatalogV2SyncPayload(Object.values(CATALOG_V2_DEFAULTS));
+    payload.config.services["video_editing"] = {
+      ...payload.config.services["video_editing"],
+      price: 65,
+      name: "Pro Video Editing",
+      migrated: true,
     };
-    const [hydrated] = hydrateApprovedPricing([unseeded]);
-    expect(hydrated?.minimum_charge).toBe(450);
-    expect(estimate(hydrated!, defaultSelection(hydrated!))).toMatchObject({
-      total: 450,
-      unpriced: 0,
+    payload.config.services["short_form"] = {
+      ...payload.config.services["short_form"],
+      active: false,
+      needsReview: false,
+      migrated: true,
+    };
+
+    const resolved = resolveCatalogServices([], {
+      [CATALOG_V2_SETTINGS_KEY]: serializeCatalogV2Config(payload.config),
     });
 
-    const customized: PriceService = {
-      ...unseeded,
-      minimum_charge: 520,
-    };
-    expect(hydrateApprovedPricing([customized])[0]?.minimum_charge).toBe(520);
+    const video = resolved.find((s) => s.key === "video_editing");
+    const shortForm = resolved.find((s) => s.key === "short_form");
+    expect(video?.price).toBe(65);
+    expect(video?.name).toBe("Pro Video Editing");
+    expect(shortForm?.active).toBe(false);
+    expect(shortForm?.needsReview).toBe(false);
   });
-  it("provides offline fallback pricing with all 8 services leading with general video editing", () => {
+
+  it("provides offline fallback catalog leading with client-footage video editing", () => {
     const fallback = fallbackPricingData();
-    const twoD = fallback.services.find((s) => s.key === "2d_music_video");
-    const keys = fallback.services.map((s) => s.key);
-    expect(fallback.services.length).toBeGreaterThanOrEqual(8);
-    expect(twoD?.minimum_charge).toBe(450);
+    const keys = fallback.catalog.map((s) => s.key);
+    expect(fallback.catalog).toHaveLength(8);
     expect(keys[0]).toBe("video_editing");
-    expect(keys.indexOf("short_form")).toBeLessThan(keys.indexOf("ai_music_video"));
     expect(keys.indexOf("video_editing")).toBeLessThan(keys.indexOf("ai_music_video"));
+    expect(formatServiceRate(fallback.catalog[0]!, (usd) => formatMoney(usd, "USD"))).toEqual({
+      amount: "$50.00",
+      unitLabel: "per finished minute",
+    });
   });
-  it("applies 10% once after the minimum, and ends at the Lagos deadline", () => {
-    expect(seasonalEstimate(600, CAMPAIGN_ENDS_AT - 1)).toEqual({
-      original: 600,
+
+  it("keeps public FAQs free of archived tier names and moves tiers to admin review", () => {
+    const faqCorpus = EDITING_FAQS.flat().join(" ");
+    expect(faqCorpus).not.toMatch(/Creator Essential|Creator Studio|\$135|\$260|\$390/i);
+    expect(faqCorpus).toMatch(/\$50 per finished minute/i);
+    expect(LEGACY_PACKAGES_FOR_REVIEW.length).toBeGreaterThanOrEqual(15);
+  });
+
+  it("applies 10% once after duration calculation, and ends at the Lagos deadline", () => {
+    const durationCalc = calculateDurationEstimate(250, 2);
+    expect(durationCalc.original).toBe(500);
+    expect(seasonalEstimate(durationCalc.original!, CAMPAIGN_ENDS_AT - 1)).toEqual({
+      original: 500,
       percent: 10,
-      total: 540,
+      total: 450,
     });
-    expect(seasonalEstimate(600, CAMPAIGN_ENDS_AT)).toEqual({
-      original: 600,
+    expect(seasonalEstimate(durationCalc.original!, CAMPAIGN_ENDS_AT)).toEqual({
+      original: 500,
       percent: 0,
-      total: 600,
+      total: 500,
     });
-    expect(seasonalEstimate(600, null).total).toBe(600);
+    expect(seasonalEstimate(durationCalc.original!, null).total).toBe(500);
   });
 });

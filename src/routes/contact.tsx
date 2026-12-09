@@ -31,6 +31,8 @@ export const Route = createFileRoute("/contact")({
     if (display) out.display = display;
     const items = str("items", 1500);
     if (items) out.items = items;
+    const finalDuration = str("final_duration", 40);
+    if (finalDuration) out.final_duration = finalDuration;
     const selection = str("selection", 8000);
     if (selection) out.selection = selection;
     const editingId = str("editing_id", 36);
@@ -67,6 +69,7 @@ type ContactSearch = {
   estimate?: number;
   display?: string;
   items?: string;
+  final_duration?: string;
   selection?: string;
   brief_id?: string;
   editing_id?: string;
@@ -426,11 +429,11 @@ function Contact() {
                 label="Final video duration (minutes)"
               >
                 <input
-                  key={editingDefaults["final_duration"] ?? "final"}
+                  key={editingDefaults["final_duration"] ?? search.final_duration ?? "final"}
                   name="final_duration"
                   className={field}
-                  defaultValue={editingDefaults["final_duration"] ?? ""}
-                  placeholder="e.g. 10"
+                  defaultValue={editingDefaults["final_duration"] ?? search.final_duration ?? ""}
+                  placeholder="e.g. 2.5"
                 />
               </Field>
               <Field

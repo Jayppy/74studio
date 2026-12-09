@@ -9,7 +9,7 @@ import { FestiveBanner } from "@/components/Festive";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur-md">
       <FestiveBanner />
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5">
         <Link to="/" aria-label="74 STUDIO home" className="shrink-0">
@@ -21,14 +21,14 @@ export function SiteHeader() {
               key={n.to}
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
-              className="relative rounded-sm px-3 py-2 font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-foreground/80 transition hover:bg-steel-soft hover:text-foreground after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-steel after:transition data-[status=active]:text-foreground data-[status=active]:after:scale-x-100"
+              className="relative whitespace-nowrap shrink-0 rounded-sm px-3 py-2 font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-foreground/80 transition hover:bg-steel-soft hover:text-foreground after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-steel after:transition data-[status=active]:text-foreground data-[status=active]:after:scale-x-100"
             >
               {n.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          <Link to="/contact" className="btn-chrome hidden sm:inline-flex">
+        <div className="flex shrink-0 items-center gap-3">
+          <Link to="/contact" className="btn-chrome hidden whitespace-nowrap sm:inline-flex">
             Start a project
           </Link>
           <button
@@ -201,7 +201,7 @@ export function PageHero({
       {/* The eyebrow is part of the H1 so the page's main heading names the service in plain words. */}
       <h1>
         <span className="eyebrow block">{eyebrow}</span>
-        <span className="mt-5 block text-5xl font-bold uppercase leading-[0.92] md:text-8xl">
+        <span className="mt-5 block text-4xl font-bold uppercase leading-[0.95] sm:text-5xl md:text-7xl">
           <span className="text-chrome">{title}</span>
         </span>
       </h1>
@@ -216,7 +216,7 @@ export function ClosingCta({ title, cta }: { title: string; cta: string }) {
   return (
     <section className="border-t border-border">
       <div className="mx-auto max-w-7xl px-5 py-24 text-center md:py-32">
-        <h2 className="mx-auto max-w-4xl text-4xl font-bold uppercase leading-tight md:text-6xl">
+        <h2 className="mx-auto max-w-4xl text-3xl font-bold uppercase leading-tight sm:text-4xl md:text-6xl">
           <span className="text-chrome">{title}</span>
         </h2>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">

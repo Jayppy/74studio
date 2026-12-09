@@ -166,7 +166,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Independent creative studio delivering video editing, music videos, animation, cover art and brand visuals for creators, artists and brands worldwide.",
       },
       { name: "author", content: "74 STUDIO" },
-      { name: "theme-color", content: "#2a3440" },
+      { name: "theme-color", content: "#09090b" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: "en_US" },
@@ -185,7 +185,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap",
       },
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(ORG_JSON_LD) }],

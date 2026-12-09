@@ -1,13 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
+import { formatMoney, formatServiceRate } from "@/lib/pricing";
+import { pricingQuery } from "@/lib/pricing-query";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/album-cover-artwork")({
   staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   head: () =>
     pageHead(
       "Non-AI Album Cover Design & Art | 74 Studio",
-      "Original, 100% human-designed album cover art and custom single artwork for independent musicians. Crafted without AI imagery for streaming releases.",
+      "Original, 100% human-designed album cover art and custom single artwork ($75 fixed investment) crafted without AI imagery for independent musicians.",
       "/album-cover-artwork",
       "website",
       {
@@ -31,11 +35,18 @@ const points = [
   "100% human-designed artwork",
   "No AI-generated cover art",
   "Custom creative direction tailored to each artist and release",
-  "Professional artwork suitable for music streaming platforms",
+  "Visual branding asset ready for music streaming platforms",
   "Original visual concepts that establish a distinctive artist identity",
 ];
 
 function AlbumCoverArtwork() {
+  const { data } = useSuspenseQuery(pricingQuery);
+  const service = data.catalog.find((s) => s.key === "album_cover");
+  const showPrice = service && service.active && service.price != null;
+  const formatted = showPrice
+    ? formatServiceRate(service, (usd) => formatMoney(usd, "USD"))
+    : { amount: "$75", unitLabel: "per cover" };
+
   return (
     <>
       <PageHero
@@ -48,9 +59,9 @@ function AlbumCoverArtwork() {
           </>
         }
       >
-        We create original, professionally designed album and single cover artwork that captures the
-        identity, sound, and creative direction of an artist's music. Every cover is crafted through
-        human creativity and professional design, not AI-generated imagery.
+        We create original, human-designed album and single cover artwork that captures the
+        identity, sound, and creative direction of your music. Every cover is crafted by hand—never
+        AI imagery—giving your release an enduring visual signature.
       </PageHero>
       <section className="border-t border-border">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-2">
@@ -59,13 +70,31 @@ function AlbumCoverArtwork() {
             <h2 className="mt-3 text-4xl font-bold uppercase md:text-5xl">
               Artwork that belongs to your music.
             </h2>
+            {showPrice && (
+              <p className="mt-4 font-display text-3xl font-bold tabular-nums text-steel">
+                {formatted.amount}{" "}
+                <span className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
+                  {formatted.unitLabel}
+                </span>
+              </p>
+            )}
             <p className="mt-5 text-lg text-muted-foreground">
-              For independent artists looking for an album cover designer who starts with their
-              sound, their story, and their creative direction. From an album to a single, we shape
-              a visual concept that feels like you.
+              {service?.summary ??
+                "For independent artists looking for an album cover designer who starts with their sound, their story, and their creative direction."}
             </p>
-            <Link to="/contact" className="btn-chrome mt-8">
-              Request cover artwork
+            <Link
+              to="/contact"
+              search={{
+                service:
+                  service?.inquiry_service ?? "Album Cover Artwork (Non-AI / Human-Designed)",
+                service_key: "album_cover",
+                ...(showPrice && service?.price != null
+                  ? { estimate: service.price, display: formatted.amount }
+                  : {}),
+              }}
+              className="btn-chrome mt-8"
+            >
+              {service?.ctaLabel ?? "Order This Service"}
             </Link>
           </div>
           <ul className="space-y-4 text-lg">

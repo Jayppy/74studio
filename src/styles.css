@@ -67,8 +67,9 @@
   --color-steel-soft: var(--steel-soft);
   --color-discord: var(--discord);
   --color-discord-foreground: var(--discord-foreground);
-  --font-display: "Space Grotesk", sans-serif;
+  --font-display: "Syne", sans-serif;
   --font-sans: "Manrope", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -80,77 +81,77 @@
 }
 
 :root {
-  --radius: 0.375rem;
-  /* Slate Steel palette: blue-grey slate ground (not black) so the original silver chrome logo shines, light ink, steel-blue accent. */
-  --background: oklch(0.33 0.025 250);
-  --foreground: oklch(0.96 0.005 250);
-  --card: oklch(0.38 0.027 250);
-  --card-foreground: oklch(0.96 0.005 250);
-  --popover: oklch(0.36 0.027 250);
-  --popover-foreground: oklch(0.96 0.005 250);
-  /* Primary is the steel blue from the logo: deep enough to carry white button text. */
-  --primary: oklch(0.55 0.11 249);
-  --primary-foreground: oklch(0.99 0.002 250);
-  --secondary: oklch(0.41 0.027 250);
-  --secondary-foreground: oklch(0.96 0.005 250);
-  --muted: oklch(0.4 0.025 250);
-  /* Body copy on slate: around 7:1 contrast so long text stays easy to read. */
-  --muted-foreground: oklch(0.82 0.018 250);
-  --accent: oklch(0.43 0.05 250);
-  --accent-foreground: oklch(0.97 0.005 250);
-  --destructive: oklch(0.7 0.17 25);
+  --radius: 0.5rem;
+  /* Obsidian & Amber Gold palette: deep obsidian ground with lifted charcoal cards, high-contrast studio white ink, and warm amber-gold accent. */
+  --background: oklch(0.115 0.006 260);
+  --foreground: oklch(0.975 0.003 90);
+  --card: oklch(0.155 0.008 260);
+  --card-foreground: oklch(0.975 0.003 90);
+  --popover: oklch(0.15 0.008 260);
+  --popover-foreground: oklch(0.975 0.003 90);
+  /* Primary is Studio Amber Gold with deep obsidian ink for crisp action contrast. */
+  --primary: oklch(0.81 0.165 82);
+  --primary-foreground: oklch(0.125 0.015 70);
+  --secondary: oklch(0.195 0.008 260);
+  --secondary-foreground: oklch(0.97 0.003 90);
+  --muted: oklch(0.19 0.008 260);
+  /* Secondary body copy on obsidian/charcoal: crisp zinc grey with >7:1 contrast. */
+  --muted-foreground: oklch(0.73 0.01 255);
+  --accent: oklch(0.22 0.025 82);
+  --accent-foreground: oklch(0.975 0.003 90);
+  --destructive: oklch(0.68 0.19 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.46 0.025 250);
-  --input: oklch(0.52 0.025 250);
-  --ring: oklch(0.76 0.1 248);
-  /* "Chrome" is polished silver, matching the logo's metal. */
-  --chrome: oklch(0.92 0.01 250);
-  /* Steel blue from the logo's highlights, lifted for slate: links, active nav, focus and labels. */
-  --steel: oklch(0.77 0.1 248);
-  --steel-soft: oklch(0.7 0.1 250 / 0.16);
+  --border: oklch(0.255 0.01 260);
+  --input: oklch(0.285 0.012 260);
+  --ring: oklch(0.82 0.165 82);
+  /* Brushed silver highlight matching the 74 STUDIO chrome logo. */
+  --chrome: oklch(0.94 0.005 250);
+  /* Interactive accent token (steel -> Studio Amber Gold): links, active nav, focus rings, eyebrows, and highlights. */
+  --steel: oklch(0.82 0.16 82);
+  --steel-soft: oklch(0.82 0.16 82 / 0.12);
   /* Discord brand blurple, only for buttons that open the Discord server. */
   --discord: oklch(0.55 0.2 277);
   --discord-foreground: oklch(0.99 0 0);
-  --chart-1: oklch(0.7 0.1 250);
-  --chart-2: oklch(0.82 0.018 250);
-  --chart-3: oklch(0.62 0.06 250);
-  --chart-4: oklch(0.52 0.04 250);
-  --chart-5: oklch(0.45 0.02 250);
-  --sidebar: oklch(0.3 0.025 250);
-  --sidebar-foreground: oklch(0.96 0.005 250);
-  --sidebar-primary: oklch(0.55 0.11 249);
-  --sidebar-primary-foreground: oklch(0.99 0.002 250);
-  --sidebar-accent: oklch(0.43 0.05 250);
-  --sidebar-accent-foreground: oklch(0.97 0.005 250);
-  --sidebar-border: oklch(0.46 0.025 250);
-  --sidebar-ring: oklch(0.76 0.1 248);
-  /* Headline metal: bright silver with a steel sheen band through the middle, like the logo lettering. */
+  --chart-1: oklch(0.82 0.16 82);
+  --chart-2: oklch(0.92 0.01 250);
+  --chart-3: oklch(0.72 0.14 68);
+  --chart-4: oklch(0.55 0.02 255);
+  --chart-5: oklch(0.38 0.015 255);
+  --sidebar: oklch(0.135 0.007 260);
+  --sidebar-foreground: oklch(0.975 0.003 90);
+  --sidebar-primary: oklch(0.81 0.165 82);
+  --sidebar-primary-foreground: oklch(0.125 0.015 70);
+  --sidebar-accent: oklch(0.22 0.025 82);
+  --sidebar-accent-foreground: oklch(0.975 0.003 90);
+  --sidebar-border: oklch(0.255 0.01 260);
+  --sidebar-ring: oklch(0.82 0.165 82);
+  /* Headline metal: bright studio white with subtle brushed silver sheen. */
   --gradient-chrome: linear-gradient(
     180deg,
-    oklch(0.99 0.003 250) 0%,
-    oklch(0.88 0.015 250) 42%,
-    oklch(0.78 0.08 248) 58%,
-    oklch(0.95 0.008 250) 100%
+    oklch(1 0 0) 0%,
+    oklch(0.94 0.005 250) 55%,
+    oklch(0.85 0.018 85) 100%
   );
+  /* Primary CTA fill: radiant studio gold-to-amber gradient. */
   --gradient-button: linear-gradient(
-    180deg,
-    oklch(0.62 0.1 249) 0%,
-    oklch(0.54 0.11 249) 55%,
-    oklch(0.46 0.11 246) 100%
+    135deg,
+    oklch(0.87 0.165 88) 0%,
+    oklch(0.81 0.17 80) 55%,
+    oklch(0.73 0.175 68) 100%
   );
   --gradient-fade: linear-gradient(
     180deg,
-    oklch(0.33 0.025 250 / 0.25) 0%,
-    oklch(0.33 0.025 250 / 0.65) 55%,
-    oklch(0.33 0.025 250) 100%
+    oklch(0.115 0.006 260 / 0.22) 0%,
+    oklch(0.115 0.006 260 / 0.68) 55%,
+    oklch(0.115 0.006 260) 100%
   );
   --gradient-side: linear-gradient(
     90deg,
-    oklch(0.33 0.025 250 / 0.9) 0%,
-    oklch(0.33 0.025 250 / 0.45) 55%,
+    oklch(0.115 0.006 260 / 0.92) 0%,
+    oklch(0.115 0.006 260 / 0.5) 55%,
     transparent 100%
   );
-  --shadow-card: 0 1px 0 oklch(1 0 0 / 0.06) inset, 0 18px 36px -22px oklch(0.12 0.02 255 / 0.7);
+  --shadow-card: 0 1px 0 oklch(1 0 0 / 0.07) inset, 0 22px 44px -26px oklch(0 0 0 / 0.92);
 }
 
 @layer base {
@@ -179,13 +180,13 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
     text-wrap: balance;
   }
   ::selection {
     background: var(--steel);
-    color: var(--background);
+    color: var(--primary-foreground);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -194,7 +195,7 @@
   }
   input::placeholder,
   textarea::placeholder {
-    color: oklch(0.68 0.02 250);
+    color: oklch(0.6 0.01 255);
   }
 }
 
@@ -218,10 +219,10 @@
 }
 
 @utility eyebrow {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--steel);
 }
@@ -232,18 +233,18 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 3rem;
-  padding: 0.85rem 1.6rem;
+  padding: 0.85rem 1.65rem;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   background: var(--gradient-button);
   color: var(--primary-foreground);
   border-radius: var(--radius);
   box-shadow:
     0 0 0 1px oklch(1 0 0 / 0.22) inset,
-    0 12px 26px -14px oklch(0.15 0.05 246 / 0.8);
+    0 10px 28px -10px oklch(0.78 0.17 80 / 0.52);
   transition:
     filter 0.2s,
     transform 0.2s,
@@ -252,8 +253,8 @@
     filter: brightness(1.06);
     transform: translateY(-1px);
     box-shadow:
-      0 0 0 1px oklch(1 0 0 / 0.3) inset,
-      0 16px 30px -12px oklch(0.42 0.11 246 / 0.8);
+      0 0 0 1px oklch(1 0 0 / 0.35) inset,
+      0 14px 34px -8px oklch(0.8 0.17 80 / 0.68);
   }
 }
 
@@ -263,16 +264,16 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 3rem;
-  padding: 0.85rem 1.6rem;
+  padding: 0.85rem 1.65rem;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  border: 1px solid oklch(0.92 0.01 250 / 0.35);
+  border: 1px solid oklch(1 0 0 / 0.18);
   color: var(--foreground);
   border-radius: var(--radius);
-  background: oklch(1 0 0 / 0.04);
+  background: oklch(0.16 0.008 260 / 0.88);
   transition:
     border-color 0.2s,
     background 0.2s,
@@ -287,7 +288,7 @@
 @utility link-steel {
   color: var(--steel);
   text-decoration: underline;
-  text-decoration-color: oklch(0.77 0.1 248 / 0.5);
+  text-decoration-color: oklch(0.82 0.16 82 / 0.5);
   text-underline-offset: 4px;
   transition:
     text-decoration-color 0.2s,
@@ -307,7 +308,7 @@
   padding: 0.85rem 1.4rem;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   background: var(--discord);
@@ -323,17 +324,15 @@
   }
 }
 
-/* ---------- Christmas & New Year campaign (remove this block and src/components/Festive.tsx usages to end it) ---------- */
+/* ---------- Christmas & New Year campaign (Obsidian & Studio Gold harmony; remove this block and src/components/Festive.tsx usages to end it) ---------- */
 :root {
-  --festive-green: oklch(0.34 0.07 160);
-  --festive-red: oklch(0.38 0.11 18);
-  --gold: oklch(0.84 0.09 85);
-  --festive-foreground: oklch(0.99 0 0);
+  --festive-obsidian: oklch(0.13 0.007 260);
+  --festive-amber: oklch(0.24 0.055 78);
+  --gold: oklch(0.84 0.16 84);
+  --festive-foreground: oklch(0.98 0.004 90);
 }
 @theme inline {
   --color-gold: var(--gold);
-  --color-festive-green: var(--festive-green);
-  --color-festive-red: var(--festive-red);
   --color-festive-foreground: var(--festive-foreground);
 }
 .festive-banner {
@@ -341,28 +340,34 @@
   color: var(--festive-foreground);
   background: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--festive-green) 42%, oklch(0.24 0.025 250)),
-    oklch(0.26 0.025 250) 50%,
-    color-mix(in oklab, var(--festive-red) 35%, oklch(0.24 0.025 250))
+    var(--festive-obsidian) 0%,
+    color-mix(in oklab, var(--gold) 15%, var(--festive-obsidian)) 50%,
+    var(--festive-obsidian) 100%
   );
   border-bottom: 1px solid color-mix(in oklab, var(--gold) 32%, transparent);
 }
 
 .festive-card {
   border-radius: var(--radius-lg);
-  border: 1px solid color-mix(in oklab, var(--gold) 36%, transparent);
+  border: 1px solid color-mix(in oklab, var(--gold) 38%, transparent);
   background: linear-gradient(
     145deg,
-    color-mix(in oklab, var(--card) 90%, var(--festive-green)),
-    color-mix(in oklab, var(--background) 92%, var(--festive-red))
+    color-mix(in oklab, var(--card) 90%, var(--gold)),
+    color-mix(in oklab, var(--background) 94%, var(--festive-amber))
   );
   backdrop-filter: blur(12px);
   box-shadow:
-    0 0 28px -14px color-mix(in oklab, var(--gold) 32%, transparent),
+    0 1px 0 oklch(1 0 0 / 0.08) inset,
+    0 0 36px -16px color-mix(in oklab, var(--gold) 35%, transparent),
     var(--shadow-card);
 }
 .text-gold-shine {
-  background: linear-gradient(180deg, oklch(0.97 0.03 90), var(--gold) 55%, oklch(0.72 0.11 75));
+  background: linear-gradient(
+    135deg,
+    oklch(0.96 0.06 92) 0%,
+    var(--gold) 50%,
+    oklch(0.73 0.175 68) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -371,17 +376,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.65rem;
-  padding: 0.65rem 1.3rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.35rem;
   border-radius: var(--radius-sm);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: oklch(0.2 0.03 160);
-  background: linear-gradient(180deg, oklch(0.93 0.07 90), var(--gold) 55%, oklch(0.74 0.11 75));
-  box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--gold) 55%, transparent);
+  color: var(--primary-foreground);
+  background: var(--gradient-button);
+  box-shadow:
+    0 0 0 1px oklch(1 0 0 / 0.22) inset,
+    0 10px 26px -10px color-mix(in oklab, var(--gold) 55%, transparent);
   transition:
     transform 0.2s,
     filter 0.2s;
@@ -399,7 +406,7 @@
   position: absolute;
   top: -10px;
   border-radius: 9999px;
-  background: oklch(1 0 0 / 0.42);
+  background: oklch(0.96 0.04 88 / 0.36);
   animation-name: festive-snow;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
@@ -417,7 +424,7 @@
   padding: 0 1.5rem;
   height: 6px;
   overflow: hidden;
-  opacity: 0.7;
+  opacity: 0.72;
 }
 .festive-lights span {
   width: 4px;
@@ -425,20 +432,20 @@
   margin-top: 1px;
   border-radius: 9999px;
   background: var(--gold);
-  box-shadow: 0 0 6px 1px color-mix(in oklab, var(--gold) 55%, transparent);
+  box-shadow: 0 0 7px 1px color-mix(in oklab, var(--gold) 55%, transparent);
   animation: festive-twinkle 2.8s ease-in-out infinite;
 }
 .festive-lights span:nth-child(3n) {
-  background: oklch(0.65 0.18 20);
-  box-shadow: 0 0 6px 1px oklch(0.65 0.18 20 / 0.45);
+  background: oklch(0.75 0.165 68);
+  box-shadow: 0 0 6px 1px oklch(0.75 0.165 68 / 0.45);
 }
 .festive-lights span:nth-child(3n + 1) {
-  background: oklch(0.72 0.14 155);
-  box-shadow: 0 0 6px 1px oklch(0.72 0.14 155 / 0.45);
+  background: oklch(0.94 0.03 90);
+  box-shadow: 0 0 6px 1px oklch(0.94 0.03 90 / 0.4);
 }
 @keyframes festive-twinkle {
   50% {
-    opacity: 0.3;
+    opacity: 0.28;
   }
 }
 
@@ -446,12 +453,12 @@
   background:
     radial-gradient(
       55% 45% at 82% 24%,
-      color-mix(in oklab, var(--gold) 12%, transparent),
+      color-mix(in oklab, var(--gold) 13%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      40% 40% at 12% 82%,
-      color-mix(in oklab, var(--festive-green) 22%, transparent),
+      42% 42% at 12% 82%,
+      color-mix(in oklab, var(--gold) 7%, transparent),
       transparent 70%
     );
 }
@@ -470,7 +477,7 @@
   pointer-events: none;
   overflow: hidden;
   border-bottom: 1px solid color-mix(in oklab, var(--gold) 22%, transparent);
-  background: color-mix(in oklab, var(--background) 85%, transparent);
+  background: var(--festive-obsidian);
 }
 .festive-garland span {
   width: 3px;
@@ -478,14 +485,14 @@
   margin-top: 1px;
   border-radius: 9999px;
   background: var(--gold);
-  opacity: 0.7;
+  opacity: 0.72;
   animation: festive-twinkle 2.6s ease-in-out infinite;
 }
 .festive-garland span:nth-child(3n) {
-  background: oklch(0.65 0.18 22);
+  background: oklch(0.75 0.165 68);
 }
 .festive-garland span:nth-child(3n + 1) {
-  background: oklch(0.74 0.15 155);
+  background: oklch(0.94 0.03 90);
 }
 @media (max-width: 640px) {
   .festive-garland span:nth-child(n + 11) {
@@ -503,17 +510,17 @@
   }
 }
 
-/* Editing showcase accents are decorative; navigation keeps the studio steel token. */
+/* Editing showcase accents are decorative; navigation keeps the studio accent token. */
 :root {
-  --showcase-creator: oklch(0.83 0.1 245);
-  --showcase-social: oklch(0.83 0.12 350);
-  --showcase-podcast: oklch(0.86 0.09 160);
-  --showcase-music: oklch(0.86 0.11 85);
-  --showcase-brand: oklch(0.84 0.08 55);
+  --showcase-creator: oklch(0.84 0.15 84);
+  --showcase-social: oklch(0.82 0.13 55);
+  --showcase-podcast: oklch(0.86 0.08 92);
+  --showcase-music: oklch(0.84 0.15 76);
+  --showcase-brand: oklch(0.9 0.02 250);
   --showcase-shade: linear-gradient(
     180deg,
     color-mix(in oklab, var(--background) 25%, transparent) 0%,
-    color-mix(in oklab, var(--background) 85%, transparent) 100%
+    color-mix(in oklab, var(--background) 88%, transparent) 100%
   );
 }
 @theme inline {

@@ -1,16 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ProjectGrid, VideoFacade } from "@/components/ProjectGrid";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { PROJECTS, type Category } from "@/lib/portfolio";
+import { formatMoney, formatServiceRate } from "@/lib/pricing";
+import { pricingQuery } from "@/lib/pricing-query";
 import { pageHead, SITE_URL } from "@/lib/site";
 import nothingLastForeverThumb from "@/assets/nothing-last-forever-thumb.jpg";
 
 export const Route = createFileRoute("/music-videos")({
   staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   head: () =>
     pageHead(
       "3D, 2D & Music Video Production | 74 Studio",
-      "Custom 3D music videos, 2D animated music videos, visualizers, lyric videos and AI-assisted visuals crafted for independent artists worldwide.",
+      "3D music videos ($350/min), 2D animation ($250/min), AI music videos ($80/min), visualizers ($120), and lyric videos crafted for artists.",
       "/music-videos",
       "website",
       {
@@ -42,52 +46,67 @@ export const Route = createFileRoute("/music-videos")({
   component: MusicVideos,
 });
 
-const sections: { t: string; d: string; who: string; del: string[]; cat: Category }[] = [
+const sections: {
+  t: string;
+  key?: string;
+  inquiryService: string;
+  d: string;
+  who: string;
+  del: string[];
+  cat: Category;
+}[] = [
   {
     t: "3D Music Videos",
-    d: "Cinematic 3D music video production: built environments, character-driven storytelling, and immersive animation timed to your track.",
+    key: "3d_music_video",
+    inquiryService: "3D Music Video",
+    d: "A bespoke 3D music video asset built to immerse listeners inside the atmosphere, world-building, and visual identity of your release.",
     who: "For artists who want a full visual world around a single, an album rollout, or an official visualizer.",
     del: [
-      "3D environments",
-      "Camera choreography",
-      "Character animation",
-      "Music visualizers & loops",
+      "Custom 3D visual environments",
+      "Camera choreography & direction",
+      "Character & atmospheric motion",
+      "Music visualizers & streaming loops",
       "4K master delivery",
     ],
     cat: "3D",
   },
   {
     t: "2D Animation",
-    d: "2D animated music videos made from custom illustration: animated artwork, characters, and visuals synchronized to the music.",
-    who: "For musicians and producers who want a hand-crafted, illustrated look that is unmistakably theirs.",
+    key: "2d_music_video",
+    inquiryService: "2D Animation",
+    d: "An original, hand-crafted 2D animated visual world designed around your track's narrative and unmistakable artistic identity.",
+    who: "For musicians and producers who want an illustrated storytelling asset that belongs uniquely to their music.",
     del: [
-      "Character & world design",
-      "Frame-by-frame or motion animation",
+      "Original character & world identity",
+      "Illustrated motion storytelling",
       "Animated cover art & loops",
-      "Social cut-downs",
+      "Social release cut-downs",
     ],
     cat: "2D",
   },
   {
     t: "AI Music Videos",
-    d: "AI music video production that combines AI-assisted imagery with editing and direction, for conceptual storytelling and promotional visuals.",
-    who: "For independent artists who want bold, experimental visuals for a release or campaign.",
+    key: "ai_music_video",
+    inquiryService: "AI Music Video",
+    d: "A cohesive, story-led visual asset translating your song's mood, lyrics, and sonic direction into bold conceptual storytelling.",
+    who: "For independent artists seeking expressive, atmospheric visuals shaped through studio direction.",
     del: [
-      "Full-length music video",
-      "Teaser cut-downs",
+      "Full-length music video master",
+      "Release teaser cut-downs",
       "Vertical social versions",
-      "Cover art motion loop",
+      "Cover motion loop option",
     ],
     cat: "AI",
   },
   {
     t: "Lyric Videos",
-    d: "Typography-driven lyric videos and animated lyrics, styled to match your artwork and release.",
-    who: "For releases that need a YouTube-ready video fast, or a companion piece alongside an official video.",
+    inquiryService: "Lyric Video",
+    d: "A communicative visual asset pairing kinetic typography with your artwork's visual tone so audiences connect directly with every line.",
+    who: "For releases that need an engaging lyric presentation ready for YouTube and release campaigns.",
     del: [
-      "Kinetic typography",
-      "Synced lyric timing",
-      "Branded styling",
+      "Kinetic typography direction",
+      "Beat-synced lyric timing",
+      "Branded artwork styling",
       "Horizontal & vertical formats",
     ],
     cat: "Lyric",
@@ -95,6 +114,9 @@ const sections: { t: string; d: string; who: string; del: string[]; cat: Categor
 ];
 
 function MusicVideos() {
+  const { data } = useSuspenseQuery(pricingQuery);
+  const byKey = new Map(data.catalog.map((s) => [s.key, s]));
+
   return (
     <>
       <PageHero
@@ -107,13 +129,19 @@ function MusicVideos() {
           </>
         }
       >
-        From cinematic 3D environments and custom 2D animation to AI-powered visuals and lyric
-        videos, we create music videos and visualizers that bring an independent artist's vision to
-        life. You get a finished video ready for YouTube, plus versions cut for Reels, TikTok and
-        Shorts.
+        From cinematic 3D worlds and custom 2D animation to AI-directed visuals and lyric videos, we
+        build promotional visual assets that express your musical identity. Simple
+        per-finished-minute pricing means your investment reflects the finished piece your audience
+        experiences.
       </PageHero>
       {sections.map((s, i) => {
         const sample = PROJECTS.find((p) => p.category === s.cat);
+        const liveService = s.key ? byKey.get(s.key) : undefined;
+        const showPrice = liveService && liveService.active && liveService.price != null;
+        const formatted = showPrice
+          ? formatServiceRate(liveService, (usd) => formatMoney(usd, "USD"))
+          : null;
+
         return (
           <section key={s.t} className="border-t border-border">
             <div
@@ -131,7 +159,15 @@ function MusicVideos() {
               <div>
                 <p className="eyebrow">0{i + 1}</p>
                 <h2 className="mt-3 text-4xl font-bold uppercase md:text-5xl">{s.t}</h2>
-                <p className="mt-5 text-lg text-muted-foreground">{s.d}</p>
+                {formatted && (
+                  <p className="mt-3 font-display text-2xl font-bold tabular-nums text-steel">
+                    {formatted.amount}{" "}
+                    <span className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
+                      {formatted.unitLabel}
+                    </span>
+                  </p>
+                )}
+                <p className="mt-4 text-lg text-muted-foreground">{s.d}</p>
                 <p className="mt-3 text-muted-foreground">{s.who}</p>
                 <ul className="mt-6 space-y-2 text-sm">
                   {s.del.map((d) => (
@@ -141,11 +177,26 @@ function MusicVideos() {
                   ))}
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-4">
-                  <Link to="/portfolio" className="btn-line">
-                    Explore portfolio
-                  </Link>
-                  <Link to="/contact" className="btn-chrome">
-                    Start a project
+                  {liveService?.pricingModel === "per_minute" && showPrice ? (
+                    <Link
+                      to="/pricing"
+                      search={{ service: liveService.key }}
+                      hash="duration-calculator"
+                      className="btn-line"
+                    >
+                      Estimate duration
+                    </Link>
+                  ) : (
+                    <Link to="/portfolio" className="btn-line">
+                      Explore portfolio
+                    </Link>
+                  )}
+                  <Link
+                    to="/contact"
+                    search={{ service: liveService?.inquiry_service ?? s.inquiryService }}
+                    className="btn-chrome"
+                  >
+                    {liveService?.ctaLabel ?? "Start a project"}
                   </Link>
                 </div>
               </div>

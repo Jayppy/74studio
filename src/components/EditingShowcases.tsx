@@ -32,7 +32,7 @@ export function EditingShowcases() {
             return (
               <article
                 key={s.title}
-                className={`editing-showcase editing-${s.theme} overflow-hidden rounded-md border border-border bg-background transition hover:border-steel/60`}
+                className={`editing-showcase editing-${s.theme} overflow-hidden rounded-lg border border-border bg-background/95 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-steel/60`}
               >
                 <div className="relative aspect-video overflow-hidden bg-muted">
                   <img

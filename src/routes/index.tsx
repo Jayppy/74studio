@@ -179,12 +179,10 @@ function Home() {
         <div className="mx-auto grid w-full max-w-7xl items-end gap-10 px-5 pb-16 pt-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pb-20">
           <div className="min-w-0">
             <p className="eyebrow">We turn sound into something you can see.</p>
-            <h1 className="mt-5 text-6xl font-bold uppercase leading-[0.88] md:text-[8.5rem]">
-              <span className="text-chrome">
-                Your music.
-                <br />
-                Our visuals.
-              </span>
+            <h1 className="mt-5 text-5xl font-extrabold uppercase leading-[0.94] sm:text-6xl md:text-7xl lg:text-[6.25rem]">
+              <span className="text-chrome">Your music.</span>
+              <br />
+              <span className="text-gold-shine">Our visuals.</span>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-foreground/90">
               74 STUDIO is an independent creative studio producing video editing, cinematic music
@@ -204,11 +202,11 @@ function Home() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-card/60" aria-label="Studio capabilities">
+      <section className="border-y border-border bg-card/70" aria-label="Studio capabilities">
         <div className="mx-auto grid max-w-7xl divide-y divide-border px-5 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {CAPABILITIES.map((item) => (
             <div key={item.title} className="py-5 sm:px-5 sm:first:pl-0 sm:last:pr-0">
-              <p className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-steel">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-steel">
                 {item.title}
               </p>
               <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{item.detail}</p>
@@ -221,7 +219,7 @@ function Home() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow">Portfolio</p>
-            <h2 className="mt-3 text-4xl font-bold uppercase md:text-6xl">
+            <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
               Selected works{" "}
               <span className="text-gold" aria-hidden="true">
                 ✦
@@ -247,10 +245,10 @@ function Home() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(f.id)}
-                className="rounded-sm border border-border px-3.5 py-2 font-display text-xs font-semibold uppercase tracking-wider text-foreground/80 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
+                className="rounded-md border border-border bg-card/80 px-3.5 py-2 font-display text-xs font-semibold uppercase tracking-wider text-foreground/85 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
               >
                 {f.label}{" "}
-                <span className="ml-1 text-[11px] text-muted-foreground tabular-nums">
+                <span className="ml-1 font-mono text-[11px] text-muted-foreground tabular-nums">
                   ({count})
                 </span>
               </button>
@@ -264,7 +262,9 @@ function Home() {
         <FestiveLights />
         <div className="mx-auto max-w-7xl px-5 py-24">
           <p className="eyebrow">Services</p>
-          <h2 className="mt-3 text-4xl font-bold uppercase md:text-6xl">What we create</h2>
+          <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
+            What we create
+          </h2>
           <div className="mt-8">
             <OfferStrip text="Every service below is eligible this Christmas & New Year. Book before January 10, 2027; the discount is reflected in your quotation." />
           </div>

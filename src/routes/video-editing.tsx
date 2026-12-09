@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,15 +14,18 @@ import { PageHero } from "@/components/SiteChrome";
 import { EditingShowcases } from "@/components/EditingShowcases";
 import { EDITING_SERVICES, EDITING_FAQS } from "@/lib/editing-content";
 import { EDITING_SERVICE } from "@/lib/editing-pricing";
+import { formatMoney, formatServiceRate } from "@/lib/pricing";
+import { pricingQuery } from "@/lib/pricing-query";
 import { byCategory, EDITING_NICHES } from "@/lib/portfolio";
 import { pageHead, SITE_URL } from "@/lib/site";
 import thirtySecondsDemoThumb from "@/assets/thirty-seconds-demo-thumb.jpg";
 export const Route = createFileRoute("/video-editing")({
   staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   head: () =>
     pageHead(
       "Video Editing & Content Production | 74 Studio",
-      "YouTube, short-form, podcast, gaming and promotional video editing from your footage. Explore editing packages, monthly plans and request a quote.",
+      "YouTube, short-form, podcast, gaming and promotional video editing from your footage at $50 per finished minute. Estimate duration and request a quote.",
       "/video-editing",
       "website",
       {
@@ -37,7 +41,7 @@ export const Route = createFileRoute("/video-editing")({
             provider: { "@id": `${SITE_URL}/#organization` },
             areaServed: { "@type": "Place", name: "Worldwide" },
             description:
-              "Supplied-footage video editing for YouTube creators, short-form social channels, podcasts, gaming streams and promotional campaigns.",
+              "Supplied-footage video editing for creators, artists and brands priced at $50 per finished minute.",
             hasOfferCatalog: {
               "@type": "OfferCatalog",
               name: "Video Editing Categories",
@@ -97,13 +101,18 @@ const steps = [
   ],
 ];
 function Editing() {
+  const { data } = useSuspenseQuery(pricingQuery);
+  const videoService = data.catalog.find((s) => s.key === "video_editing");
+  const rateDisplay = videoService
+    ? formatServiceRate(videoService, (usd) => formatMoney(usd, "USD"))
+    : { amount: "$50", unitLabel: "per finished minute" };
   const [filter, setFilter] = useState("All");
   const projects = byCategory("Editing");
   const selected = filter === "All" ? projects : projects.filter((p) => p.editType === filter);
   return (
     <>
       <PageHero
-        eyebrow="74 STUDIO · Video Editing & Content Production"
+        eyebrow={`74 STUDIO · Video Editing · ${rateDisplay.amount} ${rateDisplay.unitLabel ?? ""}`}
         title={
           <>
             Your content.
@@ -113,16 +122,19 @@ function Editing() {
         }
       >
         <p>
-          Professional video editing for creators, artists and brands who want consistently polished
-          content.
+          You are investing in a finished visual asset ready for your release—not counting editing
+          hours or raw footage length.
         </p>
         <p className="mt-4">
-          From long-form YouTube productions to short-form social videos, podcasts and promotional
-          content, we shape your footage into videos ready for your audience.
+          {videoService?.active !== false && videoService?.price != null
+            ? `Supplied-footage editing for music performances, YouTube, podcasts, and promotional content is priced cleanly at ${rateDisplay.amount} ${rateDisplay.unitLabel ?? "per finished minute"}.`
+            : "From long-form YouTube productions to short-form social videos, podcasts and promotional content, we shape your footage into videos ready for your audience."}
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <Button asChild className="btn-chrome h-auto whitespace-normal">
-            <a href="#editing-services">Explore Editing Services</a>
+            <Link to="/pricing" search={{ service: "video_editing" }} hash="duration-calculator">
+              Calculate Duration Estimate
+            </Link>
           </Button>
           <Button asChild variant="outline" className="btn-line h-auto">
             <Link to="/contact" search={{ service: EDITING_SERVICE }}>
@@ -148,15 +160,22 @@ function Editing() {
                   </li>
                 ))}
               </ul>
-              <Link to="/pricing" hash="editing-pricing" className="link-steel mt-6 inline-block">
-                View editing prices →
+              <Link
+                to="/pricing"
+                search={{ service: "video_editing" }}
+                hash="duration-calculator"
+                className="link-steel mt-6 inline-block"
+              >
+                {videoService?.active !== false && videoService?.price != null
+                  ? `Calculate from ${rateDisplay.amount} / finished min →`
+                  : "View editing prices →"}
               </Link>
             </article>
           ))}
         </div>
         <p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">
-          Filming, original AI video production and complete UGC production are separately scoped,
-          not included in normal footage-editing packages.
+          Filming, original AI video production and animated music videos are scoped under their
+          dedicated services rather than client-footage editing.
         </p>
       </section>
       <section className="border-y border-border bg-card">
@@ -203,7 +222,12 @@ function Editing() {
             <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">Every frame counts.</h2>
           </div>
           <div className="flex flex-wrap gap-6">
-            <Link to="/pricing" hash="editing-estimator" className="link-steel">
+            <Link
+              to="/pricing"
+              search={{ service: "video_editing" }}
+              hash="duration-calculator"
+              className="link-steel"
+            >
               Estimate your project →
             </Link>
             <Link to="/portfolio" className="link-steel">
@@ -274,8 +298,8 @@ function Editing() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="btn-line h-auto">
-              <Link to="/pricing" hash="editing-pricing">
-                Explore editing packages
+              <Link to="/pricing" hash="service-pricing">
+                Explore studio pricing
               </Link>
             </Button>
           </div>

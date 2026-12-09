@@ -1,4 +1,87 @@
 /** Client-safe pricing types and maths. All rates are stored in the studio base currency (USD). */
+export type PricingModel = "per_minute" | "fixed" | "custom";
+
+export type CatalogService = {
+  key: string;
+  name: string;
+  inquiry_service: string;
+  summary: string;
+  pricingModel: PricingModel;
+  price: number | null;
+  unit: string;
+  ctaLabel: string;
+  active: boolean;
+  needsReview: boolean;
+  reviewNote: string | null;
+  route?: string;
+  position: number;
+};
+
+export type CatalogV2ServiceOverride = {
+  name?: string;
+  summary?: string;
+  pricingModel?: PricingModel;
+  price?: number | null;
+  unit?: string;
+  ctaLabel?: string;
+  active?: boolean;
+  needsReview?: boolean;
+  reviewNote?: string | null;
+  migrated?: boolean;
+};
+
+export type CatalogV2Config = {
+  version: 2;
+  services: Record<string, CatalogV2ServiceOverride>;
+};
+
+export const CATALOG_V2_SETTINGS_KEY = "catalog_v2_config";
+
+export function roundCurrencyAmount(amount: number): number {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+export function calculateDurationEstimate(
+  ratePerMinute: number | null | undefined,
+  durationMinutes: number,
+): { valid: boolean; original: number | null; minutes: number } {
+  if (
+    ratePerMinute == null ||
+    !Number.isFinite(ratePerMinute) ||
+    ratePerMinute < 0 ||
+    !Number.isFinite(durationMinutes) ||
+    durationMinutes <= 0 ||
+    durationMinutes > 240
+  ) {
+    return { valid: false, original: null, minutes: 0 };
+  }
+  const minutes = roundCurrencyAmount(durationMinutes);
+  return {
+    valid: true,
+    original: roundCurrencyAmount(ratePerMinute * minutes),
+    minutes,
+  };
+}
+
+export function formatServiceRate(
+  service: Pick<CatalogService, "pricingModel" | "price" | "unit">,
+  formatFn: (usd: number) => string,
+): { amount: string; unitLabel: string | null } {
+  if (service.price == null || service.pricingModel === "custom") {
+    return { amount: "Custom quote", unitLabel: service.unit || "Tailored to your release" };
+  }
+  if (service.pricingModel === "per_minute") {
+    return {
+      amount: formatFn(service.price),
+      unitLabel: `per ${service.unit || "finished minute"}`,
+    };
+  }
+  return {
+    amount: formatFn(service.price),
+    unitLabel: service.unit || "fixed investment",
+  };
+}
+
 export type PriceOption = { label: string; rate: number | null };
 export type PriceItem = {
   id: string;

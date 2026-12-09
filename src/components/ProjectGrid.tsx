@@ -57,7 +57,7 @@ export function ProjectGrid({
                   aria-label={`Play ${p.title}`}
                   className="block w-full text-left"
                 >
-                  <div className="relative aspect-video overflow-hidden rounded-md border border-border bg-gradient-to-br from-muted to-background shadow-card transition duration-300 group-hover:border-steel/70">
+                  <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-card shadow-card transition duration-300 group-hover:-translate-y-0.5 group-hover:border-steel/70">
                     <span className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center font-display text-xs uppercase tracking-[0.16em] text-muted-foreground/70">
                       {p.title}
                     </span>
@@ -103,20 +103,20 @@ export function ProjectGrid({
                       />
                     )}
                     <span
-                      className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center bg-background/10 transition duration-300 group-hover:bg-transparent"
+                      className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center bg-background/15 transition duration-300 group-hover:bg-transparent"
                       aria-hidden="true"
                     >
                       <span
-                        className={`flex h-12 w-12 items-center justify-center rounded-full border border-chrome/65 bg-background/75 backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel/30 ${
-                          showLivePreview ? "opacity-0 group-hover:opacity-100" : "opacity-90"
+                        className={`flex h-12 w-12 items-center justify-center rounded-full border border-foreground/30 bg-background/85 text-foreground backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground ${
+                          showLivePreview ? "opacity-0 group-hover:opacity-100" : "opacity-95"
                         }`}
                       >
-                        <Play className="h-4 w-4 fill-current text-chrome" />
+                        <Play className="h-4 w-4 fill-current" />
                       </span>
                     </span>
                   </div>
                 </button>
-                <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   <Link
                     to={SERVICE_ROUTE[p.category]}
                     className="text-steel transition hover:text-foreground"
@@ -349,8 +349,8 @@ export function VideoFacade({ project, label }: { project: Project; label: strin
         className="relative z-[2] h-full w-full object-cover opacity-85 transition duration-500 group-hover:opacity-100"
       />
       <span className="absolute inset-0 z-[3] flex items-center justify-center" aria-hidden="true">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-chrome/50 bg-background/60 backdrop-blur transition group-hover:scale-110">
-          <Play className="h-6 w-6 fill-current text-chrome" />
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-foreground/30 bg-background/80 text-foreground backdrop-blur transition group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground">
+          <Play className="h-6 w-6 fill-current" />
         </span>
       </span>
     </button>

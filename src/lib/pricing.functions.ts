@@ -3,6 +3,7 @@ import { publicSupabase } from "@/lib/public-supabase";
 import {
   fallbackPricingData,
   hydrateApprovedPricing,
+  resolveCatalogServices,
   sortPricingServices,
 } from "@/lib/pricing-defaults";
 import type { PriceItem, PriceOption, PriceService } from "@/lib/pricing";
@@ -59,7 +60,9 @@ export const getPricing = createServerFn({ method: "GET" }).handler(async () => 
     }));
     const settings: Record<string, string | null> = {};
     for (const r of st.data ?? []) settings[r.key] = r.value;
-    return { services: sortPricingServices(hydrateApprovedPricing(services)), settings };
+    const hydrated = sortPricingServices(hydrateApprovedPricing(services));
+    const catalog = resolveCatalogServices(hydrated, settings);
+    return { services: hydrated, catalog, settings };
   } catch {
     return fallbackPricingData();
   }

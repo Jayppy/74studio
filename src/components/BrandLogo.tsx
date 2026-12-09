@@ -14,7 +14,7 @@ export function BrandLogo({ className = "h-12 w-auto", loading }: Props) {
         width={1200}
         height={400}
         decoding="async"
-        className={className}
+        className={`[filter:drop-shadow(0_1px_12px_oklch(0.96_0.01_250_/_0.2))] ${className}`}
         {...(loading ? { loading } : {})}
       />
       {FESTIVE_LOGO && (

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { PricingAdmin } from "@/components/PricingAdmin";
+import { ReviewsAdmin } from "@/components/ReviewsAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
@@ -139,7 +140,7 @@ function Admin() {
   const router = useRouter();
   const coverInputRef = useRef<HTMLInputElement>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<"posts" | "inquiries" | "pricing">("posts");
+  const [tab, setTab] = useState<"posts" | "inquiries" | "pricing" | "reviews">("posts");
   const [editing, setEditing] = useState<Partial<Post> | null>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [dragOverCover, setDragOverCover] = useState(false);
@@ -267,8 +268,8 @@ function Admin() {
           Sign out
         </button>
       </div>
-      <div className="mt-8 flex gap-2">
-        {(["posts", "inquiries", "pricing"] as const).map((t) => (
+      <div className="mt-8 flex flex-wrap gap-2">
+        {(["posts", "inquiries", "pricing", "reviews"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -278,7 +279,9 @@ function Admin() {
               ? "Blog articles"
               : t === "inquiries"
                 ? "Project inquiries"
-                : "Pricing rates"}
+                : t === "pricing"
+                  ? "Pricing rates"
+                  : "Client reviews"}
           </button>
         ))}
       </div>
@@ -459,6 +462,8 @@ function Admin() {
         ))}
 
       {tab === "pricing" && <PricingAdmin />}
+
+      {tab === "reviews" && <ReviewsAdmin />}
 
       {tab === "inquiries" && (
         <ul className="mt-10 space-y-6">

@@ -1,14 +1,18 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import hero from "@/assets/hero-chrome.jpg";
 import { ProjectGrid } from "@/components/ProjectGrid";
+import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { ClosingCta } from "@/components/SiteChrome";
 import { FestiveLights, HeroPromo, OfferStrip, Snowfall } from "@/components/Festive";
 import { homeSelectedWorks, type Category } from "@/lib/portfolio";
+import { testimonialsQuery } from "@/lib/testimonials-query";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(testimonialsQuery),
   head: () =>
     pageHead(
       "74 Studio | Creative Video Production & Editing Studio",
@@ -155,6 +159,7 @@ const HOME_FILTERS: { id: HomeFilter; label: string; match: (c: Category) => boo
 ];
 
 function Home() {
+  const { data: testimonialsData } = useSuspenseQuery(testimonialsQuery);
   const featured = homeSelectedWorks();
   const [filter, setFilter] = useState<HomeFilter>("All");
   const activeMatcher = HOME_FILTERS.find((f) => f.id === filter)?.match ?? (() => true);
@@ -292,7 +297,9 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-28 md:grid-cols-2">
+      <TestimonialsCarousel reviews={testimonialsData.reviews} />
+
+      <section className="mx-auto grid max-w-7xl gap-12 border-t border-border px-5 py-28 md:grid-cols-2">
         <h2 className="text-4xl font-bold uppercase leading-tight md:text-6xl">
           <span className="text-chrome">Every track has a visual story.</span>
         </h2>

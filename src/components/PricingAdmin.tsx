@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { savePricingService, syncPricingCatalog } from "@/lib/admin-settings.functions";
+import { extractErrorMessage } from "@/lib/errors";
 import {
-  CATALOG_V2_SETTINGS_KEY,
   formatMoney,
   formatServiceRate,
   type CatalogService,
@@ -56,6 +58,7 @@ export function PricingAdmin() {
 
   const [activeKey, setActiveKey] = useState("video_editing");
   const [syncing, setSyncing] = useState(false);
+  const runSyncCatalog = useServerFn(syncPricingCatalog);
 
   const settingsMap = useMemo(() => {
     const out: Record<string, string | null> = {};
@@ -96,35 +99,12 @@ export function PricingAdmin() {
     setSyncing(true);
     try {
       const payload = buildCatalogV2SyncPayload(catalog);
-      const nowIso = new Date().toISOString();
-
-      const serviceOps = payload.serviceRows.map((row) =>
-        supabase.from("pricing_services").upsert(
-          {
-            key: row.key,
-            name: row.name,
-            inquiry_service: row.inquiry_service,
-            summary: row.summary,
-            minimum_charge: row.minimum_charge,
-            position: row.position,
-            updated_at: nowIso,
-          },
-          { onConflict: "key" },
-        ),
-      );
-
-      const settingsOp = supabase.from("pricing_settings").upsert(
-        {
-          key: CATALOG_V2_SETTINGS_KEY,
-          value: serializeCatalogV2Config(payload.config),
-          updated_at: nowIso,
+      await runSyncCatalog({
+        data: {
+          serviceRows: payload.serviceRows,
+          configJson: serializeCatalogV2Config(payload.config),
         },
-        { onConflict: "key" },
-      );
-
-      const results = await Promise.all([...serviceOps, settingsOp]);
-      const failed = results.find((r) => r.error);
-      if (failed?.error) throw failed.error;
+      });
 
       toast.success("Value-based pricing synced to database.");
       await Promise.all([
@@ -133,9 +113,7 @@ export function PricingAdmin() {
       ]);
       await router.invalidate();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not sync pricing defaults to database.",
-      );
+      toast.error(extractErrorMessage(error, "Could not sync pricing defaults to database."));
     } finally {
       setSyncing(false);
     }
@@ -360,6 +338,7 @@ function ServiceEditor({
   const [active, setActive] = useState(service.active);
   const [needsReview, setNeedsReview] = useState(service.needsReview);
   const [busy, setBusy] = useState(false);
+  const runSaveService = useServerFn(savePricingService);
 
   async function save() {
     setBusy(true);
@@ -383,7 +362,6 @@ function ServiceEditor({
             ? "fixed investment"
             : "tailored to brief");
       const cleanCta = ctaLabel.trim() || "Get Started";
-      const nowIso = new Date().toISOString();
 
       const nextConfig: CatalogV2Config = {
         version: 2,
@@ -404,31 +382,19 @@ function ServiceEditor({
         },
       };
 
-      const [svcResult, settingsResult] = await Promise.all([
-        supabase.from("pricing_services").upsert(
-          {
+      await runSaveService({
+        data: {
+          serviceRow: {
             key: service.key,
             name: cleanName,
             inquiry_service: service.inquiry_service,
             summary: cleanSummary,
             minimum_charge: numericPrice,
             position: service.position,
-            updated_at: nowIso,
           },
-          { onConflict: "key" },
-        ),
-        supabase.from("pricing_settings").upsert(
-          {
-            key: CATALOG_V2_SETTINGS_KEY,
-            value: serializeCatalogV2Config(nextConfig),
-            updated_at: nowIso,
-          },
-          { onConflict: "key" },
-        ),
-      ]);
-
-      if (svcResult.error) throw svcResult.error;
-      if (settingsResult.error) throw settingsResult.error;
+          configJson: serializeCatalogV2Config(nextConfig),
+        },
+      });
 
       toast.success(`${cleanName} updated across Pricing & Calculator.`);
       await Promise.all([
@@ -437,9 +403,7 @@ function ServiceEditor({
       ]);
       await router.invalidate();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not save service settings. Try again.",
-      );
+      toast.error(extractErrorMessage(error, "Could not save service settings. Try again."));
     } finally {
       setBusy(false);
     }

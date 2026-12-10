@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { saveTestimonials } from "@/lib/admin-settings.functions";
+import { extractErrorMessage } from "@/lib/errors";
 import {
   INITIAL_TESTIMONIALS,
   TESTIMONIALS_SETTINGS_KEY,
@@ -71,6 +74,7 @@ export function ReviewsAdmin() {
 
   const [draft, setDraft] = useState<ReviewDraft>(EMPTY_DRAFT);
   const [busy, setBusy] = useState(false);
+  const runSaveTestimonials = useServerFn(saveTestimonials);
 
   const reviews = useMemo(() => query.data?.reviews ?? [...INITIAL_TESTIMONIALS], [query.data]);
 
@@ -78,15 +82,11 @@ export function ReviewsAdmin() {
     setBusy(true);
     try {
       const normalized = nextList.map((item, idx) => ({ ...item, position: idx }));
-      const { error } = await supabase.from("pricing_settings").upsert(
-        {
-          key: TESTIMONIALS_SETTINGS_KEY,
-          value: JSON.stringify(normalized),
-          updated_at: new Date().toISOString(),
+      await runSaveTestimonials({
+        data: {
+          reviews: normalized,
         },
-        { onConflict: "key" },
-      );
-      if (error) throw error;
+      });
 
       toast.success(successMessage);
       await Promise.all([
@@ -95,9 +95,7 @@ export function ReviewsAdmin() {
       ]);
       await router.invalidate();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Could not save reviews. Please try again.",
-      );
+      toast.error(extractErrorMessage(error, "Could not save reviews. Please try again."));
     } finally {
       setBusy(false);
     }

@@ -41,7 +41,7 @@ export function FestiveBanner() {
   ] as const;
   return (
     <div className="festive-banner" role="region" aria-label="Christmas and New Year special">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-1.5 text-xs">
+      <div className="studio-frame flex items-center justify-between gap-3 py-1.5 text-xs">
         <p className="min-w-0 truncate font-display font-semibold tracking-[0.06em]">
           <span className="mr-1.5 text-gold" aria-hidden="true">
             ✦

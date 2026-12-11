@@ -64,8 +64,8 @@ function About() {
         74 STUDIO is an independent creative studio focused on transforming music and artistic
         identity into compelling visual experiences.
       </PageHero>
-      <section className="border-t border-border">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-2">
+      <section className="w-full border-t border-border">
+        <div className="studio-frame grid gap-12 py-20 md:grid-cols-2">
           {blocks.map((b) => (
             <div key={b.t}>
               <h2 className="text-2xl font-semibold uppercase">{b.t}</h2>
@@ -74,8 +74,8 @@ function About() {
           ))}
         </div>
       </section>
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 md:grid-cols-2">
+      <section className="w-full border-t border-border bg-card">
+        <div className="studio-frame grid items-center gap-12 py-20 md:grid-cols-2">
           <img
             src={logo}
             alt="74 STUDIO chrome emblem with metallic portrait"

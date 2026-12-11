@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import hero from "@/assets/hero-chrome.jpg";
@@ -6,13 +6,25 @@ import { ProjectGrid } from "@/components/ProjectGrid";
 import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { ClosingCta } from "@/components/SiteChrome";
 import { FestiveLights, HeroPromo, OfferStrip, Snowfall } from "@/components/Festive";
-import { homeSelectedWorks, type Category } from "@/lib/portfolio";
+import {
+  SHOWCASE_TABS,
+  homeShowcaseProjects,
+  matchesShowcaseTab,
+  type ShowcaseTab,
+} from "@/lib/portfolio";
+import { coverArtToProject } from "@/lib/cover-art";
+import { coverArtQuery } from "@/lib/cover-art-query";
 import { testimonialsQuery } from "@/lib/testimonials-query";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  loader: ({ context }) => context.queryClient.ensureQueryData(testimonialsQuery),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(testimonialsQuery),
+      context.queryClient.ensureQueryData(coverArtQuery),
+    ]);
+  },
   head: () =>
     pageHead(
       "74 Studio | Creative Video Production & Editing Studio",
@@ -148,22 +160,21 @@ const CAPABILITIES = [
   },
 ] as const;
 
-type HomeFilter = "All" | "Editing" | "Animation" | "AI" | "Lyric";
-
-const HOME_FILTERS: { id: HomeFilter; label: string; match: (c: Category) => boolean }[] = [
-  { id: "All", label: "All", match: () => true },
-  { id: "Editing", label: "Video Editing", match: (c) => c === "Editing" },
-  { id: "Animation", label: "3D & 2D", match: (c) => c === "3D" || c === "2D" },
-  { id: "AI", label: "AI", match: (c) => c === "AI" },
-  { id: "Lyric", label: "Lyric", match: (c) => c === "Lyric" },
-];
-
 function Home() {
   const { data: testimonialsData } = useSuspenseQuery(testimonialsQuery);
-  const featured = homeSelectedWorks();
-  const [filter, setFilter] = useState<HomeFilter>("All");
-  const activeMatcher = HOME_FILTERS.find((f) => f.id === filter)?.match ?? (() => true);
-  const visibleFeatured = featured.filter((p) => activeMatcher(p.category));
+  const { data: coverArtData } = useSuspenseQuery(coverArtQuery);
+  const featured = useMemo(() => {
+    const coverArtProjects = coverArtData.items
+      .filter((item) => item.visible)
+      .map(coverArtToProject);
+    return homeShowcaseProjects(coverArtProjects);
+  }, [coverArtData]);
+
+  const [filter, setFilter] = useState<ShowcaseTab>("All");
+  const visibleFeatured = useMemo(
+    () => featured.filter((p) => matchesShowcaseTab(p, filter)),
+    [featured, filter],
+  );
 
   return (
     <>
@@ -181,7 +192,7 @@ function Home() {
         <div className="bg-side-fade absolute inset-0 -z-10" />
         <div className="festive-glow absolute inset-0 -z-10" aria-hidden="true" />
         <Snowfall />
-        <div className="mx-auto grid w-full max-w-7xl items-end gap-10 px-5 pb-16 pt-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pb-20">
+        <div className="studio-frame grid items-end gap-10 pb-16 pt-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pb-20">
           <div className="min-w-0">
             <p className="eyebrow">We turn sound into something you can see.</p>
             <h1 className="mt-5 text-5xl font-extrabold uppercase leading-[0.94] sm:text-6xl md:text-7xl lg:text-[6.25rem]">
@@ -208,7 +219,7 @@ function Home() {
       </section>
 
       <section className="border-y border-border bg-card/70" aria-label="Studio capabilities">
-        <div className="mx-auto grid max-w-7xl divide-y divide-border px-5 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <div className="studio-frame grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {CAPABILITIES.map((item) => (
             <div key={item.title} className="py-5 sm:px-5 sm:first:pl-0 sm:last:pr-0">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-steel">
@@ -220,7 +231,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-24">
+      <section className="studio-frame py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow">Portfolio</p>
@@ -240,19 +251,19 @@ function Home() {
           role="tablist"
           aria-label="Filter selected works"
         >
-          {HOME_FILTERS.map((f) => {
-            const count = featured.filter((p) => f.match(p.category)).length;
-            const active = filter === f.id;
+          {SHOWCASE_TABS.map((tab) => {
+            const count = featured.filter((p) => matchesShowcaseTab(p, tab)).length;
+            const active = filter === tab;
             return (
               <button
-                key={f.id}
+                key={tab}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setFilter(f.id)}
-                className="rounded-md border border-border bg-card/80 px-3.5 py-2 font-display text-xs font-semibold uppercase tracking-wider text-foreground/85 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
+                onClick={() => setFilter(tab)}
+                className="shrink-0 whitespace-nowrap rounded-md border border-border bg-card/80 px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-foreground/85 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
               >
-                {f.label}{" "}
+                {tab}{" "}
                 <span className="ml-1 font-mono text-[11px] text-muted-foreground tabular-nums">
                   ({count})
                 </span>
@@ -263,9 +274,9 @@ function Home() {
         <ProjectGrid projects={visibleFeatured} />
       </section>
 
-      <section className="border-y border-border bg-card">
+      <section className="w-full border-y border-border bg-card">
         <FestiveLights />
-        <div className="mx-auto max-w-7xl px-5 py-24">
+        <div className="studio-frame py-24">
           <p className="eyebrow">Services</p>
           <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
             What we create
@@ -278,7 +289,7 @@ function Home() {
               <Link
                 key={s.n}
                 to={s.to}
-                className="group grid items-baseline gap-4 px-2 py-8 transition hover:bg-steel-soft md:grid-cols-[80px_1fr_1fr_32px]"
+                className="group grid items-baseline gap-4 px-2 py-8 transition hover:bg-steel-soft md:grid-cols-[80px_minmax(0,1fr)_minmax(0,1fr)_32px]"
               >
                 <span className="eyebrow">{s.n}</span>
                 <span className="font-display text-3xl font-semibold uppercase transition group-hover:text-steel md:text-4xl">
@@ -299,7 +310,7 @@ function Home() {
 
       <TestimonialsCarousel reviews={testimonialsData.reviews} />
 
-      <section className="mx-auto grid max-w-7xl gap-12 border-t border-border px-5 py-28 md:grid-cols-2">
+      <section className="studio-frame grid gap-12 border-t border-border py-28 md:grid-cols-2">
         <h2 className="text-4xl font-bold uppercase leading-tight md:text-6xl">
           <span className="text-chrome">Every track has a visual story.</span>
         </h2>

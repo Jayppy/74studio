@@ -13,8 +13,8 @@ const THUMBS = [
 
 export function EditingShowcases() {
   return (
-    <section className="border-y border-border bg-card">
-      <div className="mx-auto max-w-7xl px-5 py-20">
+    <section className="w-full border-y border-border bg-card">
+      <div className="studio-frame py-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Choose your creative direction</p>

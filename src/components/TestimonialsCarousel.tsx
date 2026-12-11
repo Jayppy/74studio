@@ -47,9 +47,9 @@ export function TestimonialsCarousel({ reviews }: { reviews: Testimonial[] }) {
     <section
       id="client-testimonials"
       aria-label="Client testimonials and ratings"
-      className="border-t border-border bg-background py-24"
+      className="w-full overflow-x-clip border-t border-border bg-background py-24"
     >
-      <div className="mx-auto max-w-7xl px-5">
+      <div className="studio-frame min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow">Client Reviews</p>

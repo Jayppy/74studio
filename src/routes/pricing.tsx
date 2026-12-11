@@ -179,15 +179,17 @@ export const Route = createFileRoute("/pricing")({
     ),
   loader: ({ context }) => context.queryClient.ensureQueryData(pricingQuery),
   errorComponent: () => (
-    <div className="mx-auto max-w-3xl px-5 py-28 text-center">
-      <h1 className="text-3xl font-bold uppercase">Pricing is unavailable right now</h1>
-      <p className="mt-4 text-muted-foreground">
-        Please try again shortly, or{" "}
-        <Link to="/contact" className="text-steel">
-          contact us
-        </Link>{" "}
-        for a quote.
-      </p>
+    <div className="studio-frame py-28 text-center">
+      <div className="mx-auto max-w-3xl">
+        <h1 className="text-3xl font-bold uppercase">Pricing is unavailable right now</h1>
+        <p className="mt-4 text-muted-foreground">
+          Please try again shortly, or{" "}
+          <Link to="/contact" className="text-steel">
+            contact us
+          </Link>{" "}
+          for a quote.
+        </p>
+      </div>
     </div>
   ),
   notFoundComponent: () => <p className="p-10">Not found</p>,
@@ -284,7 +286,7 @@ function Pricing() {
         </div>
       </PageHero>
 
-      <section id="service-pricing" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-16 md:py-20">
+      <section id="service-pricing" className="studio-frame scroll-mt-24 py-16 md:py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="eyebrow">All Active Services · {activeCurrency} Display</p>
@@ -333,12 +335,15 @@ function Pricing() {
         <ProjectPlanner />
       </div>
 
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-3xl px-5 py-20">
-          <h2 className="text-3xl font-bold uppercase md:text-5xl">
-            <span className="text-chrome">Frequently asked</span>
-          </h2>
-          <Accordion type="single" collapsible className="mt-8">
+      <section className="w-full border-t border-border">
+        <div className="studio-frame grid gap-10 py-20 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-16">
+          <div className="min-w-0">
+            <p className="eyebrow">Questions & Details</p>
+            <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
+              <span className="text-chrome">Frequently asked</span>
+            </h2>
+          </div>
+          <Accordion type="single" collapsible className="min-w-0">
             {faqs.map(([q, a]) => (
               <AccordionItem key={q} value={q}>
                 <AccordionTrigger className="text-left font-display text-base font-semibold">

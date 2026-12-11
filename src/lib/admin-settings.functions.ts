@@ -10,6 +10,7 @@ import {
   normalizeTestimonials,
   testimonialInputSchema,
 } from "@/lib/testimonials";
+import { COVER_ART_SETTINGS_KEY, coverArtInputSchema, normalizeCoverArt } from "@/lib/cover-art";
 
 const serviceRowSchema = z.object({
   key: z.string().trim().min(1).max(80),
@@ -37,6 +38,17 @@ const saveTestimonialsSchema = z.object({
       position: z.number().int().min(0).max(1000).optional(),
     }),
   ),
+});
+
+const saveCoverArtSchema = z.object({
+  items: z
+    .array(
+      coverArtInputSchema.extend({
+        id: z.string().trim().min(1).max(80),
+        position: z.number().int().min(0).max(1000).optional(),
+      }),
+    )
+    .max(100),
 });
 
 function createUserClient(token: string) {
@@ -322,5 +334,51 @@ export const saveTestimonials = createServerFn({ method: "POST" })
 
     throw new Error(
       "Saving new client reviews requires SUPABASE_SERVICE_ROLE_KEY on the server (authenticated browser users do not have INSERT permission on pricing_settings).",
+    );
+  });
+
+export const saveCoverArt = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => saveCoverArtSchema.parse(input))
+  .handler(async ({ data }) => {
+    const userClient = await requireVerifiedAdmin();
+    const { client, hasServiceRole } = await getAdminWriteClient(userClient);
+    const nowIso = new Date().toISOString();
+    const normalized = normalizeCoverArt(data.items);
+    const serialized = JSON.stringify(normalized);
+
+    if (hasServiceRole) {
+      const { error } = await client.from("pricing_settings").upsert(
+        {
+          key: COVER_ART_SETTINGS_KEY,
+          value: serialized,
+          updated_at: nowIso,
+        },
+        { onConflict: "key" },
+      );
+      if (error) {
+        throw new Error(extractErrorMessage(error, "Failed to save Cover Art showcase."));
+      }
+      return { ok: true as const, items: normalized };
+    }
+
+    const { data: existingSetting } = await userClient
+      .from("pricing_settings")
+      .select("key")
+      .eq("key", COVER_ART_SETTINGS_KEY)
+      .maybeSingle();
+
+    if (existingSetting) {
+      const { error } = await userClient
+        .from("pricing_settings")
+        .update({ value: serialized, updated_at: nowIso })
+        .eq("key", COVER_ART_SETTINGS_KEY);
+      if (error) {
+        throw new Error(extractErrorMessage(error, "Failed to update Cover Art showcase."));
+      }
+      return { ok: true as const, items: normalized };
+    }
+
+    throw new Error(
+      "Saving Cover Art items requires SUPABASE_SERVICE_ROLE_KEY on the server (authenticated browser users do not have INSERT permission on pricing_settings).",
     );
   });

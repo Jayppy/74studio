@@ -269,8 +269,8 @@ function Contact() {
         Whether you're releasing a single, planning an album, or creating promotional content, let's
         discuss how 74 STUDIO can bring your vision to life.
       </PageHero>
-      <section className="mx-auto grid max-w-7xl gap-16 px-5 pb-28 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-8">
+      <section className="studio-frame grid gap-16 pb-28 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0 space-y-8">
           <ContactPromo />
           {sent ? (
             <div className="rounded-lg border border-steel/50 bg-card p-10 shadow-card">
@@ -551,7 +551,7 @@ function Contact() {
             </form>
           )}
         </div>
-        <aside className="space-y-8 lg:pt-4">
+        <aside className="min-w-0 space-y-8 lg:pt-4">
           <div>
             <p className="eyebrow">Email</p>
             <a

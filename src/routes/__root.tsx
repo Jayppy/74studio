@@ -81,7 +81,7 @@ const ORG_JSON_LD = {
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-20">
+    <div className="studio-frame flex min-h-[70vh] items-center justify-center bg-background py-20">
       <div className="max-w-lg text-center">
         <p className="eyebrow">404 · Not found</p>
         <h1 className="mt-3 text-6xl font-bold text-foreground md:text-7xl">404</h1>
@@ -231,7 +231,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SiteHeader />
       <FestiveGarland />
-      <main>
+      <main className="w-full overflow-x-clip">
         <Outlet />
       </main>
       <SiteFooter />

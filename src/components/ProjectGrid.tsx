@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Play } from "lucide-react";
+import { Maximize2, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import { CATEGORY_LABELS, SERVICE_ROUTE, embedUrl, thumbUrl, type Project } from "@/lib/portfolio";
@@ -25,10 +25,13 @@ export function ProjectGrid({
   const markThumbDone = (id: string) =>
     setLoadedThumbs((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
 
+  const openIsArtwork = open ? open.source === "artwork" || open.category === "CoverArt" : false;
+
   return (
     <>
       <ul className={`grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 ${cols}`}>
         {projects.map((p) => {
+          const isArtwork = p.source === "artwork" || p.category === "CoverArt";
           const showLivePreview = allowHoverVideo && p.source === "local" && previewId === p.id;
           const thumbPending = !loadedThumbs[p.id];
           return (
@@ -54,7 +57,7 @@ export function ProjectGrid({
                   onBlur={() => {
                     if (previewId === p.id) setPreviewId(null);
                   }}
-                  aria-label={`Play ${p.title}`}
+                  aria-label={isArtwork ? `View ${p.title}` : `Play ${p.title}`}
                   className="block w-full text-left"
                 >
                   <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-card shadow-card transition duration-300 group-hover:-translate-y-0.5 group-hover:border-steel/70">
@@ -70,7 +73,11 @@ export function ProjectGrid({
                     )}
                     <img
                       src={thumbUrl(p)}
-                      alt={`${p.title}, ${CATEGORY_LABELS[p.category]} video by 74 STUDIO`}
+                      alt={
+                        isArtwork
+                          ? `${p.title}, ${p.medium ?? "human-designed cover art"} by 74 STUDIO`
+                          : `${p.title}, ${CATEGORY_LABELS[p.category]} video by 74 STUDIO`
+                      }
                       width={480}
                       height={270}
                       loading="lazy"
@@ -102,18 +109,30 @@ export function ProjectGrid({
                         }`}
                       />
                     )}
-                    <span
-                      className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center bg-background/15 transition duration-300 group-hover:bg-transparent"
-                      aria-hidden="true"
-                    >
+                    {isArtwork ? (
                       <span
-                        className={`flex h-12 w-12 items-center justify-center rounded-full border border-foreground/30 bg-background/85 text-foreground backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground ${
-                          showLivePreview ? "opacity-0 group-hover:opacity-100" : "opacity-95"
-                        }`}
+                        className="pointer-events-none absolute inset-0 z-[4] flex items-end justify-end bg-gradient-to-t from-background/55 via-transparent to-transparent p-3 opacity-0 transition duration-300 group-hover:opacity-100"
+                        aria-hidden="true"
                       >
-                        <Play className="h-4 w-4 fill-current" />
+                        <span className="inline-flex items-center gap-1.5 rounded-sm border border-foreground/25 bg-background/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground backdrop-blur-sm">
+                          <Maximize2 className="h-3 w-3 text-steel" />
+                          View art
+                        </span>
                       </span>
-                    </span>
+                    ) : (
+                      <span
+                        className="pointer-events-none absolute inset-0 z-[4] flex items-center justify-center bg-background/15 transition duration-300 group-hover:bg-transparent"
+                        aria-hidden="true"
+                      >
+                        <span
+                          className={`flex h-12 w-12 items-center justify-center rounded-full border border-foreground/30 bg-background/85 text-foreground backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground ${
+                            showLivePreview ? "opacity-0 group-hover:opacity-100" : "opacity-95"
+                          }`}
+                        >
+                          <Play className="h-4 w-4 fill-current" />
+                        </span>
+                      </span>
+                    )}
                   </div>
                 </button>
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
@@ -123,6 +142,12 @@ export function ProjectGrid({
                   >
                     {CATEGORY_LABELS[p.category]}
                   </Link>
+                  {isArtwork ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>Non-AI</span>
+                    </>
+                  ) : null}
                   {p.editType && (
                     <>
                       <span aria-hidden="true">·</span>
@@ -135,7 +160,7 @@ export function ProjectGrid({
                       <span>Concept</span>
                     </>
                   )}
-                  {p.format && (
+                  {p.format && !isArtwork && (
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="text-foreground/75">{p.format.split(" ")[0]}</span>
@@ -183,19 +208,37 @@ export function ProjectGrid({
             <>
               <div
                 className={
-                  open.source === "local" && open.vertical
-                    ? "relative flex w-full justify-center bg-black"
-                    : "relative aspect-video w-full bg-muted"
+                  openIsArtwork
+                    ? "relative flex min-h-[260px] w-full items-center justify-center bg-black/95 p-4 sm:p-6"
+                    : open.source === "local" && open.vertical
+                      ? "relative flex w-full justify-center bg-black"
+                      : "relative aspect-video w-full bg-muted"
                 }
               >
                 {!modalReady && (
                   <GlobalSkeletonLoader
                     variant="video"
-                    label={`Loading ${open.title} video`}
+                    label={
+                      openIsArtwork
+                        ? `Loading ${open.title} artwork`
+                        : `Loading ${open.title} video`
+                    }
                     className="pointer-events-none absolute inset-0 z-[1] rounded-none"
                   />
                 )}
-                {open.source === "local" ? (
+                {openIsArtwork ? (
+                  <img
+                    key={open.id}
+                    src={thumbUrl(open)}
+                    alt={`${open.title}, ${open.medium ?? "human-designed cover art"} by 74 STUDIO`}
+                    ref={(el) => {
+                      if (el?.complete) setModalReady(true);
+                    }}
+                    onLoad={() => setModalReady(true)}
+                    onError={() => setModalReady(true)}
+                    className="relative z-[2] max-h-[75vh] w-auto max-w-full rounded-sm object-contain"
+                  />
+                ) : open.source === "local" ? (
                   <video
                     key={open.id}
                     src={embedUrl(open)}
@@ -227,6 +270,7 @@ export function ProjectGrid({
               <div className="p-6">
                 <p className="eyebrow">
                   {CATEGORY_LABELS[open.category]}
+                  {openIsArtwork ? " · 100% Human-Designed" : ""}
                   {open.editType ? ` · ${open.editType}` : ""}
                   {open.category === "Editing"
                     ? open.concept
@@ -239,11 +283,32 @@ export function ProjectGrid({
                 <DialogTitle className="mt-2 font-display text-2xl">{open.title}</DialogTitle>
                 <DialogDescription className="mt-1">
                   {open.client}
-                  {open.format ? ` · ${open.format}` : ""}
+                  {openIsArtwork && open.medium
+                    ? ` · ${open.medium}`
+                    : open.format
+                      ? ` · ${open.format}`
+                      : ""}
                 </DialogDescription>
                 {open.blurb && <p className="mt-3 text-sm text-foreground/85">{open.blurb}</p>}
                 {open.techniques && (
                   <p className="mt-2 text-xs text-muted-foreground">{open.techniques}</p>
+                )}
+                {openIsArtwork && (
+                  <div className="mt-5 flex flex-wrap gap-3">
+                    <Link
+                      to="/contact"
+                      search={{
+                        service: "Album Cover Artwork (Non-AI / Human-Designed)",
+                        service_key: "album_cover",
+                      }}
+                      className="btn-chrome"
+                    >
+                      Commission Cover Art
+                    </Link>
+                    <Link to="/album-cover-artwork" className="btn-line">
+                      Cover art service details
+                    </Link>
+                  </div>
                 )}
                 {open.source === "youtube" && (
                   <a

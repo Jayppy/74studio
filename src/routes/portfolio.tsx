@@ -1,19 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
-import { CATEGORY_LABELS, PROJECTS, type Category } from "@/lib/portfolio";
+import { PROJECTS, SHOWCASE_TABS, matchesShowcaseTab, type ShowcaseTab } from "@/lib/portfolio";
+import { coverArtToProject } from "@/lib/cover-art";
+import { coverArtQuery } from "@/lib/cover-art-query";
 import { pageHead, SITE_URL } from "@/lib/site";
 import { OfferStrip, Snowfall } from "@/components/Festive";
 import thirtySecondsDemoThumb from "@/assets/thirty-seconds-demo-thumb.jpg";
 
 export const Route = createFileRoute("/portfolio")({
   staticData: { sitemap: true },
+  loader: ({ context }) => context.queryClient.ensureQueryData(coverArtQuery),
   head: () =>
     pageHead(
-      "Portfolio: Edits, 3D & Music Videos | 74 Studio",
-      "Explore selected 3D music videos, 2D animation, lyric videos, YouTube and short-form video edits and brand ad productions created by 74 Studio.",
+      "Portfolio: Edits, Music Videos, Cover Art & Ads | 74 Studio",
+      "Explore selected video edits, 3D and 2D music videos, animation, human-designed album cover art and commercial product ads created by 74 Studio.",
       "/portfolio",
       "website",
       {
@@ -27,25 +31,36 @@ export const Route = createFileRoute("/portfolio")({
           isPartOf: { "@id": `${SITE_URL}/#website` },
           about: { "@id": `${SITE_URL}/#organization` },
           description:
-            "Curated showcase of 74 Studio video editing, 3D and 2D animation, music videos, visualizers and commercial ad work.",
+            "Curated showcase of 74 Studio video editing, music videos, 2D and 3D animation, cover art and commercial ad work.",
         },
       },
     ),
   component: Portfolio,
 });
 
-const FILTERS: ("All" | Category)[] = ["All", "AI", "2D", "3D", "Lyric", "Editing", "UGC"];
-
 function Portfolio() {
-  const [f, setF] = useState<"All" | Category>("All");
+  const { data: coverArtData } = useSuspenseQuery(coverArtQuery);
+  const [activeTab, setActiveTab] = useState<ShowcaseTab>("All");
   const [isPending, startTransition] = useTransition();
-  const list = f === "All" ? PROJECTS : PROJECTS.filter((p) => p.category === f);
+
+  const allProjects = useMemo(() => {
+    const coverArtProjects = coverArtData.items
+      .filter((item) => item.visible)
+      .map(coverArtToProject);
+    return [...PROJECTS, ...coverArtProjects];
+  }, [coverArtData]);
+
+  const list = useMemo(
+    () => allProjects.filter((p) => matchesShowcaseTab(p, activeTab)),
+    [allProjects, activeTab],
+  );
+
   return (
     <>
-      <div className="relative">
+      <div className="relative w-full overflow-x-clip">
         <Snowfall count={14} />
         <PageHero eyebrow="Portfolio" title="Selected works">
-          A collection of visuals, stories, and creative experiments produced at 74 STUDIO.
+          A collection of visuals, stories, cover art, and creative productions from 74 STUDIO.
           <p className="mt-4 text-base">
             Browse our{" "}
             <Link to="/music-videos" className="text-foreground underline underline-offset-4">
@@ -54,6 +69,13 @@ function Portfolio() {
             ,{" "}
             <Link to="/video-editing" className="text-foreground underline underline-offset-4">
               short-form video edits
+            </Link>
+            ,{" "}
+            <Link
+              to="/album-cover-artwork"
+              className="text-foreground underline underline-offset-4"
+            >
+              human-designed cover art
             </Link>{" "}
             and{" "}
             <Link to="/ugc-ads" className="text-foreground underline underline-offset-4">
@@ -72,22 +94,34 @@ function Portfolio() {
           </p>
         </PageHero>
       </div>
-      <section className="mx-auto max-w-7xl px-5 pb-24">
+      <section className="studio-frame pb-24">
         <div className="mb-8">
           <OfferStrip text="Love what you see? Get 10% off any project booked before January 10, 2027." />
         </div>
-        <div className="mb-12 flex flex-wrap gap-2" role="tablist" aria-label="Filter by category">
-          {FILTERS.map((c) => (
-            <button
-              key={c}
-              role="tab"
-              aria-selected={f === c}
-              onClick={() => startTransition(() => setF(c))}
-              className={`rounded-sm border px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] transition ${f === c ? "border-primary bg-primary text-primary-foreground" : "border-border text-muted-foreground hover:text-foreground"}`}
-            >
-              {c === "All" ? "All" : CATEGORY_LABELS[c]}
-            </button>
-          ))}
+        <div
+          className="mb-12 flex flex-wrap items-center gap-2 border-b border-border pb-6"
+          role="tablist"
+          aria-label="Filter portfolio by category"
+        >
+          {SHOWCASE_TABS.map((tab) => {
+            const count = allProjects.filter((p) => matchesShowcaseTab(p, tab)).length;
+            const selected = activeTab === tab;
+            return (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => startTransition(() => setActiveTab(tab))}
+                className="shrink-0 whitespace-nowrap rounded-md border border-border bg-card/80 px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-foreground/85 transition hover:border-steel aria-selected:border-steel aria-selected:bg-steel-soft aria-selected:text-foreground"
+              >
+                {tab}{" "}
+                <span className="ml-1 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  ({count})
+                </span>
+              </button>
+            );
+          })}
         </div>
         {isPending ? (
           <GlobalSkeletonLoader variant="portfolio" count={6} />

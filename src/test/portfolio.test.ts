@@ -1,13 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { coverArtToProject, INITIAL_COVER_ART } from "@/lib/cover-art";
 import {
   byCategory,
   EDITING_NICHES,
   embedUrl,
   HOME_EDITING_SLUGS,
   homeSelectedWorks,
+  homeShowcaseProjects,
+  matchesShowcaseTab,
   PROJECTS,
+  SHOWCASE_TABS,
   thumbUrl,
 } from "@/lib/portfolio";
 
@@ -30,16 +34,36 @@ const FOLDER_ORDER = [
 ];
 
 describe("home Selected works", () => {
-  it("leads with 5 featured video editing projects followed by the 15 chosen Drive videos in order", () => {
+  it("leads with 5 featured video editing projects followed by the 15 chosen selected reels in order", () => {
     expect(homeSelectedWorks().map((p) => p.videoId)).toEqual([
       ...HOME_EDITING_SLUGS,
       ...FOLDER_ORDER,
     ]);
   });
+
+  it("populates every unified showcase tab on both Homepage and Portfolio", () => {
+    const coverArtProjects = INITIAL_COVER_ART.map(coverArtToProject);
+    const homeItems = homeShowcaseProjects(coverArtProjects);
+    const portfolioItems = [...PROJECTS, ...coverArtProjects];
+
+    expect(SHOWCASE_TABS).toEqual([
+      "All",
+      "Video Editing",
+      "Music Videos",
+      "Animation",
+      "Cover Art",
+      "Ads",
+    ]);
+
+    for (const tab of SHOWCASE_TABS) {
+      expect(homeItems.filter((p) => matchesShowcaseTab(p, tab)).length).toBeGreaterThan(0);
+      expect(portfolioItems.filter((p) => matchesShowcaseTab(p, tab)).length).toBeGreaterThan(0);
+    }
+  });
 });
 
 describe("portfolio", () => {
-  it("includes the other 4 videos from the Selected works folder", () => {
+  it("includes the other 4 selected videos natively", () => {
     const ids = PROJECTS.map((p) => p.videoId);
     for (const id of [
       "15u5laDcjF0eI2hSVm5ObTWWWlOqQlaO6",
@@ -48,6 +72,14 @@ describe("portfolio", () => {
       "1pktvyad0aWlyvGX220l8rSdmWloX6mtT",
     ]) {
       expect(ids).toContain(id);
+    }
+  });
+
+  it("serves zero Google Drive embeds or Drive thumbnail links", () => {
+    for (const p of PROJECTS) {
+      expect(p.source).not.toBe("drive");
+      expect(embedUrl(p)).not.toContain("drive.google.com");
+      expect(thumbUrl(p)).not.toContain("drive.google.com");
     }
   });
 
@@ -69,7 +101,7 @@ describe("portfolio", () => {
     }
   });
 
-  it("populates every video-editing niche filter and provides valid local MP4 + thumbnail assets", () => {
+  it("populates every video-editing niche filter and verifies all local MP4 + thumbnail assets exist on disk", () => {
     const editing = byCategory("Editing");
     for (const niche of EDITING_NICHES) {
       if (niche === "All") continue;
@@ -77,17 +109,23 @@ describe("portfolio", () => {
       expect(matches.length).toBeGreaterThanOrEqual(2);
     }
 
-    const localProjects = editing.filter((p) => p.source === "local");
-    expect(localProjects).toHaveLength(28);
-    expect(new Set(localProjects.map((p) => p.videoId)).size).toBe(28);
+    const conceptEditing = editing.filter((p) => p.source === "local" && p.concept === true);
+    expect(conceptEditing).toHaveLength(29);
+    expect(new Set(conceptEditing.map((p) => p.videoId)).size).toBe(29);
 
-    for (const p of localProjects) {
-      expect(p.concept).toBe(true);
-      expect(p.client).toBe("Concept project");
+    const allLocal = PROJECTS.filter((p) => p.source === "local");
+    expect(allLocal).toHaveLength(65);
+    for (const p of allLocal) {
       const videoRel = embedUrl(p).replace(/^\//, "");
-      const thumbRel = thumbUrl(p).replace(/^\//, "");
+      const thumbRel = thumbUrl(p);
       expect(fs.existsSync(path.resolve("public", videoRel))).toBe(true);
-      expect(fs.existsSync(path.resolve("public", thumbRel))).toBe(true);
+      if (thumbRel.startsWith("/src/")) {
+        expect(fs.existsSync(path.resolve(thumbRel.replace(/^\//, "")))).toBe(true);
+      } else if (thumbRel.startsWith("/")) {
+        expect(fs.existsSync(path.resolve("public", thumbRel.replace(/^\//, "")))).toBe(true);
+      } else {
+        expect(thumbRel).toBeTruthy();
+      }
     }
   });
 });

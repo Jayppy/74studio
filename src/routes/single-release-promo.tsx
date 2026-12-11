@@ -78,8 +78,8 @@ function SingleReleasePromo() {
         and promo assets under a single creative direction—priced transparently rather than pieced
         together across separate vendors.
       </PageHero>
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-7xl px-5 py-20">
+      <section className="w-full border-t border-border">
+        <div className="studio-frame py-20">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="eyebrow">Three deliverables · One creative direction</p>
@@ -129,8 +129,8 @@ function SingleReleasePromo() {
           </div>
         </div>
       </section>
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-2">
+      <section className="w-full border-t border-border bg-card">
+        <div className="studio-frame grid gap-12 py-20 md:grid-cols-2">
           <h2 className="text-4xl font-bold uppercase md:text-5xl">
             Made to feel like one release.
           </h2>

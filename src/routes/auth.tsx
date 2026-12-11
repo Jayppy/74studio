@@ -57,32 +57,34 @@ function Auth() {
   }
 
   return (
-    <section className="mx-auto max-w-md px-5 py-24">
-      <p className="eyebrow">Studio admin</p>
-      <h1 className="mt-3 text-4xl font-bold uppercase">
-        {mode === "in" ? "Sign in" : "Create admin account"}
-      </h1>
-      <form onSubmit={submit} className="mt-10 space-y-5">
-        <label className="block">
-          <span className="eyebrow">Email</span>
-          <input name="email" type="email" required className={field} />
-        </label>
-        <label className="block">
-          <span className="eyebrow">Password</span>
-          <input name="password" type="password" minLength={8} required className={field} />
-        </label>
-        <button disabled={busy} className="btn-chrome w-full">
-          {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}
+    <section className="studio-frame py-24">
+      <div className="max-w-md">
+        <p className="eyebrow">Studio admin</p>
+        <h1 className="mt-3 text-4xl font-bold uppercase">
+          {mode === "in" ? "Sign in" : "Create admin account"}
+        </h1>
+        <form onSubmit={submit} className="mt-10 space-y-5">
+          <label className="block">
+            <span className="eyebrow">Email</span>
+            <input name="email" type="email" required className={field} />
+          </label>
+          <label className="block">
+            <span className="eyebrow">Password</span>
+            <input name="password" type="password" minLength={8} required className={field} />
+          </label>
+          <button disabled={busy} className="btn-chrome w-full">
+            {busy ? "Please wait…" : mode === "in" ? "Sign in" : "Create account"}
+          </button>
+        </form>
+        <button
+          className="mt-6 text-sm text-muted-foreground hover:text-foreground"
+          onClick={() => setMode(mode === "in" ? "up" : "in")}
+        >
+          {mode === "in"
+            ? "First time? Create the admin account"
+            : "Already have an account? Sign in"}
         </button>
-      </form>
-      <button
-        className="mt-6 text-sm text-muted-foreground hover:text-foreground"
-        onClick={() => setMode(mode === "in" ? "up" : "in")}
-      >
-        {mode === "in"
-          ? "First time? Create the admin account"
-          : "Already have an account? Sign in"}
-      </button>
+      </div>
     </section>
   );
 }

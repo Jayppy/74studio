@@ -77,7 +77,7 @@ export function GlobalSkeletonLoader({
         aria-live="polite"
         aria-busy="true"
         aria-label={label}
-        className={cn("mx-auto max-w-7xl px-5 pb-24 pt-20 md:pt-28", className)}
+        className={cn("studio-frame pb-24 pt-20 md:pt-28", className)}
       >
         <div className="space-y-5 border-b border-border pb-12" aria-hidden="true">
           <Skeleton className="h-3.5 w-32" />

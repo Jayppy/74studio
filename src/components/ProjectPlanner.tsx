@@ -69,8 +69,11 @@ export function ProjectPlanner() {
   }
 
   return (
-    <section className="border-y border-border bg-card" aria-labelledby="planner-title">
-      <div className="mx-auto max-w-7xl px-5 py-16">
+    <section
+      className="w-full overflow-x-clip border-y border-border bg-card"
+      aria-labelledby="planner-title"
+    >
+      <div className="studio-frame py-16">
         <p className="eyebrow flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-steel" /> AI project planner
         </p>

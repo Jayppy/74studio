@@ -167,13 +167,17 @@
 
 @layer base {
   html {
+    background-color: var(--color-background);
     scroll-behavior: smooth;
     color-scheme: dark;
+    overflow-x: clip;
+    scrollbar-gutter: stable;
   }
   body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     line-height: 1.65;
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -197,6 +201,13 @@
   textarea::placeholder {
     color: oklch(0.6 0.01 255);
   }
+}
+
+@utility studio-frame {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
 }
 
 @utility text-chrome {

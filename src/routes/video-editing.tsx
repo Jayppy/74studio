@@ -143,7 +143,7 @@ function Editing() {
           </Button>
         </div>
       </PageHero>
-      <section id="editing-services" className="mx-auto max-w-7xl scroll-mt-48 px-5 py-16">
+      <section id="editing-services" className="studio-frame scroll-mt-48 py-16">
         <p className="eyebrow">Supplied-footage post-production</p>
         <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">Editing services</h2>
         <div className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2">
@@ -178,8 +178,8 @@ function Editing() {
           dedicated services rather than client-footage editing.
         </p>
       </section>
-      <section className="border-y border-border bg-card">
-        <div className="mx-auto max-w-7xl px-5 py-20">
+      <section className="w-full border-y border-border bg-card">
+        <div className="studio-frame py-20">
           <p className="eyebrow">Thoughtful post-production</p>
           <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
             More than just cutting footage.
@@ -197,7 +197,7 @@ function Editing() {
           </ul>
         </div>
       </section>
-      <section className="mx-auto max-w-7xl px-5 py-20">
+      <section className="studio-frame py-20">
         <p className="eyebrow">A reliable production workflow</p>
         <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
           From brief to final frame.
@@ -215,7 +215,7 @@ function Editing() {
         </ol>
       </section>
       <EditingShowcases />
-      <section id="editing-work" className="mx-auto max-w-7xl px-5 py-20">
+      <section id="editing-work" className="studio-frame py-20">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="eyebrow">Selected work</p>
@@ -272,10 +272,15 @@ function Editing() {
           </p>
         )}
       </section>
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-3xl px-5 py-20">
-          <h2 className="text-3xl font-bold uppercase">Editing questions, answered.</h2>
-          <Accordion type="single" collapsible className="mt-8">
+      <section className="w-full border-t border-border">
+        <div className="studio-frame grid gap-10 py-20 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-16">
+          <div className="min-w-0">
+            <p className="eyebrow">Questions & Workflow</p>
+            <h2 className="mt-3 text-3xl font-bold uppercase md:text-4xl">
+              Editing questions, answered.
+            </h2>
+          </div>
+          <Accordion type="single" collapsible className="min-w-0">
             {EDITING_FAQS.map(([q, a]) => (
               <AccordionItem value={q} key={q}>
                 <AccordionTrigger className="text-left">{q}</AccordionTrigger>
@@ -285,8 +290,8 @@ function Editing() {
           </Accordion>
         </div>
       </section>
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto max-w-7xl px-5 py-20">
+      <section className="w-full border-t border-border bg-card">
+        <div className="studio-frame py-20">
           <p className="eyebrow">Your next edit</p>
           <h2 className="mt-3 max-w-3xl text-3xl font-bold uppercase md:text-5xl">
             Let's give your content a creative touch.

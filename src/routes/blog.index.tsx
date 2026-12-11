@@ -37,7 +37,7 @@ function Blog() {
       <PageHero eyebrow="Journal" title="The blog">
         Process, ideas, and behind-the-scenes from the studio.
       </PageHero>
-      <section className="mx-auto max-w-7xl px-5 pb-28">
+      <section className="studio-frame pb-28">
         {posts.length === 0 ? (
           <p className="border-t border-border pt-10 text-muted-foreground">
             No articles published yet. Check back soon.
@@ -49,7 +49,7 @@ function Blog() {
                 key={p.id}
                 to="/blog/$slug"
                 params={{ slug: p.slug }}
-                className="group grid gap-6 py-10 md:grid-cols-[320px_1fr]"
+                className="group grid gap-6 py-10 md:grid-cols-[320px_minmax(0,1fr)]"
               >
                 {p.cover_url ? (
                   <img
@@ -62,7 +62,7 @@ function Blog() {
                 ) : (
                   <div className="aspect-video w-full rounded-sm bg-muted" />
                 )}
-                <div>
+                <div className="min-w-0">
                   <p className="eyebrow">
                     {p.published_at
                       ? new Date(p.published_at).toLocaleDateString(undefined, {

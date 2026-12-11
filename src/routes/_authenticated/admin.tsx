@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { PricingAdmin } from "@/components/PricingAdmin";
 import { ReviewsAdmin } from "@/components/ReviewsAdmin";
+import { CoverArtAdmin } from "@/components/CoverArtAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
@@ -140,7 +141,9 @@ function Admin() {
   const router = useRouter();
   const coverInputRef = useRef<HTMLInputElement>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<"posts" | "inquiries" | "pricing" | "reviews">("posts");
+  const [tab, setTab] = useState<"posts" | "inquiries" | "pricing" | "reviews" | "cover-art">(
+    "posts",
+  );
   const [editing, setEditing] = useState<Partial<Post> | null>(null);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [dragOverCover, setDragOverCover] = useState(false);
@@ -247,21 +250,22 @@ function Admin() {
   const field =
     "mt-2 w-full rounded-sm border border-input bg-card px-4 py-3 outline-none focus:border-primary";
 
-  if (isAdmin === null)
-    return <p className="mx-auto max-w-5xl px-5 py-24 text-muted-foreground">Loading…</p>;
+  if (isAdmin === null) return <p className="studio-frame py-24 text-muted-foreground">Loading…</p>;
   if (!isAdmin)
     return (
-      <section className="mx-auto max-w-xl px-5 py-24">
-        <h1 className="text-3xl font-bold uppercase">No admin access</h1>
-        <p className="mt-4 text-muted-foreground">This account isn't the studio admin.</p>
-        <button className="btn-line mt-8" onClick={signOut}>
-          Sign out
-        </button>
+      <section className="studio-frame py-24">
+        <div className="max-w-xl">
+          <h1 className="text-3xl font-bold uppercase">No admin access</h1>
+          <p className="mt-4 text-muted-foreground">This account isn't the studio admin.</p>
+          <button className="btn-line mt-8" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </section>
     );
 
   return (
-    <section className="mx-auto max-w-5xl px-5 py-16">
+    <section className="studio-frame min-w-0 py-16">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-4xl font-bold uppercase">Studio admin</h1>
         <button className="btn-line" onClick={signOut}>
@@ -269,7 +273,7 @@ function Admin() {
         </button>
       </div>
       <div className="mt-8 flex flex-wrap gap-2">
-        {(["posts", "inquiries", "pricing", "reviews"] as const).map((t) => (
+        {(["posts", "inquiries", "pricing", "reviews", "cover-art"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -281,7 +285,9 @@ function Admin() {
                 ? "Project inquiries"
                 : t === "pricing"
                   ? "Pricing rates"
-                  : "Client reviews"}
+                  : t === "reviews"
+                    ? "Client reviews"
+                    : "Cover art"}
           </button>
         ))}
       </div>
@@ -464,6 +470,8 @@ function Admin() {
       {tab === "pricing" && <PricingAdmin />}
 
       {tab === "reviews" && <ReviewsAdmin />}
+
+      {tab === "cover-art" && <CoverArtAdmin />}
 
       {tab === "inquiries" && (
         <ul className="mt-10 space-y-6">

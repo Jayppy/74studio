@@ -9,9 +9,9 @@ import { FestiveBanner } from "@/components/Festive";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-md">
       <FestiveBanner />
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5">
+      <div className="studio-frame flex h-[72px] items-center justify-between gap-6">
         <Link to="/" aria-label="74 STUDIO home" className="shrink-0">
           <BrandLogo className="h-12 w-auto md:h-14" />
         </Link>
@@ -71,12 +71,12 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-card">
+    <footer className="w-full border-t border-border bg-card">
       <div
         className="h-px w-full bg-gradient-to-r from-transparent via-steel/60 to-transparent"
         aria-hidden="true"
       />
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-4">
+      <div className="studio-frame grid gap-12 py-16 md:grid-cols-4">
         <div className="md:col-span-1">
           <BrandLogo loading="lazy" />
           <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
@@ -174,7 +174,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-5 py-6 text-sm text-muted-foreground sm:flex-row">
+        <div className="studio-frame flex flex-col justify-between gap-2 py-6 text-sm text-muted-foreground sm:flex-row">
           <span>© {new Date().getFullYear()} 74 STUDIO. All rights reserved.</span>
           <span className="eyebrow">Creating visuals that move with the music.</span>
         </div>
@@ -193,29 +193,33 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="relative mx-auto max-w-7xl px-5 pb-16 pt-20 md:pt-28">
-      <div
-        className="pointer-events-none absolute -top-10 left-0 -z-10 h-72 w-[36rem] max-w-full rounded-full bg-steel/10 blur-3xl"
-        aria-hidden="true"
-      />
-      {/* The eyebrow is part of the H1 so the page's main heading names the service in plain words. */}
-      <h1>
-        <span className="eyebrow block">{eyebrow}</span>
-        <span className="mt-5 block text-4xl font-bold uppercase leading-[0.95] sm:text-5xl md:text-7xl">
-          <span className="text-chrome">{title}</span>
-        </span>
-      </h1>
-      {children && (
-        <div className="mt-8 max-w-2xl text-lg leading-relaxed text-foreground/85">{children}</div>
-      )}
+    <section className="relative w-full overflow-x-clip">
+      <div className="studio-frame relative pb-16 pt-20 md:pt-28">
+        <div
+          className="pointer-events-none absolute -top-10 left-0 -z-10 h-72 w-[36rem] max-w-full rounded-full bg-steel/10 blur-3xl"
+          aria-hidden="true"
+        />
+        {/* The eyebrow is part of the H1 so the page's main heading names the service in plain words. */}
+        <h1>
+          <span className="eyebrow block">{eyebrow}</span>
+          <span className="mt-5 block text-4xl font-bold uppercase leading-[0.95] sm:text-5xl md:text-7xl">
+            <span className="text-chrome">{title}</span>
+          </span>
+        </h1>
+        {children && (
+          <div className="mt-8 max-w-2xl text-lg leading-relaxed text-foreground/85">
+            {children}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
 
 export function ClosingCta({ title, cta }: { title: string; cta: string }) {
   return (
-    <section className="border-t border-border">
-      <div className="mx-auto max-w-7xl px-5 py-24 text-center md:py-32">
+    <section className="w-full border-t border-border">
+      <div className="studio-frame py-24 text-center md:py-32">
         <h2 className="mx-auto max-w-4xl text-3xl font-bold uppercase leading-tight sm:text-4xl md:text-6xl">
           <span className="text-chrome">{title}</span>
         </h2>

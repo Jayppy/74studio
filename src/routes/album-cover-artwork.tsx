@@ -63,8 +63,8 @@ function AlbumCoverArtwork() {
         identity, sound, and creative direction of your music. Every cover is crafted by hand—never
         AI imagery—giving your release an enduring visual signature.
       </PageHero>
-      <section className="border-t border-border">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:grid-cols-2">
+      <section className="w-full border-t border-border">
+        <div className="studio-frame grid gap-12 py-20 md:grid-cols-2">
           <div>
             <p className="eyebrow">Human-designed · Non-AI</p>
             <h2 className="mt-3 text-4xl font-bold uppercase md:text-5xl">
@@ -106,8 +106,8 @@ function AlbumCoverArtwork() {
           </ul>
         </div>
       </section>
-      <section className="border-t border-border bg-card">
-        <div className="mx-auto max-w-7xl px-5 py-20">
+      <section className="w-full border-t border-border bg-card">
+        <div className="studio-frame py-20">
           <p className="eyebrow">Beyond the cover</p>
           <h2 className="mt-3 text-3xl font-bold uppercase md:text-4xl">
             A cohesive single release.

@@ -80,11 +80,11 @@ export function DurationCalculator({
   return (
     <section
       id="duration-calculator"
-      className="scroll-mt-24 border-t border-border bg-background py-16 md:py-20"
+      className="w-full scroll-mt-24 overflow-x-clip border-t border-border bg-background py-16 md:py-20"
     >
-      <div className="mx-auto max-w-7xl px-5">
+      <div className="studio-frame min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
+          <div className="min-w-0">
             <p className="eyebrow">Duration-Based Project Estimator</p>
             <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
               <span className="text-chrome">Estimate by Finished Runtime</span>
@@ -98,7 +98,7 @@ export function DurationCalculator({
         </div>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="space-y-8 rounded-lg border border-border bg-card p-6 shadow-card md:p-8">
+          <div className="min-w-0 space-y-8 rounded-lg border border-border bg-card p-6 shadow-card md:p-8">
             <div>
               <p className="eyebrow">1. Choose service category</p>
               <div

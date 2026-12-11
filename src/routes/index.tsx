@@ -1,13 +1,19 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { Play } from "lucide-react";
 import hero from "@/assets/hero-chrome.jpg";
-import { ProjectGrid } from "@/components/ProjectGrid";
+import { ProjectGrid, ProjectLightboxModal } from "@/components/ProjectGrid";
+import { StudioMetricsBanner } from "@/components/StudioMetricsBanner";
+import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
+import { CaseStudiesSection } from "@/components/CaseStudiesSection";
+import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
 import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { ClosingCta } from "@/components/SiteChrome";
 import { FestiveLights, HeroPromo, OfferStrip, Snowfall } from "@/components/Festive";
 import {
   SHOWCASE_TABS,
+  STUDIO_SHOWREEL,
   homeShowcaseProjects,
   matchesShowcaseTab,
   type ShowcaseTab,
@@ -171,6 +177,7 @@ function Home() {
   }, [coverArtData]);
 
   const [filter, setFilter] = useState<ShowcaseTab>("All");
+  const [showreelOpen, setShowreelOpen] = useState(false);
   const visibleFeatured = useMemo(
     () => featured.filter((p) => matchesShowcaseTab(p, filter)),
     [featured, filter],
@@ -206,10 +213,18 @@ function Home() {
               brands worldwide.
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
-              <Link to="/portfolio" className="btn-chrome">
+              <Link to="/portfolio" className="btn-chrome whitespace-nowrap shrink-0">
                 Explore our work
               </Link>
-              <Link to="/pricing" className="btn-line">
+              <button
+                type="button"
+                onClick={() => setShowreelOpen(true)}
+                className="btn-line inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <Play className="h-3.5 w-3.5 fill-current text-gold" />
+                Watch Showreel (60s)
+              </button>
+              <Link to="/pricing" className="btn-line whitespace-nowrap shrink-0">
                 View pricing
               </Link>
             </div>
@@ -230,6 +245,8 @@ function Home() {
           ))}
         </div>
       </section>
+
+      <ClientCreditsStrip />
 
       <section className="studio-frame py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
@@ -274,6 +291,8 @@ function Home() {
         <ProjectGrid projects={visibleFeatured} />
       </section>
 
+      <CaseStudiesSection />
+
       <section className="w-full border-y border-border bg-card">
         <FestiveLights />
         <div className="studio-frame py-24">
@@ -308,6 +327,8 @@ function Home() {
         </div>
       </section>
 
+      <StudioMetricsBanner />
+
       <TestimonialsCarousel reviews={testimonialsData.reviews} />
 
       <section className="studio-frame grid gap-12 border-t border-border py-28 md:grid-cols-2">
@@ -323,7 +344,14 @@ function Home() {
         </div>
       </section>
 
+      <StudioGuaranteesBand />
+
       <ClosingCta title="Let's create something that moves people." cta="Start your project" />
+
+      <ProjectLightboxModal
+        project={showreelOpen ? STUDIO_SHOWREEL : null}
+        onClose={() => setShowreelOpen(false)}
+      />
     </>
   );
 }

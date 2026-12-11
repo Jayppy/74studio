@@ -12,6 +12,7 @@ import {
   matchesShowcaseTab,
   PROJECTS,
   SHOWCASE_TABS,
+  STUDIO_SHOWREEL,
   thumbUrl,
 } from "@/lib/portfolio";
 
@@ -59,6 +60,9 @@ describe("home Selected works", () => {
       expect(homeItems.filter((p) => matchesShowcaseTab(p, tab)).length).toBeGreaterThan(0);
       expect(portfolioItems.filter((p) => matchesShowcaseTab(p, tab)).length).toBeGreaterThan(0);
     }
+
+    expect(homeItems[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);
+    expect(portfolioItems[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);
   });
 });
 
@@ -114,7 +118,7 @@ describe("portfolio", () => {
     expect(new Set(conceptEditing.map((p) => p.videoId)).size).toBe(29);
 
     const allLocal = PROJECTS.filter((p) => p.source === "local");
-    expect(allLocal).toHaveLength(65);
+    expect(allLocal).toHaveLength(66);
     for (const p of allLocal) {
       const videoRel = embedUrl(p).replace(/^\//, "");
       const thumbRel = thumbUrl(p);

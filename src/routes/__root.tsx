@@ -17,6 +17,7 @@ import { FloatingDiscord } from "@/components/DiscordButton";
 import { FestiveGarland } from "@/components/Festive";
 import { ProjectPopup } from "@/components/ProjectPopup";
 import { Toaster } from "@/components/ui/sonner";
+import { installStudioAudioListeners } from "@/lib/studio-audio";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/74-studio-logo.webp";
 import {
@@ -213,6 +214,10 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  useEffect(() => {
+    return installStudioAudioListeners();
+  }, []);
+
   useEffect(() => {
     try {
       const { data } = supabase.auth.onAuthStateChange((event) => {

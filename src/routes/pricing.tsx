@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/accordion";
 import { DurationCalculator } from "@/components/DurationCalculator";
 import { ProjectPlanner } from "@/components/ProjectPlanner";
+import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
 import { useCampaign } from "@/components/Festive";
 import { seasonalEstimate } from "@/lib/campaign";
 import { EDITING_FAQS } from "@/lib/editing-content";
@@ -355,6 +356,8 @@ function Pricing() {
           </Accordion>
         </div>
       </section>
+
+      <StudioGuaranteesBand />
 
       <ClosingCta title="Ready to bring your release to life?" cta="Start a project" />
     </>

@@ -4,6 +4,7 @@ import { Maximize2, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import { CATEGORY_LABELS, SERVICE_ROUTE, embedUrl, thumbUrl, type Project } from "@/lib/portfolio";
+import { playStudioHover } from "@/lib/studio-audio";
 
 export function ProjectGrid({
   projects,
@@ -15,7 +16,6 @@ export function ProjectGrid({
   const [open, setOpen] = useState<Project | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [loadedThumbs, setLoadedThumbs] = useState<Record<string, boolean>>({});
-  const [modalReady, setModalReady] = useState(false);
 
   const cols =
     columns === 4 ? "lg:grid-cols-4" : columns === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3";
@@ -24,8 +24,6 @@ export function ProjectGrid({
 
   const markThumbDone = (id: string) =>
     setLoadedThumbs((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
-
-  const openIsArtwork = open ? open.source === "artwork" || open.category === "CoverArt" : false;
 
   return (
     <>
@@ -39,6 +37,7 @@ export function ProjectGrid({
               <article
                 className="group"
                 onMouseEnter={() => {
+                  playStudioHover();
                   if (p.source === "local") setPreviewId(p.id);
                 }}
                 onMouseLeave={() => {
@@ -47,10 +46,7 @@ export function ProjectGrid({
               >
                 <button
                   type="button"
-                  onClick={() => {
-                    setModalReady(false);
-                    setOpen(p);
-                  }}
+                  onClick={() => setOpen(p)}
                   onFocus={() => {
                     if (p.source === "local") setPreviewId(p.id);
                   }}
@@ -170,10 +166,7 @@ export function ProjectGrid({
                 <h3 className="mt-1.5 text-lg font-semibold leading-snug">
                   <button
                     type="button"
-                    onClick={() => {
-                      setModalReady(false);
-                      setOpen(p);
-                    }}
+                    onClick={() => setOpen(p)}
                     className="text-left transition hover:text-steel"
                   >
                     {p.title}
@@ -194,138 +187,158 @@ export function ProjectGrid({
           );
         })}
       </ul>
-      <Dialog
-        open={!!open}
-        onOpenChange={(o) => {
-          if (!o) {
-            setOpen(null);
-            setModalReady(false);
-          }
-        }}
-      >
-        <DialogContent className="max-w-5xl border-border bg-background p-0">
-          {open && (
-            <>
-              <div
-                className={
-                  openIsArtwork
-                    ? "relative flex min-h-[260px] w-full items-center justify-center bg-black/95 p-4 sm:p-6"
-                    : open.source === "local" && open.vertical
-                      ? "relative flex w-full justify-center bg-black"
-                      : "relative aspect-video w-full bg-muted"
-                }
-              >
-                {!modalReady && (
-                  <GlobalSkeletonLoader
-                    variant="video"
-                    label={
-                      openIsArtwork
-                        ? `Loading ${open.title} artwork`
-                        : `Loading ${open.title} video`
-                    }
-                    className="pointer-events-none absolute inset-0 z-[1] rounded-none"
-                  />
-                )}
-                {openIsArtwork ? (
-                  <img
-                    key={open.id}
-                    src={thumbUrl(open)}
-                    alt={`${open.title}, ${open.medium ?? "human-designed cover art"} by 74 STUDIO`}
-                    ref={(el) => {
-                      if (el?.complete) setModalReady(true);
-                    }}
-                    onLoad={() => setModalReady(true)}
-                    onError={() => setModalReady(true)}
-                    className="relative z-[2] max-h-[75vh] w-auto max-w-full rounded-sm object-contain"
-                  />
-                ) : open.source === "local" ? (
-                  <video
-                    key={open.id}
-                    src={embedUrl(open)}
-                    poster={thumbUrl(open)}
-                    controls
-                    autoPlay
-                    playsInline
-                    preload="metadata"
-                    onLoadedData={() => setModalReady(true)}
-                    onCanPlay={() => setModalReady(true)}
-                    onError={() => setModalReady(true)}
-                    className={
-                      open.vertical
-                        ? "relative z-[2] aspect-[9/16] max-h-[75vh] w-auto bg-black"
-                        : "relative z-[2] h-full w-full bg-black"
-                    }
-                  />
-                ) : (
-                  <iframe
-                    src={embedUrl(open)}
-                    title={open.title}
-                    onLoad={() => setModalReady(true)}
-                    className="relative z-[2] h-full w-full"
-                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                    allowFullScreen
-                  />
-                )}
-              </div>
-              <div className="p-6">
-                <p className="eyebrow">
-                  {CATEGORY_LABELS[open.category]}
-                  {openIsArtwork ? " · 100% Human-Designed" : ""}
-                  {open.editType ? ` · ${open.editType}` : ""}
-                  {open.category === "Editing"
-                    ? open.concept
-                      ? " · Concept project"
-                      : " · Commissioned work"
-                    : open.concept
-                      ? " · Concept project"
-                      : ""}
-                </p>
-                <DialogTitle className="mt-2 font-display text-2xl">{open.title}</DialogTitle>
-                <DialogDescription className="mt-1">
-                  {open.client}
-                  {openIsArtwork && open.medium
-                    ? ` · ${open.medium}`
-                    : open.format
-                      ? ` · ${open.format}`
-                      : ""}
-                </DialogDescription>
-                {open.blurb && <p className="mt-3 text-sm text-foreground/85">{open.blurb}</p>}
-                {open.techniques && (
-                  <p className="mt-2 text-xs text-muted-foreground">{open.techniques}</p>
-                )}
-                {openIsArtwork && (
-                  <div className="mt-5 flex flex-wrap gap-3">
-                    <Link
-                      to="/contact"
-                      search={{
-                        service: "Album Cover Artwork (Non-AI / Human-Designed)",
-                        service_key: "album_cover",
-                      }}
-                      className="btn-chrome"
-                    >
-                      Commission Cover Art
-                    </Link>
-                    <Link to="/album-cover-artwork" className="btn-line">
-                      Cover art service details
-                    </Link>
-                  </div>
-                )}
-                {open.source === "youtube" && (
-                  <a
-                    href={`https://www.youtube.com/watch?v=${open.videoId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-steel mt-4 inline-block text-sm"
-                  >
-                    Watch on YouTube
-                  </a>
-                )}
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <ProjectLightboxModal project={open} onClose={() => setOpen(null)} />
     </>
+  );
+}
+
+export function ProjectLightboxModal({
+  project,
+  onClose,
+}: {
+  project: Project | null;
+  onClose: () => void;
+}) {
+  const [loadedProjectId, setLoadedProjectId] = useState<string | null>(null);
+  const modalReady = !!project && loadedProjectId === project.id;
+  const openIsArtwork = project
+    ? project.source === "artwork" || project.category === "CoverArt"
+    : false;
+
+  const markReady = (id: string) => setLoadedProjectId(id);
+
+  return (
+    <Dialog
+      open={!!project}
+      onOpenChange={(o) => {
+        if (!o) {
+          setLoadedProjectId(null);
+          onClose();
+        }
+      }}
+    >
+      <DialogContent className="max-w-5xl border-border bg-background p-0">
+        {project && (
+          <>
+            <div
+              className={
+                openIsArtwork
+                  ? "relative flex min-h-[260px] w-full items-center justify-center bg-black/95 p-4 sm:p-6"
+                  : project.source === "local" && project.vertical
+                    ? "relative flex w-full justify-center bg-black"
+                    : "relative aspect-video w-full bg-muted"
+              }
+            >
+              {!modalReady && (
+                <GlobalSkeletonLoader
+                  variant="video"
+                  label={
+                    openIsArtwork
+                      ? `Loading ${project.title} artwork`
+                      : `Loading ${project.title} video`
+                  }
+                  className="pointer-events-none absolute inset-0 z-[1] rounded-none"
+                />
+              )}
+              {openIsArtwork ? (
+                <img
+                  key={project.id}
+                  src={thumbUrl(project)}
+                  alt={`${project.title}, ${project.medium ?? "human-designed cover art"} by 74 STUDIO`}
+                  ref={(el) => {
+                    if (el?.complete) markReady(project.id);
+                  }}
+                  onLoad={() => markReady(project.id)}
+                  onError={() => markReady(project.id)}
+                  className="relative z-[2] max-h-[75vh] w-auto max-w-full rounded-sm object-contain"
+                />
+              ) : project.source === "local" ? (
+                <video
+                  key={project.id}
+                  src={embedUrl(project)}
+                  poster={thumbUrl(project)}
+                  controls
+                  autoPlay
+                  playsInline
+                  preload="metadata"
+                  onLoadedData={() => markReady(project.id)}
+                  onCanPlay={() => markReady(project.id)}
+                  onError={() => markReady(project.id)}
+                  className={
+                    project.vertical
+                      ? "relative z-[2] aspect-[9/16] max-h-[75vh] w-auto bg-black"
+                      : "relative z-[2] h-full w-full bg-black"
+                  }
+                />
+              ) : (
+                <iframe
+                  src={embedUrl(project)}
+                  title={project.title}
+                  onLoad={() => markReady(project.id)}
+                  className="relative z-[2] h-full w-full"
+                  allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
+            </div>
+            <div className="p-6">
+              <p className="eyebrow">
+                {CATEGORY_LABELS[project.category]}
+                {openIsArtwork ? " · 100% Human-Designed" : ""}
+                {project.editType ? ` · ${project.editType}` : ""}
+                {project.category === "Editing"
+                  ? project.concept
+                    ? " · Concept project"
+                    : " · Commissioned work"
+                  : project.concept
+                    ? " · Concept project"
+                    : ""}
+              </p>
+              <DialogTitle className="mt-2 font-display text-2xl">{project.title}</DialogTitle>
+              <DialogDescription className="mt-1">
+                {project.client}
+                {openIsArtwork && project.medium
+                  ? ` · ${project.medium}`
+                  : project.format
+                    ? ` · ${project.format}`
+                    : ""}
+              </DialogDescription>
+              {project.blurb && <p className="mt-3 text-sm text-foreground/85">{project.blurb}</p>}
+              {project.techniques && (
+                <p className="mt-2 text-xs text-muted-foreground">{project.techniques}</p>
+              )}
+              {openIsArtwork && (
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <Link
+                    to="/contact"
+                    search={{
+                      service: "Album Cover Artwork (Non-AI / Human-Designed)",
+                      service_key: "album_cover",
+                    }}
+                    className="btn-chrome"
+                  >
+                    Commission Cover Art
+                  </Link>
+                  <Link to="/album-cover-artwork" className="btn-line">
+                    Cover art service details
+                  </Link>
+                </div>
+              )}
+              {project.source === "youtube" && (
+                <a
+                  href={`https://www.youtube.com/watch?v=${project.videoId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-steel mt-4 inline-block text-sm"
+                >
+                  Watch on YouTube
+                </a>
+              )}
+            </div>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -384,6 +397,7 @@ export function VideoFacade({ project, label }: { project: Project; label: strin
   return (
     <button
       type="button"
+      onMouseEnter={() => playStudioHover()}
       onClick={() => {
         setPlayerReady(false);
         setPlaying(true);

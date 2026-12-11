@@ -476,6 +476,22 @@ export const HOME_AD_IDS = [
   "15eEdH5UUoTj6p3kKt0L8oAuTJyTZnhDT",
 ] as const;
 
+/** 60-second flagship studio showreel compiled from client work and all 6 editing niches. */
+export const STUDIO_SHOWREEL: Project = {
+  id: "local-studio-showreel-60s",
+  title: "74 STUDIO — 60s Flagship Showreel",
+  client: "74 STUDIO · Flagship Reel",
+  category: "Editing",
+  source: "local",
+  videoId: "studio-showreel-60s",
+  concept: false,
+  editType: "Promotional",
+  blurb:
+    "One continuous 60-second studio reel opening with Delta Blues Outlaws and Gianfranco Pescetti's 30 Seconds Demo, followed by highlights across YouTube, Short-form, Podcast, Gaming, Music, and Promotional editing.",
+  techniques: "Delta Blues Outlaws · 30 Seconds Demo · 6 Editing Niches",
+  format: "16:9 Landscape · 01:00",
+};
+
 /** Home page "Selected works" core reel list: 5 signature Video Editing reels + 15 Selected works. */
 export const homeSelectedWorks = () => {
   const editingIds = HOME_EDITING_SLUGS.map((slug) => `local-${slug}`);
@@ -485,16 +501,18 @@ export const homeSelectedWorks = () => {
     .filter((p): p is Project => !!p);
 };
 
-/** Home page showcase projects across every category tab (including Ads and Cover Art). */
+/** Home page showcase projects across every category tab (including 60s Showreel, Ads and Cover Art). */
 export function homeShowcaseProjects(coverArtProjects: Project[] = []): Project[] {
   const base = homeSelectedWorks();
   const ads = HOME_AD_IDS.map((vid) => PROJECTS.find((p) => p.videoId === vid)).filter(
     (p): p is Project => !!p,
   );
-  return [...base, ...ads, ...coverArtProjects];
+  return [STUDIO_SHOWREEL, ...base, ...ads, ...coverArtProjects];
 }
 
 export const PROJECTS: Project[] = [
+  // Flagship 60-second studio showreel
+  STUDIO_SHOWREEL,
   // Selected works — newest work first (native local MP4 playback)
   ...SELECTED_WORKS_LOCAL(),
   ...MORE_FROM_SELECTED_FOLDER(),

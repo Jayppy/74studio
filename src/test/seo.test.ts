@@ -17,6 +17,8 @@ import { Route as PortfolioRoute } from "@/routes/portfolio";
 import { Route as AboutRoute } from "@/routes/about";
 import { Route as BlogRoute } from "@/routes/blog.index";
 import { Route as ContactRoute } from "@/routes/contact";
+import { Route as TermsRoute } from "@/routes/terms";
+import { Route as PrivacyRoute } from "@/routes/privacy";
 
 const router = () => createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
@@ -72,7 +74,9 @@ describe("SEO rules", () => {
         "/music-videos",
         "/portfolio",
         "/pricing",
+        "/privacy",
         "/single-release-promo",
+        "/terms",
         "/ugc-ads",
         "/video-editing",
       ].sort(),
@@ -125,6 +129,8 @@ describe("preferred domain and social preview hygiene", () => {
       AboutRoute,
       BlogRoute,
       ContactRoute,
+      TermsRoute,
+      PrivacyRoute,
     ];
     for (const r of publicRoutes) {
       const head = r.options.head!({} as never);

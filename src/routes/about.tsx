@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import logo from "@/assets/74-studio-logo.webp";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
+import { StudioMetricsBanner } from "@/components/StudioMetricsBanner";
+import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
+import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
@@ -74,6 +77,8 @@ function About() {
           ))}
         </div>
       </section>
+      <StudioMetricsBanner />
+      <ClientCreditsStrip />
       <section className="w-full border-t border-border bg-card">
         <div className="studio-frame grid items-center gap-12 py-20 md:grid-cols-2">
           <img
@@ -101,6 +106,7 @@ function About() {
           </div>
         </div>
       </section>
+      <StudioGuaranteesBand />
       <ClosingCta title="Let's build your next visual." cta="Start a project" />
     </>
   );

@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { NAV, SOCIALS, STUDIO_EMAIL } from "@/lib/site";
 import { DiscordLink } from "@/components/DiscordButton";
 import { FestiveBanner } from "@/components/Festive";
+import { StudioSoundToggle } from "@/components/StudioSoundToggle";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -171,12 +172,36 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
+          <p className="eyebrow mt-8">Legal & SLA</p>
+          <ul className="mt-3 space-y-2 text-[15px]">
+            <li>
+              <Link to="/terms" className="text-foreground/75 transition hover:text-steel">
+                Studio Terms & SLA
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy" className="text-foreground/75 transition hover:text-steel">
+                Privacy Policy
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
       <div className="border-t border-border">
-        <div className="studio-frame flex flex-col justify-between gap-2 py-6 text-sm text-muted-foreground sm:flex-row">
-          <span>© {new Date().getFullYear()} 74 STUDIO. All rights reserved.</span>
-          <span className="eyebrow">Creating visuals that move with the music.</span>
+        <div className="studio-frame flex flex-col justify-between gap-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>© {new Date().getFullYear()} 74 STUDIO. All rights reserved.</span>
+            <Link to="/terms" className="transition hover:text-steel">
+              Studio Terms
+            </Link>
+            <Link to="/privacy" className="transition hover:text-steel">
+              Privacy Policy
+            </Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="eyebrow">Creating visuals that move with the music.</span>
+            <StudioSoundToggle />
+          </div>
         </div>
       </div>
     </footer>

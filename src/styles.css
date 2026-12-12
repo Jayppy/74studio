@@ -229,6 +229,16 @@
   box-shadow: var(--shadow-card);
 }
 
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
+}
+
+@utility cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
 @utility eyebrow {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -363,13 +373,11 @@
   border: 1px solid color-mix(in oklab, var(--gold) 38%, transparent);
   background: linear-gradient(
     145deg,
-    color-mix(in oklab, var(--card) 90%, var(--gold)),
-    color-mix(in oklab, var(--background) 94%, var(--festive-amber))
+    color-mix(in oklab, var(--card) 94%, var(--gold)),
+    color-mix(in oklab, var(--background) 96%, var(--festive-amber))
   );
-  backdrop-filter: blur(12px);
   box-shadow:
     0 1px 0 oklch(1 0 0 / 0.08) inset,
-    0 0 36px -16px color-mix(in oklab, var(--gold) 35%, transparent),
     var(--shadow-card);
 }
 .text-gold-shine {
@@ -413,19 +421,22 @@
   outline-offset: 3px;
 }
 
+.snowfall {
+  contain: strict;
+}
 .snowfall span {
   position: absolute;
   top: -10px;
   border-radius: 9999px;
-  background: oklch(0.96 0.04 88 / 0.36);
+  background: oklch(0.96 0.04 88 / 0.34);
+  will-change: transform;
   animation-name: festive-snow;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 @keyframes festive-snow {
   to {
-    transform: translate3d(24px, 110vh, 0);
-    opacity: 0.1;
+    transform: translate3d(20px, 110vh, 0);
   }
 }
 
@@ -435,7 +446,7 @@
   padding: 0 1.5rem;
   height: 6px;
   overflow: hidden;
-  opacity: 0.72;
+  opacity: 0.65;
 }
 .festive-lights span {
   width: 4px;
@@ -443,21 +454,12 @@
   margin-top: 1px;
   border-radius: 9999px;
   background: var(--gold);
-  box-shadow: 0 0 7px 1px color-mix(in oklab, var(--gold) 55%, transparent);
-  animation: festive-twinkle 2.8s ease-in-out infinite;
 }
 .festive-lights span:nth-child(3n) {
   background: oklch(0.75 0.165 68);
-  box-shadow: 0 0 6px 1px oklch(0.75 0.165 68 / 0.45);
 }
 .festive-lights span:nth-child(3n + 1) {
   background: oklch(0.94 0.03 90);
-  box-shadow: 0 0 6px 1px oklch(0.94 0.03 90 / 0.4);
-}
-@keyframes festive-twinkle {
-  50% {
-    opacity: 0.28;
-  }
 }
 
 .festive-glow {
@@ -475,7 +477,7 @@
 }
 
 @media (max-width: 640px) {
-  .snowfall span:nth-child(n + 8) {
+  .snowfall span:nth-child(n + 6) {
     display: none;
   }
 }
@@ -496,8 +498,7 @@
   margin-top: 1px;
   border-radius: 9999px;
   background: var(--gold);
-  opacity: 0.72;
-  animation: festive-twinkle 2.6s ease-in-out infinite;
+  opacity: 0.65;
 }
 .festive-garland span:nth-child(3n) {
   background: oklch(0.75 0.165 68);
@@ -506,16 +507,12 @@
   background: oklch(0.94 0.03 90);
 }
 @media (max-width: 640px) {
-  .festive-garland span:nth-child(n + 11) {
+  .festive-garland span:nth-child(n + 9) {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .festive-garland span,
-  .festive-lights span {
-    animation: none;
-  }
   .snowfall {
     display: none;
   }

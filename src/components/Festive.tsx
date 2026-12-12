@@ -2,14 +2,53 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CAMPAIGN_ENDED_TEXT, NEW_YEAR_FROM, QUOTE_NOTE, timeLeft } from "@/lib/campaign";
 
-/** Live clock, started after hydration so server and client render the same first frame. */
-export function useCampaign() {
+/** Live clock, started after hydration so server and client render the same first frame.
+ * Defaults to a single post-hydration snapshot (zero background timers); pass `{ tick: true }`
+ * only where a live per-second countdown is rendered. */
+export function useCampaign(options?: { tick?: boolean }) {
+  const tick = options?.tick ?? false;
   const [now, setNow] = useState<number | null>(null);
+
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
+    const sync = () => {
+      const current = Date.now();
+      setNow(current);
+      return current;
+    };
+    const initial = sync();
+    if (!tick || timeLeft(initial).ended) return;
+
+    let id: ReturnType<typeof setInterval> | null = null;
+    const stop = () => {
+      if (id !== null) {
+        clearInterval(id);
+        id = null;
+      }
+    };
+    const start = () => {
+      if (id !== null || document.hidden) return;
+      id = setInterval(() => {
+        const current = sync();
+        if (timeLeft(current).ended) stop();
+      }, 1000);
+    };
+    const onVisibility = () => {
+      if (document.hidden) {
+        stop();
+      } else {
+        const current = sync();
+        if (!timeLeft(current).ended) start();
+      }
+    };
+
+    start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [tick]);
+
   const t = timeLeft(now ?? 0);
   return {
     now,
@@ -25,7 +64,7 @@ const MSG_FULL = "Christmas & New Year Special · 10% OFF all orders until Jan 1
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export function FestiveBanner() {
-  const c = useCampaign();
+  const c = useCampaign({ tick: true });
   if (c.ended) {
     return (
       <div className="festive-banner py-1.5 text-center font-display text-xs font-semibold tracking-[0.12em]">
@@ -75,21 +114,22 @@ export function FestiveBanner() {
   );
 }
 
-const FLAKES = Array.from({ length: 16 }, (_, i) => ({
+const FLAKES = Array.from({ length: 10 }, (_, i) => ({
   left: (i * 37) % 100,
-  delay: (i * 1.7) % 12,
-  dur: 12 + ((i * 3) % 9),
+  delay: (i * 1.9) % 12,
+  dur: 13 + ((i * 3) % 8),
   size: 2 + (i % 3),
 }));
 
-/** Subtle falling snow; decorative, never blocks clicks, hidden for reduced motion. */
-export function Snowfall({ count = 12 }: { count?: number }) {
+/** Subtle falling snow; decorative, GPU-contained, never blocks clicks, hidden for reduced motion. */
+export function Snowfall({ count = 8 }: { count?: number }) {
+  const safeCount = Math.min(count, FLAKES.length);
   return (
     <div
       className="snowfall pointer-events-none absolute inset-0 overflow-hidden"
       aria-hidden="true"
     >
-      {FLAKES.slice(0, count).map((f, i) => (
+      {FLAKES.slice(0, safeCount).map((f, i) => (
         <span
           key={i}
           style={{
@@ -105,12 +145,12 @@ export function Snowfall({ count = 12 }: { count?: number }) {
   );
 }
 
-/** Subtle glowing accent divider for section edges. */
+/** Subtle static gold/silver accent divider for section edges (zero continuous repaints). */
 export function FestiveLights() {
   return (
     <div className="festive-lights" aria-hidden="true">
-      {Array.from({ length: 18 }, (_, i) => (
-        <span key={i} style={{ animationDelay: `${(i % 6) * 0.4}s` }} />
+      {Array.from({ length: 14 }, (_, i) => (
+        <span key={i} />
       ))}
     </div>
   );
@@ -158,7 +198,7 @@ export function ContactPromo() {
   if (c.ended) return null;
   return (
     <div className="festive-card relative overflow-hidden p-6 md:p-8">
-      <Snowfall count={8} />
+      <Snowfall count={6} />
       <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
         ✦ Christmas & New Year Special
       </p>
@@ -181,8 +221,8 @@ export function FestiveGarland() {
   if (c.ended) return null;
   return (
     <div className="festive-garland" aria-hidden="true">
-      {Array.from({ length: 18 }, (_, i) => (
-        <span key={i} style={{ animationDelay: `${(i % 6) * 0.4}s` }} />
+      {Array.from({ length: 14 }, (_, i) => (
+        <span key={i} />
       ))}
     </div>
   );

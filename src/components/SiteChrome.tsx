@@ -10,7 +10,7 @@ import { StudioSoundToggle } from "@/components/StudioSoundToggle";
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-card/[0.98]">
       <FestiveBanner />
       <div className="studio-frame flex h-[72px] items-center justify-between gap-6">
         <Link to="/" aria-label="74 STUDIO home" className="shrink-0">
@@ -72,7 +72,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="w-full border-t border-border bg-card">
+    <footer className="cv-auto w-full border-t border-border bg-card">
       <div
         className="h-px w-full bg-gradient-to-r from-transparent via-steel/60 to-transparent"
         aria-hidden="true"
@@ -221,7 +221,7 @@ export function PageHero({
     <section className="relative w-full overflow-x-clip">
       <div className="studio-frame relative pb-16 pt-20 md:pt-28">
         <div
-          className="pointer-events-none absolute -top-10 left-0 -z-10 h-72 w-[36rem] max-w-full rounded-full bg-steel/10 blur-3xl"
+          className="pointer-events-none absolute -top-10 left-0 -z-10 h-72 w-[36rem] max-w-full bg-[radial-gradient(ellipse_at_top_left,oklch(0.82_0.16_82_/_0.12),transparent_68%)]"
           aria-hidden="true"
         />
         {/* The eyebrow is part of the H1 so the page's main heading names the service in plain words. */}
@@ -243,7 +243,7 @@ export function PageHero({
 
 export function ClosingCta({ title, cta }: { title: string; cta: string }) {
   return (
-    <section className="w-full border-t border-border">
+    <section className="cv-auto w-full border-t border-border">
       <div className="studio-frame py-24 text-center md:py-32">
         <h2 className="mx-auto max-w-4xl text-3xl font-bold uppercase leading-tight sm:text-4xl md:text-6xl">
           <span className="text-chrome">{title}</span>

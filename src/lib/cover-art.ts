@@ -52,6 +52,42 @@ export type CoverArtInput = z.infer<typeof coverArtInputSchema>;
 
 export const INITIAL_COVER_ART: CoverArtItem[] = [
   {
+    id: "strange-5s-top-villain",
+    title: "Strange 5s — Top Villain",
+    client: "Top Villain",
+    medium: "Album Cover Design · Non-AI",
+    imageUrl: "/portfolio-cover-art/strange-5s-top-villain.jpg",
+    notes:
+      "Surreal dark-collage hip-hop cover art pairing custom brush lettering, starfield grain, and layered portrait compositing.",
+    aspectRatio: "square",
+    visible: true,
+    position: 0,
+  },
+  {
+    id: "kira-rizavi-hit-it-4-free",
+    title: "Kira Rizavi — Hit It 4 Free",
+    client: "Kira Rizavi",
+    medium: "Single Cover Design · Non-AI",
+    imageUrl: "/portfolio-cover-art/kira-rizavi-hit-it-4-free.jpg",
+    notes:
+      "Editorial golden-hour portrait cover artwork with custom serif title treatment crafted for streaming release packaging.",
+    aspectRatio: "square",
+    visible: true,
+    position: 1,
+  },
+  {
+    id: "chessanzo-you-feel",
+    title: "Chessanzo — You Feel",
+    client: "Chessanzo",
+    medium: "Single Cover Design · Non-AI",
+    imageUrl: "/portfolio-cover-art/chessanzo-you-feel.jpg",
+    notes:
+      "Surreal botanical collage cover art blending watercolour sky textures, floral cut-outs, and crisp minimalist typography.",
+    aspectRatio: "square",
+    visible: true,
+    position: 2,
+  },
+  {
     id: "innsmouth-release-cover",
     title: "Midnight Pier Cover Art",
     client: "Release Key Visual",
@@ -61,7 +97,7 @@ export const INITIAL_COVER_ART: CoverArtItem[] = [
       "Hand-drawn atmospheric narrative cover illustration built with ink linework, dramatic moonlight and custom colour grading.",
     aspectRatio: "portrait",
     visible: true,
-    position: 0,
+    position: 3,
   },
   {
     id: "nocturne-character-cover",
@@ -73,79 +109,7 @@ export const INITIAL_COVER_ART: CoverArtItem[] = [
       "Expressive noir character key visual pairing warm amber textures with sharp editorial ink shading.",
     aspectRatio: "portrait",
     visible: true,
-    position: 1,
-  },
-  {
-    id: "harbor-portrait-cover",
-    title: "Harbor Mariner Cover",
-    client: "Editorial Release Art",
-    medium: "Digital Illustration · Non-AI",
-    imageUrl: "/portfolio-cover-art/harbor-portrait-cover.jpg",
-    notes:
-      "Warm sunset waterfront character illustration crafted by hand for release packaging and promotional visuals.",
-    aspectRatio: "portrait",
-    visible: true,
-    position: 2,
-  },
-  {
-    id: "fern-character-sheet",
-    title: "Fern Character Design Sheet",
-    client: "74 STUDIO Visual Dev",
-    medium: "2D Character Sheet · Non-AI",
-    imageUrl: "/portfolio-cover-art/edition-artwork-03.jpg",
-    notes:
-      "Original multi-angle character turnaround sheet with expression studies and dedicated palette direction.",
-    aspectRatio: "landscape",
-    visible: true,
-    position: 3,
-  },
-  {
-    id: "jakal-character-sheet",
-    title: "Jakal Character Turnaround",
-    client: "74 STUDIO Visual Dev",
-    medium: "2D Character Sheet · Non-AI",
-    imageUrl: "/portfolio-cover-art/edition-artwork-04.jpg",
-    notes:
-      "Full front, side and rear illustrated character sheet developed from hand-drawn sketch through colour finishing.",
-    aspectRatio: "landscape",
-    visible: true,
     position: 4,
-  },
-  {
-    id: "sylvan-sculpt-study",
-    title: "Sylvan Character Sculpt",
-    client: "74 STUDIO 3D Concept",
-    medium: "3D Sculpt Study · Non-AI",
-    imageUrl: "/portfolio-cover-art/sculpt-concept-study-01.jpg",
-    notes:
-      "High-detail monochrome 3D bust study showcasing organic silhouette design, botanical ornamentation and studio clay lighting.",
-    aspectRatio: "landscape",
-    visible: true,
-    position: 5,
-  },
-  {
-    id: "corsair-sculpt-study",
-    title: "Corsair Character Sculpt",
-    client: "74 STUDIO 3D Concept",
-    medium: "3D Sculpt Study · Non-AI",
-    imageUrl: "/portfolio-cover-art/sculpt-concept-study-02.jpg",
-    notes:
-      "Three-angle sculpted character turnaround highlighting textured beard sculpting, costume folds and moody rim lighting.",
-    aspectRatio: "landscape",
-    visible: true,
-    position: 6,
-  },
-  {
-    id: "horned-keeper-sculpt",
-    title: "Horned Keeper Sculpt",
-    client: "74 STUDIO 3D Concept",
-    medium: "3D Sculpt Study · Non-AI",
-    imageUrl: "/portfolio-cover-art/sculpt-concept-study-03.jpg",
-    notes:
-      "Monochrome 3D fantasy concept bust study featuring layered braided hair, textured horn forms and three-quarter turnaround views.",
-    aspectRatio: "landscape",
-    visible: true,
-    position: 7,
   },
 ];
 

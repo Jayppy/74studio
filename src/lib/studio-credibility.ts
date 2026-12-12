@@ -177,3 +177,100 @@ export const STUDIO_CASE_STUDIES: readonly StudioCaseStudy[] = [
     },
   },
 ];
+
+export const STUDIO_OPERATIONS_MODEL = {
+  eyebrow: "Studio Operations · Production Model",
+  headline: "Director-led. Specialist-built.",
+  summary:
+    "74 STUDIO operates as a multidisciplinary production house. Every commission is guided by a single creative director from first listen to final master, while dedicated craft specialists—editors, 3D generalists, 2D animators, motion designers, colourists, and illustrators—are assigned to the exact stage they excel in. You get one clear point of contact and the depth of a full studio bench.",
+} as const;
+
+export type StudioPipelineStage = {
+  step: string;
+  title: string;
+  role: string;
+  detail: string;
+};
+
+export const STUDIO_PIPELINE_STAGES: readonly StudioPipelineStage[] = [
+  {
+    step: "01",
+    title: "Direction & Treatment",
+    role: "Creative Director",
+    detail:
+      "Locks sonic mood, pacing rhythm, visual references, and NDA delivery milestones before production begins.",
+  },
+  {
+    step: "02",
+    title: "Specialist Execution",
+    role: "Discipline Leads",
+    detail:
+      "Assigned editors, 3D artists, 2D animators, or illustrators craft the core visual cut inside their exact specialty.",
+  },
+  {
+    step: "03",
+    title: "Finishing & Polish",
+    role: "Colour & Sound",
+    detail:
+      "Dedicated grading, kinetic typography, captions, and broadcast audio balance bring every frame to release standard.",
+  },
+  {
+    step: "04",
+    title: "Director Review & Delivery",
+    role: "Final Sign-Off",
+    detail:
+      "Unified creative quality check, unlimited minor tweaks within scope, and clean multi-platform master exports.",
+  },
+] as const;
+
+export type StudioSpecialistDiscipline = {
+  code: string;
+  title: string;
+  focus: string;
+  detail: string;
+};
+
+export const STUDIO_SPECIALIST_BENCH: readonly StudioSpecialistDiscipline[] = [
+  {
+    code: "01",
+    title: "Creative Direction & Supervision",
+    focus: "Treatment · Pacing · Quality Control",
+    detail:
+      "One creative director oversees every visual cue, client check-in, and final frame so nothing feels fragmented across stages.",
+  },
+  {
+    code: "02",
+    title: "Editorial & Retention Pacing",
+    focus: "YouTube · Reels · Podcasts · Promos",
+    detail:
+      "Experienced narrative and short-form editors cut for rhythm, hook strength, and effortless viewer flow.",
+  },
+  {
+    code: "03",
+    title: "3D Worlds & Visual Direction",
+    focus: "Environments · Lighting · Camera",
+    detail:
+      "3D specialists build atmospheric scenes, camera choreography, and stylized music worlds tailored to each track.",
+  },
+  {
+    code: "04",
+    title: "2D Character & Lyric Animation",
+    focus: "Frame Animation · Kinetic Type",
+    detail:
+      "Dedicated 2D animators and motion designers sync expressive illustration and kinetic typography cleanly to vocal cadence.",
+  },
+  {
+    code: "05",
+    title: "Colour Grading & Sound Finishing",
+    focus: "Look Dev · SFX · Loudness",
+    detail:
+      "Finishing craft specialists lock cohesive colour palettes, crisp audio balance, and tactile sound design before master export.",
+  },
+  {
+    code: "06",
+    title: "Human-Designed Cover Artwork",
+    focus: "Single Art · Album Sleeves · 100% Non-AI",
+    detail:
+      "Original illustrators and graphic designers craft release artwork by hand for streaming platforms, vinyl sleeves, and press kits.",
+  },
+] as const;

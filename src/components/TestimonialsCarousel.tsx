@@ -1,11 +1,18 @@
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 import { averageTestimonialRating, isSafeHttpUrl, type Testimonial } from "@/lib/testimonials";
 
 export function TestimonialsCarousel({ reviews }: { reviews: Testimonial[] }) {
-  const visible = reviews.filter((r) => r.visible);
+  const visible = useMemo(() => reviews.filter((r) => r.visible), [reviews]);
   const trackRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   if (!visible.length) return null;
 
@@ -26,28 +33,32 @@ export function TestimonialsCarousel({ reviews }: { reviews: Testimonial[] }) {
   }
 
   function handleScroll() {
-    const track = trackRef.current;
-    if (!track || !track.children.length) return;
-    const scrollLeft = track.scrollLeft;
-    let closest = 0;
-    let minDistance = Infinity;
-    for (let i = 0; i < track.children.length; i++) {
-      const child = track.children.item(i) as HTMLElement | null;
-      if (!child) continue;
-      const dist = Math.abs(child.offsetLeft - scrollLeft);
-      if (dist < minDistance) {
-        minDistance = dist;
-        closest = i;
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const track = trackRef.current;
+      if (!track || !track.children.length) return;
+      const scrollLeft = track.scrollLeft;
+      let closest = 0;
+      let minDistance = Infinity;
+      for (let i = 0; i < track.children.length; i++) {
+        const child = track.children.item(i) as HTMLElement | null;
+        if (!child) continue;
+        const dist = Math.abs(child.offsetLeft - scrollLeft);
+        if (dist < minDistance) {
+          minDistance = dist;
+          closest = i;
+        }
       }
-    }
-    if (closest !== activeIndex) setActiveIndex(closest);
+      setActiveIndex((prev) => (prev === closest ? prev : closest));
+    });
   }
 
   return (
     <section
       id="client-testimonials"
       aria-label="Client testimonials and ratings"
-      className="w-full overflow-x-clip border-t border-border bg-background py-24"
+      className="cv-auto w-full overflow-x-clip border-t border-border bg-background py-24"
     >
       <div className="studio-frame min-w-0">
         <div className="flex flex-wrap items-end justify-between gap-6">

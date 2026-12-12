@@ -18,7 +18,6 @@ import { FestiveGarland } from "@/components/Festive";
 import { ProjectPopup } from "@/components/ProjectPopup";
 import { Toaster } from "@/components/ui/sonner";
 import { installStudioAudioListeners } from "@/lib/studio-audio";
-import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/74-studio-logo.webp";
 import {
   absoluteAssetUrl,
@@ -219,16 +218,25 @@ function RootComponent() {
   }, []);
 
   useEffect(() => {
-    try {
-      const { data } = supabase.auth.onAuthStateChange((event) => {
-        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-        router.invalidate();
-        if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
+    void import("@/integrations/supabase/client")
+      .then(({ supabase }) => {
+        if (!active) return;
+        const { data } = supabase.auth.onAuthStateChange((event) => {
+          if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+          router.invalidate();
+          if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+        });
+        unsubscribe = () => data.subscription.unsubscribe();
+      })
+      .catch(() => {
+        /* Supabase client optional on public routes when unconfigured. */
       });
-      return () => data.subscription.unsubscribe();
-    } catch {
-      return undefined;
-    }
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, [router, queryClient]);
 
   return (

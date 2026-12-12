@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Play } from "lucide-react";
 import { ProjectLightboxModal } from "@/components/ProjectGrid";
@@ -6,15 +6,40 @@ import { thumbUrl, type Project } from "@/lib/portfolio";
 import { STUDIO_CASE_STUDIES } from "@/lib/studio-credibility";
 import { playStudioHover } from "@/lib/studio-audio";
 
+const HOVER_PREVIEW_DELAY_MS = 180;
+
 export function CaseStudiesSection() {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
 
   const allowHoverVideo =
     typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  const scheduleHover = (id: string) => {
+    if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = setTimeout(() => {
+      hoverTimerRef.current = null;
+      setHoverId(id);
+    }, HOVER_PREVIEW_DELAY_MS);
+  };
+
+  const cancelHover = (id: string) => {
+    if (hoverTimerRef.current !== null) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setHoverId((prev) => (prev === id ? null : prev));
+  };
+
   return (
-    <section className="w-full border-t border-border bg-background" id="case-studies">
+    <section className="cv-auto w-full border-t border-border bg-background" id="case-studies">
       <div className="studio-frame py-24">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -38,11 +63,9 @@ export function CaseStudiesSection() {
                 className="flex flex-col overflow-hidden rounded-lg border border-border bg-card shadow-card transition hover:border-steel/60"
                 onMouseEnter={() => {
                   playStudioHover();
-                  setHoverId(study.id);
+                  if (allowHoverVideo) scheduleHover(study.id);
                 }}
-                onMouseLeave={() => {
-                  if (hoverId === study.id) setHoverId(null);
-                }}
+                onMouseLeave={() => cancelHover(study.id)}
               >
                 <button
                   type="button"
@@ -57,7 +80,7 @@ export function CaseStudiesSection() {
                     height={360}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
+                    className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100"
                   />
                   {isHovering && (
                     <video
@@ -75,7 +98,7 @@ export function CaseStudiesSection() {
                     className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/20 transition group-hover:bg-background/5"
                     aria-hidden="true"
                   >
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-foreground/30 bg-background/85 text-foreground backdrop-blur transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-foreground/30 bg-background/90 text-foreground transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground">
                       <Play className="h-5 w-5 fill-current" />
                     </span>
                   </span>

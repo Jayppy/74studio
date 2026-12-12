@@ -1,20 +1,36 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { CaseStudiesSection } from "@/components/CaseStudiesSection";
 import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
+import { HeroPromo } from "@/components/Festive";
+import { ProjectGrid } from "@/components/ProjectGrid";
 import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
-import { STUDIO_SHOWREEL } from "@/lib/portfolio";
+import { StudioOperationsSection } from "@/components/StudioOperationsSection";
+import { PROJECTS, STUDIO_SHOWREEL } from "@/lib/portfolio";
 import {
   DELIVERY_PLATFORMS,
   STUDIO_CASE_STUDIES,
+  STUDIO_OPERATIONS_MODEL,
+  STUDIO_PIPELINE_STAGES,
   STUDIO_SLAS,
+  STUDIO_SPECIALIST_BENCH,
   VERIFIED_CLIENT_CREDITS,
 } from "@/lib/studio-credibility";
 
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
-    <a href={to} className={className}>
+  Link: ({
+    to,
+    hash,
+    children,
+    className,
+  }: {
+    to: string;
+    hash?: string;
+    children: ReactNode;
+    className?: string;
+  }) => (
+    <a href={hash ? `${to}#${hash}` : to} className={className}>
       {children}
     </a>
   ),
@@ -68,5 +84,85 @@ describe("Studio credibility features", () => {
     expect(screen.getByRole("link", { name: /privacy policy/i }).getAttribute("href")).toBe(
       "/privacy",
     );
+  });
+
+  it("renders StudioOperationsSection compact variant for Homepage with 4-stage pipeline and About link", () => {
+    render(<StudioOperationsSection variant="compact" />);
+
+    expect(STUDIO_OPERATIONS_MODEL.headline).toBeTruthy();
+    expect(screen.getByText(STUDIO_OPERATIONS_MODEL.headline)).toBeTruthy();
+    expect(screen.getByText(STUDIO_OPERATIONS_MODEL.summary)).toBeTruthy();
+    for (const stage of STUDIO_PIPELINE_STAGES) {
+      expect(screen.getByText(stage.title)).toBeTruthy();
+    }
+    expect(screen.queryByText(STUDIO_SPECIALIST_BENCH[0]!.title)).toBeNull();
+    expect(screen.getByRole("link", { name: /see how we operate/i }).getAttribute("href")).toBe(
+      "/about#studio-operations",
+    );
+  });
+
+  it("renders StudioOperationsSection full variant for About page with all 6 specialist disciplines", () => {
+    render(<StudioOperationsSection variant="full" />);
+
+    expect(screen.getByText(STUDIO_OPERATIONS_MODEL.headline)).toBeTruthy();
+    for (const unit of STUDIO_SPECIALIST_BENCH) {
+      expect(screen.getByText(unit.title)).toBeTruthy();
+    }
+    expect(screen.getByRole("link", { name: /brief our studio bench/i }).getAttribute("href")).toBe(
+      "/contact",
+    );
+  });
+
+  it("renders ProjectGrid with 70+ already-complete thumbnails without Maximum update depth exceeded", () => {
+    const { container } = render(<ProjectGrid projects={PROJECTS} />);
+    const thumbs = container.querySelectorAll("img[data-project-thumb]");
+    expect(thumbs.length).toBe(PROJECTS.length);
+  });
+
+  it("paginates ProjectGrid when initialLimit is provided and reveals more on demand", () => {
+    const { container } = render(
+      <ProjectGrid projects={PROJECTS} initialLimit={12} pageSize={12} />,
+    );
+    expect(container.querySelectorAll("img[data-project-thumb]").length).toBe(12);
+
+    const loadMoreBtn = screen.getByRole("button", { name: /load more works/i });
+    fireEvent.click(loadMoreBtn);
+    expect(container.querySelectorAll("img[data-project-thumb]").length).toBe(24);
+  });
+
+  it("debounces ProjectGrid hover video previews so quick cursor sweeps mount zero <video> nodes", () => {
+    vi.useFakeTimers();
+    try {
+      const localProject = PROJECTS.find((p) => p.source === "local")!;
+      const { container } = render(<ProjectGrid projects={[localProject]} />);
+      const card = container.querySelector("article")!;
+
+      fireEvent.mouseEnter(card);
+      expect(container.querySelector("video")).toBeNull();
+
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      fireEvent.mouseLeave(card);
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(container.querySelector("video")).toBeNull();
+
+      fireEvent.mouseEnter(card);
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(container.querySelector("video")).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps non-countdown campaign components free of background 1-second interval timers", () => {
+    const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
+    render(<HeroPromo />);
+    expect(setIntervalSpy).not.toHaveBeenCalled();
+    setIntervalSpy.mockRestore();
   });
 });

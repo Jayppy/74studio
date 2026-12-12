@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Maximize2, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -6,67 +6,108 @@ import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import { CATEGORY_LABELS, SERVICE_ROUTE, embedUrl, thumbUrl, type Project } from "@/lib/portfolio";
 import { playStudioHover } from "@/lib/studio-audio";
 
+const HOVER_VIDEO_DELAY_MS = 180;
+
 export function ProjectGrid({
   projects,
   columns = 3,
+  initialLimit,
+  pageSize = 12,
 }: {
   projects: Project[];
   columns?: 2 | 3 | 4;
+  initialLimit?: number;
+  pageSize?: number;
 }) {
   const [open, setOpen] = useState<Project | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
-  const [loadedThumbs, setLoadedThumbs] = useState<Record<string, boolean>>({});
+  const [visibleCount, setVisibleCount] = useState<number>(initialLimit ?? projects.length);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const listSignature = `${projects.length}:${projects[0]?.id ?? ""}:${projects[projects.length - 1]?.id ?? ""}:${initialLimit ?? "all"}`;
+  const [prevSignature, setPrevSignature] = useState(listSignature);
+  if (listSignature !== prevSignature) {
+    setPrevSignature(listSignature);
+    setVisibleCount(initialLimit ?? projects.length);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+    };
+  }, []);
+
+  const clearHoverTimer = () => {
+    if (hoverTimerRef.current !== null) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  };
+
+  const schedulePreview = (id: string) => {
+    clearHoverTimer();
+    hoverTimerRef.current = setTimeout(() => {
+      hoverTimerRef.current = null;
+      setPreviewId(id);
+    }, HOVER_VIDEO_DELAY_MS);
+  };
+
+  const cancelPreview = (id: string) => {
+    clearHoverTimer();
+    setPreviewId((prev) => (prev === id ? null : prev));
+  };
 
   const cols =
     columns === 4 ? "lg:grid-cols-4" : columns === 2 ? "lg:grid-cols-2" : "lg:grid-cols-3";
   const allowHoverVideo =
     typeof window === "undefined" || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const markThumbDone = (id: string) =>
-    setLoadedThumbs((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+  const displayedProjects =
+    initialLimit != null && visibleCount < projects.length
+      ? projects.slice(0, visibleCount)
+      : projects;
+  const remaining = Math.max(0, projects.length - displayedProjects.length);
 
   return (
     <>
       <ul className={`grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 ${cols}`}>
-        {projects.map((p) => {
+        {displayedProjects.map((p) => {
           const isArtwork = p.source === "artwork" || p.category === "CoverArt";
           const showLivePreview = allowHoverVideo && p.source === "local" && previewId === p.id;
-          const thumbPending = !loadedThumbs[p.id];
           return (
-            <li key={p.id}>
+            <li key={p.id} className="cv-card">
               <article
                 className="group"
                 onMouseEnter={() => {
                   playStudioHover();
-                  if (p.source === "local") setPreviewId(p.id);
+                  if (allowHoverVideo && p.source === "local") schedulePreview(p.id);
                 }}
                 onMouseLeave={() => {
-                  if (previewId === p.id) setPreviewId(null);
+                  if (p.source === "local") cancelPreview(p.id);
                 }}
               >
                 <button
                   type="button"
                   onClick={() => setOpen(p)}
                   onFocus={() => {
-                    if (p.source === "local") setPreviewId(p.id);
+                    if (allowHoverVideo && p.source === "local") schedulePreview(p.id);
                   }}
                   onBlur={() => {
-                    if (previewId === p.id) setPreviewId(null);
+                    if (p.source === "local") cancelPreview(p.id);
                   }}
                   aria-label={isArtwork ? `View ${p.title}` : `Play ${p.title}`}
                   className="block w-full text-left"
                 >
-                  <div className="relative aspect-video overflow-hidden rounded-lg border border-border bg-card shadow-card transition duration-300 group-hover:-translate-y-0.5 group-hover:border-steel/70">
+                  <div
+                    className={`relative aspect-video overflow-hidden rounded-lg border border-border shadow-card transition duration-300 group-hover:-translate-y-0.5 group-hover:border-steel/70 ${
+                      isArtwork
+                        ? "bg-[radial-gradient(circle_at_center,oklch(0.23_0.014_82_/_0.32),oklch(0.1_0.006_260)_76%)]"
+                        : "bg-card"
+                    }`}
+                  >
                     <span className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center font-display text-xs uppercase tracking-[0.16em] text-muted-foreground/70">
                       {p.title}
                     </span>
-                    {thumbPending && (
-                      <GlobalSkeletonLoader
-                        variant="video"
-                        label={`Loading ${p.title} preview`}
-                        className="pointer-events-none absolute inset-0 z-[1] rounded-none"
-                      />
-                    )}
                     <img
                       src={thumbUrl(p)}
                       alt={
@@ -79,17 +120,17 @@ export function ProjectGrid({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      ref={(el) => {
-                        if (el?.complete) markThumbDone(p.id);
-                      }}
-                      onLoad={() => markThumbDone(p.id)}
+                      data-project-thumb={p.id}
                       onError={(e) => {
                         e.currentTarget.style.visibility = "hidden";
-                        markThumbDone(p.id);
                       }}
-                      className={`relative z-[2] h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100 ${
-                        p.vertical ? "object-[50%_22%]" : ""
-                      }`}
+                      className={
+                        isArtwork
+                          ? "relative z-[2] mx-auto h-full w-full object-contain p-2.5 drop-shadow-[0_10px_22px_rgba(0,0,0,0.72)] transition duration-300 group-hover:scale-[1.03]"
+                          : `relative z-[2] h-full w-full object-cover opacity-95 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100 ${
+                              p.vertical ? "object-[50%_22%]" : ""
+                            }`
+                      }
                     />
                     {showLivePreview && (
                       <video
@@ -110,7 +151,7 @@ export function ProjectGrid({
                         className="pointer-events-none absolute inset-0 z-[4] flex items-end justify-end bg-gradient-to-t from-background/55 via-transparent to-transparent p-3 opacity-0 transition duration-300 group-hover:opacity-100"
                         aria-hidden="true"
                       >
-                        <span className="inline-flex items-center gap-1.5 rounded-sm border border-foreground/25 bg-background/85 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground backdrop-blur-sm">
+                        <span className="inline-flex items-center gap-1.5 rounded-sm border border-foreground/25 bg-background/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-foreground">
                           <Maximize2 className="h-3 w-3 text-steel" />
                           View art
                         </span>
@@ -121,7 +162,7 @@ export function ProjectGrid({
                         aria-hidden="true"
                       >
                         <span
-                          className={`flex h-12 w-12 items-center justify-center rounded-full border border-foreground/30 bg-background/85 text-foreground backdrop-blur-sm transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground ${
+                          className={`flex h-12 w-12 items-center justify-center rounded-full border border-foreground/30 bg-background/90 text-foreground transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground ${
                             showLivePreview ? "opacity-0 group-hover:opacity-100" : "opacity-95"
                           }`}
                         >
@@ -187,6 +228,26 @@ export function ProjectGrid({
           );
         })}
       </ul>
+      {remaining > 0 && (
+        <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setVisibleCount((prev) => Math.min(projects.length, prev + pageSize))}
+            className="btn-line"
+          >
+            Load more works ({remaining} remaining)
+          </button>
+          {remaining > pageSize && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount(projects.length)}
+              className="link-steel px-3 py-2 font-display text-xs font-semibold uppercase tracking-[0.14em]"
+            >
+              Show all {projects.length}
+            </button>
+          )}
+        </div>
+      )}
       <ProjectLightboxModal project={open} onClose={() => setOpen(null)} />
     </>
   );
@@ -200,12 +261,19 @@ export function ProjectLightboxModal({
   onClose: () => void;
 }) {
   const [loadedProjectId, setLoadedProjectId] = useState<string | null>(null);
+  const artworkImgRef = useRef<HTMLImageElement>(null);
   const modalReady = !!project && loadedProjectId === project.id;
   const openIsArtwork = project
     ? project.source === "artwork" || project.category === "CoverArt"
     : false;
 
-  const markReady = (id: string) => setLoadedProjectId(id);
+  const markReady = (id: string) => setLoadedProjectId((prev) => (prev === id ? prev : id));
+
+  useEffect(() => {
+    if (project && openIsArtwork && artworkImgRef.current?.complete) {
+      setLoadedProjectId((prev) => (prev === project.id ? prev : project.id));
+    }
+  }, [project, openIsArtwork]);
 
   return (
     <Dialog
@@ -243,11 +311,9 @@ export function ProjectLightboxModal({
               {openIsArtwork ? (
                 <img
                   key={project.id}
+                  ref={artworkImgRef}
                   src={thumbUrl(project)}
                   alt={`${project.title}, ${project.medium ?? "human-designed cover art"} by 74 STUDIO`}
-                  ref={(el) => {
-                    if (el?.complete) markReady(project.id);
-                  }}
                   onLoad={() => markReady(project.id)}
                   onError={() => markReady(project.id)}
                   className="relative z-[2] max-h-[75vh] w-auto max-w-full rounded-sm object-contain"
@@ -347,6 +413,13 @@ export function VideoFacade({ project, label }: { project: Project; label: strin
   const [playing, setPlaying] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
   const [thumbReady, setThumbReady] = useState(false);
+  const thumbImgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    if (!playing && thumbImgRef.current?.complete) {
+      setThumbReady(true);
+    }
+  }, [playing, project.id]);
 
   if (playing) {
     if (project.source === "local") {
@@ -413,6 +486,7 @@ export function VideoFacade({ project, label }: { project: Project; label: strin
         />
       )}
       <img
+        ref={thumbImgRef}
         src={thumbUrl(project)}
         alt={label}
         width={480}
@@ -420,15 +494,12 @@ export function VideoFacade({ project, label }: { project: Project; label: strin
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        ref={(el) => {
-          if (el?.complete) setThumbReady(true);
-        }}
         onLoad={() => setThumbReady(true)}
         onError={() => setThumbReady(true)}
         className="relative z-[2] h-full w-full object-cover opacity-85 transition duration-500 group-hover:opacity-100"
       />
       <span className="absolute inset-0 z-[3] flex items-center justify-center" aria-hidden="true">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-foreground/30 bg-background/80 text-foreground backdrop-blur transition group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full border border-foreground/30 bg-background/90 text-foreground transition group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground">
           <Play className="h-6 w-6 fill-current" />
         </span>
       </span>

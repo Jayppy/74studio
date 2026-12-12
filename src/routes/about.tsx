@@ -3,6 +3,7 @@ import logo from "@/assets/74-studio-logo.webp";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { StudioMetricsBanner } from "@/components/StudioMetricsBanner";
 import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
+import { StudioOperationsSection } from "@/components/StudioOperationsSection";
 import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
 import { pageHead, SITE_URL } from "@/lib/site";
 
@@ -79,6 +80,7 @@ function About() {
       </section>
       <StudioMetricsBanner />
       <ClientCreditsStrip />
+      <StudioOperationsSection variant="full" />
       <section className="w-full border-t border-border bg-card">
         <div className="studio-frame grid items-center gap-12 py-20 md:grid-cols-2">
           <img

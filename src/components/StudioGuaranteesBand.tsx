@@ -4,7 +4,7 @@ import { STUDIO_SLAS } from "@/lib/studio-credibility";
 export function StudioGuaranteesBand() {
   return (
     <section
-      className="w-full border-t border-border bg-card/70"
+      className="cv-auto w-full border-t border-border bg-card/70"
       aria-label="Studio turnaround and protection guarantees"
     >
       <div className="studio-frame py-16">

@@ -58,7 +58,7 @@ function Portfolio() {
   return (
     <>
       <div className="relative w-full overflow-x-clip">
-        <Snowfall count={14} />
+        <Snowfall count={8} />
         <PageHero eyebrow="Portfolio" title="Selected works">
           A collection of visuals, stories, cover art, and creative productions from 74 STUDIO.
           <p className="mt-4 text-base">
@@ -126,7 +126,7 @@ function Portfolio() {
         {isPending ? (
           <GlobalSkeletonLoader variant="portfolio" count={6} />
         ) : list.length ? (
-          <ProjectGrid projects={list} />
+          <ProjectGrid projects={list} initialLimit={15} pageSize={15} />
         ) : (
           <p className="text-muted-foreground">New work in this category is on the way.</p>
         )}

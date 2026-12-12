@@ -7,6 +7,7 @@ import { ProjectGrid, ProjectLightboxModal } from "@/components/ProjectGrid";
 import { StudioMetricsBanner } from "@/components/StudioMetricsBanner";
 import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
 import { CaseStudiesSection } from "@/components/CaseStudiesSection";
+import { StudioOperationsSection } from "@/components/StudioOperationsSection";
 import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
 import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { ClosingCta } from "@/components/SiteChrome";
@@ -288,12 +289,12 @@ function Home() {
             );
           })}
         </div>
-        <ProjectGrid projects={visibleFeatured} />
+        <ProjectGrid projects={visibleFeatured} initialLimit={12} pageSize={12} />
       </section>
 
       <CaseStudiesSection />
 
-      <section className="w-full border-y border-border bg-card">
+      <section className="cv-auto w-full border-y border-border bg-card">
         <FestiveLights />
         <div className="studio-frame py-24">
           <p className="eyebrow">Services</p>
@@ -331,7 +332,7 @@ function Home() {
 
       <TestimonialsCarousel reviews={testimonialsData.reviews} />
 
-      <section className="studio-frame grid gap-12 border-t border-border py-28 md:grid-cols-2">
+      <section className="cv-auto studio-frame grid gap-12 border-t border-border py-28 md:grid-cols-2">
         <h2 className="text-4xl font-bold uppercase leading-tight md:text-6xl">
           <span className="text-chrome">Every track has a visual story.</span>
         </h2>
@@ -343,6 +344,8 @@ function Home() {
           <p>Every project begins with the sound, the artist, and the story they want to tell.</p>
         </div>
       </section>
+
+      <StudioOperationsSection variant="compact" />
 
       <StudioGuaranteesBand />
 

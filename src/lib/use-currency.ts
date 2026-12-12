@@ -44,26 +44,37 @@ export function useExchangeRates(): Fx {
   return fx;
 }
 
+let displayNamesCache: Intl.DisplayNames | null | undefined;
+const symbolCache = new Map<string, string>();
+
 export function currencyName(code: string): string {
   try {
-    return new Intl.DisplayNames(["en"], { type: "currency" }).of(code) ?? code;
+    if (displayNamesCache === undefined) {
+      displayNamesCache = new Intl.DisplayNames(["en"], { type: "currency" });
+    }
+    return displayNamesCache?.of(code) ?? code;
   } catch {
+    displayNamesCache = null;
     return code;
   }
 }
 
 export function currencySymbol(code: string): string {
+  const cached = symbolCache.get(code);
+  if (cached !== undefined) return cached;
   try {
-    return (
+    const sym =
       new Intl.NumberFormat("en", {
         style: "currency",
         currency: code,
         currencyDisplay: "narrowSymbol",
       })
         .formatToParts(0)
-        .find((part) => part.type === "currency")?.value ?? code
-    );
+        .find((part) => part.type === "currency")?.value ?? code;
+    symbolCache.set(code, sym);
+    return sym;
   } catch {
+    symbolCache.set(code, code);
     return code;
   }
 }

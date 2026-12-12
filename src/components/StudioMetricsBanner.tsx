@@ -49,6 +49,7 @@ function AnimatedMetricValue({ target, suffix }: { target: number; suffix: strin
       return;
     }
 
+    let raf = 0;
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -60,7 +61,6 @@ function AnimatedMetricValue({ target, suffix }: { target: number; suffix: strin
         const duration = 520;
         const startTime = performance.now();
 
-        let raf = 0;
         const tick = (now: number) => {
           const t = Math.min(1, (now - startTime) / duration);
           const eased = 1 - Math.pow(1 - t, 3);
@@ -73,14 +73,15 @@ function AnimatedMetricValue({ target, suffix }: { target: number; suffix: strin
           }
         };
         raf = requestAnimationFrame(tick);
-
-        return () => cancelAnimationFrame(raf);
       },
       { threshold: 0.3 },
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [target]);
 
   return (
@@ -95,7 +96,7 @@ export function StudioMetricsBanner() {
   return (
     <section
       aria-label="Studio track record metrics"
-      className="w-full border-y border-border bg-card/65"
+      className="cv-auto w-full border-y border-border bg-card/65"
     >
       <div className="studio-frame py-14 md:py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-border/80 pb-6">

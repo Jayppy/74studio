@@ -11,8 +11,15 @@ import {
 } from "@/lib/cover-art";
 
 describe("cover-art catalog", () => {
-  it("ships 8 seeded human-designed cover artworks with existing local files", () => {
-    expect(INITIAL_COVER_ART).toHaveLength(8);
+  it("ships 5 seeded human-designed album cover artworks with existing local files", () => {
+    expect(INITIAL_COVER_ART).toHaveLength(5);
+    expect(INITIAL_COVER_ART.map((i) => i.id)).toEqual([
+      "strange-5s-top-villain",
+      "kira-rizavi-hit-it-4-free",
+      "chessanzo-you-feel",
+      "innsmouth-release-cover",
+      "nocturne-character-cover",
+    ]);
     for (const item of INITIAL_COVER_ART) {
       expect(item.visible).toBe(true);
       expect(item.imageUrl.startsWith("/portfolio-cover-art/")).toBe(true);
@@ -70,6 +77,10 @@ describe("cover-art catalog", () => {
     expect(project.category).toBe("CoverArt");
     expect(project.source).toBe("artwork");
     expect(project.artworkUrl).toBe(first.imageUrl);
-    expect(project.vertical).toBe(true);
+    expect(project.vertical).toBe(false);
+    expect(project.format).toBe("1:1 Release Cover");
+
+    const portrait = INITIAL_COVER_ART[3]!;
+    expect(coverArtToProject(portrait).vertical).toBe(true);
   });
 });

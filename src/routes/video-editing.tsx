@@ -256,7 +256,7 @@ function Editing() {
           })}
         </div>
         {selected.length ? (
-          <ProjectGrid projects={selected} />
+          <ProjectGrid projects={selected} initialLimit={12} pageSize={12} />
         ) : (
           <p className="border-y border-border py-12 text-muted-foreground">
             No published {filter.toLowerCase()} projects in this selection yet. Choose All to view

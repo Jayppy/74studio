@@ -10,28 +10,55 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   "3D": "3D",
   Lyric: "Lyric Videos",
   Editing: "Video Editing",
-  UGC: "UGC/Product Ads",
+  UGC: "Promotional",
   CoverArt: "Cover Art",
 };
 
 export type ShowcaseTab =
-  "All" | "Video Editing" | "Music Videos" | "Animation" | "Cover Art" | "Ads";
+  | "All"
+  | "Music Videos"
+  | "Video Editing"
+  | "Visualizers & Lyric"
+  | "Animation"
+  | "Cover Art"
+  | "Promotional";
 
 export const SHOWCASE_TABS: readonly ShowcaseTab[] = [
   "All",
-  "Video Editing",
   "Music Videos",
+  "Video Editing",
+  "Visualizers & Lyric",
   "Animation",
   "Cover Art",
-  "Ads",
+  "Promotional",
 ];
+
+export type PortfolioOriginFilter = "All Work" | "Commissioned" | "Concept";
+
+export const PORTFOLIO_ORIGIN_FILTERS: readonly PortfolioOriginFilter[] = [
+  "All Work",
+  "Commissioned",
+  "Concept",
+];
+
+export function matchesOriginFilter(project: Project, filter: PortfolioOriginFilter): boolean {
+  if (filter === "All Work") return true;
+  if (filter === "Concept") return project.concept === true;
+  return project.concept !== true;
+}
+
+export function projectOriginBadge(project: Project): string {
+  if (project.category === "CoverArt") return "Non-AI Artwork";
+  if (project.category === "Lyric") return "Visualizers & Lyric";
+  if (project.category === "Editing") return "Editing Only";
+  if (project.category === "UGC") return "Promotional Edit";
+  return project.concept ? "Visual Concept" : "Animation / AI";
+}
 
 export function matchesShowcaseTab(project: Project, tab: ShowcaseTab): boolean {
   switch (tab) {
     case "All":
       return true;
-    case "Video Editing":
-      return project.category === "Editing";
     case "Music Videos":
       return (
         project.category === "3D" ||
@@ -39,12 +66,16 @@ export function matchesShowcaseTab(project: Project, tab: ShowcaseTab): boolean 
         project.category === "AI" ||
         project.category === "Lyric"
       );
+    case "Video Editing":
+      return project.category === "Editing";
+    case "Visualizers & Lyric":
+      return project.category === "Lyric";
     case "Animation":
       return project.category === "2D" || project.category === "3D";
     case "Cover Art":
       return project.category === "CoverArt";
-    case "Ads":
-      return project.category === "UGC";
+    case "Promotional":
+      return project.category === "UGC" || project.editType === "Promotional";
   }
 }
 
@@ -134,24 +165,50 @@ function MUSIC_VIDEOS_LOCAL(): Project[] {
       ...localClip("1XGjGPO92HIOL_bnPKGRCrip3kq2-ElmD", "Nothing Last Forever", "2D", false),
       thumb: nothingLastForeverThumb,
     },
-    localClip("16AMVTNBU4MOrNhCp3-2karmjWh-WzoYC", "Tunde Visual Track", "AI", false),
+    localClip("16AMVTNBU4MOrNhCp3-2karmjWh-WzoYC", "Tunde — Visual Release", "AI", false),
     localClip("1u7yhdTLstS-HKZTocKfYLh-iTJeA9Aqm", "I Am Music", "3D", false),
-    localClip("18H1apHNPbkEZCAd2acqTwaeSOawY1sOT", "Animated Music Video", "2D", false),
-    localClip("1igj3-mT2ehCfjM2_YdGU7VonmA2Mleio", "Night City Music Video", "AI", false),
-    localClip("1mSuySSWMQ91hLKf46N4F5KE_yLTO95dh", "Animated Music Video II", "2D", false),
+    localClip("18H1apHNPbkEZCAd2acqTwaeSOawY1sOT", "Neon Dusk — 2D Animated Visual", "2D", false),
+    localClip("1igj3-mT2ehCfjM2_YdGU7VonmA2Mleio", "Night City — AI Concept Visual", "AI", false),
+    localClip(
+      "1mSuySSWMQ91hLKf46N4F5KE_yLTO95dh",
+      "Prism Horizon — 2D Visual Release",
+      "2D",
+      false,
+    ),
   ];
 }
 
 // Selected works collection in the studio's chosen order (imported locally as native MP4s).
 function SELECTED_WORKS_LOCAL(): Project[] {
   return [
-    localClip("1H2ZflNjzIby1v8nmuAMYuNzqQG78NvNz", "Music Video Edit 2", "3D", false),
-    localClip("1mILDFDWrzQKWi_mLFQItUHfPlIbEDDqz", "Music Video Edit 1", "AI", false),
-    localClip("11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5", "Music Video 3", "AI", false),
-    localClip("1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl", "Music Video 2", "AI", false),
-    localClip("1OD1-xp7GvFcey68WOLOjsY0b-dCJAM0T", "Music Video 1", "3D", false),
+    localClip(
+      "1H2ZflNjzIby1v8nmuAMYuNzqQG78NvNz",
+      "Obsidian Chrome — 3D Visual Study",
+      "3D",
+      false,
+    ),
+    localClip("1mILDFDWrzQKWi_mLFQItUHfPlIbEDDqz", "Afterhours Echo — AI Visual Cut", "AI", false),
+    localClip(
+      "11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5",
+      "Velvet Skyline — AI Visual Release",
+      "AI",
+      false,
+    ),
+    localClip("1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl", "Midnight Static — AI Concept Cut", "AI", false),
+    localClip(
+      "1OD1-xp7GvFcey68WOLOjsY0b-dCJAM0T",
+      "Silver Horizon — 3D Music Release",
+      "3D",
+      false,
+    ),
     {
-      ...localClip("1v7X-57LmZgb98f_b4lk1PXEpuTK6FRIR", "Mixtrap Version 1", "3D", false),
+      ...localClip(
+        "1v7X-57LmZgb98f_b4lk1PXEpuTK6FRIR",
+        "MixTrapNation — Vertical 3D Visual",
+        "3D",
+        false,
+      ),
+      client: "MixTrapNation",
       thumb: mixtrapThumb,
       vertical: true,
     },
@@ -163,9 +220,17 @@ function SELECTED_WORKS_LOCAL(): Project[] {
       techniques: "Rhythmic pacing · Colour polish · Seamless transitions",
       format: "16:9 Landscape",
     },
-    localClip("17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA", "Lyric Video", "Lyric", false),
+    localClip(
+      "17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA",
+      "Kinetic Cadence — Lyric Visual",
+      "Lyric",
+      false,
+    ),
     localClip("1VweRgOeq-eH4xcBwuPYukKLopyIT0wms", "Gig Kimi", "2D", false),
-    localClip("1DsWThcdNuALSirXTErgPByuWe6f1CmvX", "Delta Blues Outlaws", "3D", false),
+    {
+      ...localClip("1DsWThcdNuALSirXTErgPByuWe6f1CmvX", "Blues Comes Callin'", "3D", false),
+      client: "Delta Blues Outlaws",
+    },
     {
       ...localClip("1V4vzxLwsDF3VQPfXY68WrZHDLhl6dtzQ", "Confetti", "Editing", false),
       editType: "Short-form",
@@ -182,9 +247,10 @@ function SELECTED_WORKS_LOCAL(): Project[] {
       techniques: "Lyric timing · Shot assembly · Colour grading",
       format: "16:9 Landscape",
     },
-    localClip("1fs1cjjHNoj0JpKIFVWTlG6gmJM_NhUtw", "Anime Music Video", "2D", false),
+    localClip("1fs1cjjHNoj0JpKIFVWTlG6gmJM_NhUtw", "Kitsune Drift — 2D Anime Visual", "2D", false),
     {
       ...localClip("1GiA_H2fHkTdGUhUxBLkVFddclUAahqZF", "30 Seconds Demo", "Editing", false),
+      client: "Gianfranco Pescetti",
       thumb: thirtySecondsDemoThumb,
       editType: "Promotional",
       blurb:
@@ -192,7 +258,7 @@ function SELECTED_WORKS_LOCAL(): Project[] {
       techniques: "Tight pacing · Title callouts · Sound finishing",
       format: "16:9 Landscape",
     },
-    localClip("1W9ScQJBCW7kWwLcjo_l7Qt2vR5Pri8YN", "3D Music Video", "3D", false),
+    localClip("1W9ScQJBCW7kWwLcjo_l7Qt2vR5Pri8YN", "Astral Stage — 3D Visual Study", "3D", false),
   ];
 }
 
@@ -208,7 +274,12 @@ function MORE_FROM_SELECTED_FOLDER(): Project[] {
       format: "16:9 Landscape",
     },
     {
-      ...localClip("1XZ4WEEweSdHHcuwwGo28S2mG8cuyQP6b", "Music Video", "Editing", false),
+      ...localClip(
+        "1XZ4WEEweSdHHcuwwGo28S2mG8cuyQP6b",
+        "Stageframe — Performance Video Edit",
+        "Editing",
+        false,
+      ),
       editType: "Music",
       blurb:
         "Supplied-footage music edit assembled for atmosphere, pacing and audio synchronisation.",
@@ -510,6 +581,64 @@ export function homeShowcaseProjects(coverArtProjects: Project[] = []): Project[
   return [STUDIO_SHOWREEL, ...base, ...ads, ...coverArtProjects];
 }
 
+export type HomeMusicTab =
+  "All Music" | "Music Videos" | "Animation" | "Music Editing" | "Cover Art";
+
+export const HOME_MUSIC_TABS: readonly HomeMusicTab[] = [
+  "All Music",
+  "Music Videos",
+  "Animation",
+  "Music Editing",
+  "Cover Art",
+];
+
+const HOME_MUSIC_LEAD_IDS = [
+  "1XGjGPO92HIOL_bnPKGRCrip3kq2-ElmD", // Nothing Last Forever (2D)
+  "1DsWThcdNuALSirXTErgPByuWe6f1CmvX", // Delta Blues Outlaws (3D)
+  "1Qloh4FPUV4R_fAah3If17yjzHgr4PXpU", // Memories Together (Music Edit)
+  "1v7X-57LmZgb98f_b4lk1PXEpuTK6FRIR", // Mixtrap Version 1 (3D)
+  "1GiA_H2fHkTdGUhUxBLkVFddclUAahqZF", // 30 Seconds Demo (Promotional Music Edit)
+] as const;
+
+/** Music-only showcase list for the redesigned Homepage: zero gaming, podcast, trading, or UGC ads. */
+export function homeMusicShowcaseProjects(coverArtProjects: Project[] = []): Project[] {
+  const lead = HOME_MUSIC_LEAD_IDS.map((vid) => PROJECTS.find((p) => p.videoId === vid)).filter(
+    (p): p is Project => !!p,
+  );
+  const selectedMusic = [...SELECTED_WORKS_LOCAL(), ...MUSIC_VIDEOS_LOCAL()].filter(
+    (p) => !HOME_MUSIC_LEAD_IDS.includes(p.videoId as (typeof HOME_MUSIC_LEAD_IDS)[number]),
+  );
+  const seen = new Set<string>([STUDIO_SHOWREEL.id]);
+  const deduped: Project[] = [STUDIO_SHOWREEL];
+  for (const item of [...lead, ...selectedMusic, ...coverArtProjects]) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    deduped.push(item);
+  }
+  return deduped;
+}
+
+export function matchesMusicShowcaseTab(project: Project, tab: HomeMusicTab): boolean {
+  switch (tab) {
+    case "All Music":
+      return true;
+    case "Music Videos":
+      return (
+        project.id === STUDIO_SHOWREEL.id ||
+        project.category === "3D" ||
+        project.category === "2D" ||
+        project.category === "AI" ||
+        project.category === "Lyric"
+      );
+    case "Animation":
+      return project.category === "2D" || project.category === "3D";
+    case "Music Editing":
+      return project.category === "Editing";
+    case "Cover Art":
+      return project.category === "CoverArt";
+  }
+}
+
 export const PROJECTS: Project[] = [
   // Flagship 60-second studio showreel
   STUDIO_SHOWREEL,
@@ -517,16 +646,16 @@ export const PROJECTS: Project[] = [
   ...SELECTED_WORKS_LOCAL(),
   ...MORE_FROM_SELECTED_FOLDER(),
   // YouTube @prodby74 — 3D work only; videos YouTube labels as altered/synthetic (AI) are excluded.
-  yt("GxrvbGWbQkA", "Cinematic Music Video"),
-  yt("G0yyBi3nE68", "Cinematic Music Video II"),
-  yt("R01jIXRq04Q", "Music Video", "Delta Blues Outlaws"),
-  yt("2K9uwPJVoPk", "Official Visualizer"),
-  yt("Dnci8iJ7VrY", "Cinematic Music Video III"),
-  yt("0DcF8TQQWDk", "Music Video I"),
-  yt("RushHt2nisM", "Music Video II"),
-  yt("fgimFUzczLo", "Music Video III"),
-  yt("WtOfuXSLuOM", "Animated Music Visual"),
-  yt("jfPsQLVv9ts", "Animated Music Visual II"),
+  yt("GxrvbGWbQkA", "Nocturne Stage — 3D Performance Visual"),
+  yt("G0yyBi3nE68", "Solaris — 3D World Visual"),
+  yt("R01jIXRq04Q", "Blues Session — Delta Blues Outlaws", "Delta Blues Outlaws"),
+  yt("2K9uwPJVoPk", "Monolith Pulse — Official 3D Visualizer"),
+  yt("Dnci8iJ7VrY", "Iron & Neon — 3D Narrative Visual"),
+  yt("0DcF8TQQWDk", "Crimson Wire — 3D Visual Study"),
+  yt("RushHt2nisM", "Glass Chamber — 3D Visual Study"),
+  yt("fgimFUzczLo", "Static Sky — 3D Visual Study"),
+  yt("WtOfuXSLuOM", "Orbit Motion — Animated Music Visual"),
+  yt("jfPsQLVv9ts", "Echo Chamber — Animated Music Visual"),
   // Music Video / Lyrics portfolio reels (native local MP4 playback)
   ...MUSIC_VIDEOS_LOCAL(),
   // Additional studio portfolio reels
@@ -572,13 +701,13 @@ export const byCategory = (c: Category) => PROJECTS.filter((p) => p.category ===
 /** Service page that describes each portfolio category, used to link projects to their service. */
 export const SERVICE_ROUTE: Record<
   Category,
-  "/music-videos" | "/video-editing" | "/ugc-ads" | "/album-cover-artwork"
+  "/music-videos" | "/music-visuals" | "/video-editing" | "/release-artwork"
 > = {
   AI: "/music-videos",
   "2D": "/music-videos",
   "3D": "/music-videos",
-  Lyric: "/music-videos",
+  Lyric: "/music-visuals",
   Editing: "/video-editing",
-  UGC: "/ugc-ads",
-  CoverArt: "/album-cover-artwork",
+  UGC: "/video-editing",
+  CoverArt: "/release-artwork",
 };

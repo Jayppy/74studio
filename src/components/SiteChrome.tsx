@@ -1,14 +1,45 @@
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { NAV, SOCIALS, STUDIO_EMAIL } from "@/lib/site";
+import { HEADER_NAV, NAV, SOCIALS, STUDIO_EMAIL, type HeaderDropdownItem } from "@/lib/site";
 import { DiscordLink } from "@/components/DiscordButton";
 import { FestiveBanner } from "@/components/Festive";
 import { StudioSoundToggle } from "@/components/StudioSoundToggle";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<"services" | "partners" | null>(null);
+  const [mobileGroup, setMobileGroup] = useState<"services" | "partners" | null>("services");
+  const navRef = useRef<HTMLElement>(null);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    setOpen(false);
+    setOpenDropdown(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!openDropdown) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenDropdown(null);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [openDropdown]);
+
+  const isDropdownActive = (items: readonly HeaderDropdownItem[]) =>
+    items.some((item) => pathname === item.to);
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/[0.98]">
       <FestiveBanner />
@@ -16,17 +47,81 @@ export function SiteHeader() {
         <Link to="/" aria-label="74 STUDIO home" className="shrink-0">
           <BrandLogo className="h-12 w-auto md:h-14" />
         </Link>
-        <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">
-          {NAV.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              activeOptions={{ exact: n.to === "/" }}
-              className="relative whitespace-nowrap shrink-0 rounded-sm px-3 py-2 font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-foreground/80 transition hover:bg-steel-soft hover:text-foreground after:absolute after:inset-x-3 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-steel after:transition data-[status=active]:text-foreground data-[status=active]:after:scale-x-100"
-            >
-              {n.label}
-            </Link>
-          ))}
+        <nav ref={navRef} className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          {HEADER_NAV.map((entry) => {
+            if (entry.type === "link") {
+              return (
+                <Link
+                  key={entry.to}
+                  to={entry.to}
+                  activeOptions={{ exact: entry.to === "/" }}
+                  className="relative shrink-0 whitespace-nowrap rounded-sm px-3.5 py-2 font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-foreground/80 transition hover:bg-steel-soft hover:text-foreground after:absolute after:inset-x-3.5 after:-bottom-[15px] after:h-0.5 after:origin-left after:scale-x-0 after:bg-steel after:transition data-[status=active]:text-foreground data-[status=active]:after:scale-x-100"
+                >
+                  {entry.label}
+                </Link>
+              );
+            }
+            const expanded = openDropdown === entry.id;
+            const activeChild = isDropdownActive(entry.items);
+            return (
+              <div
+                key={entry.id}
+                className="relative"
+                onMouseEnter={() => setOpenDropdown(entry.id)}
+                onMouseLeave={() => setOpenDropdown((prev) => (prev === entry.id ? null : prev))}
+              >
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-haspopup="menu"
+                  onClick={() => setOpenDropdown((prev) => (prev === entry.id ? null : entry.id))}
+                  className={`relative inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-sm px-3.5 py-2 font-display text-[13px] font-semibold uppercase tracking-[0.08em] transition hover:bg-steel-soft hover:text-foreground ${
+                    activeChild || expanded ? "text-foreground" : "text-foreground/80"
+                  }`}
+                >
+                  <span>{entry.label}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${expanded ? "rotate-180 text-steel" : ""}`}
+                    aria-hidden="true"
+                  />
+                  {activeChild && (
+                    <span
+                      className="absolute inset-x-3.5 -bottom-[15px] h-0.5 bg-steel"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+                {expanded && (
+                  <div
+                    role="menu"
+                    aria-label={`${entry.label} menu`}
+                    className="absolute left-0 top-full z-50 w-72 pt-2"
+                  >
+                    <div className="rounded-lg border border-border bg-card p-2 shadow-card">
+                      {entry.items.map((item) => (
+                        <Link
+                          key={`${item.to}-${item.label}`}
+                          role="menuitem"
+                          to={item.to}
+                          hash={item.hash}
+                          search={item.search}
+                          onClick={() => setOpenDropdown(null)}
+                          className="block rounded-md px-3.5 py-2.5 transition hover:bg-steel-soft focus:bg-steel-soft focus:outline-none"
+                        >
+                          <span className="block font-display text-xs font-semibold uppercase tracking-[0.1em] text-foreground">
+                            {item.label}
+                          </span>
+                          <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                            {item.detail}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
         <div className="flex shrink-0 items-center gap-3">
           <Link to="/contact" className="btn-chrome hidden whitespace-nowrap sm:inline-flex">
@@ -34,7 +129,7 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-sm border border-border text-foreground xl:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-sm border border-border text-foreground lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -47,20 +142,67 @@ export function SiteHeader() {
       {open && (
         <nav
           id="mobile-nav"
-          className="border-t border-border bg-background px-5 py-4 xl:hidden"
+          className="max-h-[calc(100vh-72px)] overflow-y-auto border-t border-border bg-background px-5 py-4 lg:hidden"
           aria-label="Mobile"
         >
-          {NAV.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              activeOptions={{ exact: n.to === "/" }}
-              onClick={() => setOpen(false)}
-              className="block border-l-2 border-transparent py-3 pl-4 font-display text-lg font-semibold uppercase tracking-wider text-foreground/85 data-[status=active]:border-steel data-[status=active]:text-steel"
-            >
-              {n.label}
-            </Link>
-          ))}
+          {HEADER_NAV.map((entry) => {
+            if (entry.type === "link") {
+              return (
+                <Link
+                  key={entry.to}
+                  to={entry.to}
+                  activeOptions={{ exact: entry.to === "/" }}
+                  onClick={() => setOpen(false)}
+                  className="block border-l-2 border-transparent py-3 pl-4 font-display text-lg font-semibold uppercase tracking-wider text-foreground/85 data-[status=active]:border-steel data-[status=active]:text-steel"
+                >
+                  {entry.label}
+                </Link>
+              );
+            }
+            const groupExpanded = mobileGroup === entry.id;
+            return (
+              <div key={entry.id} className="border-y border-border/70 py-1.5">
+                <button
+                  type="button"
+                  aria-expanded={groupExpanded}
+                  onClick={() => setMobileGroup((prev) => (prev === entry.id ? null : entry.id))}
+                  className="flex w-full items-center justify-between py-2.5 pl-4 pr-2 font-display text-lg font-semibold uppercase tracking-wider text-foreground"
+                >
+                  <span>{entry.label}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-steel transition-transform ${groupExpanded ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {groupExpanded && (
+                  <div className="space-y-1 pb-2 pl-6">
+                    {entry.items.map((item) => (
+                      <Link
+                        key={`${item.to}-${item.label}`}
+                        to={item.to}
+                        hash={item.hash}
+                        search={item.search}
+                        onClick={() => setOpen(false)}
+                        className="block rounded-sm py-2 pl-3 transition hover:bg-steel-soft"
+                      >
+                        <span className="block font-display text-sm font-semibold uppercase tracking-wider text-foreground/90">
+                          {item.label}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">{item.detail}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <Link
+            to="/blog"
+            onClick={() => setOpen(false)}
+            className="block border-l-2 border-transparent py-3 pl-4 font-display text-lg font-semibold uppercase tracking-wider text-foreground/85 data-[status=active]:border-steel data-[status=active]:text-steel"
+          >
+            Blog
+          </Link>
           <Link to="/contact" onClick={() => setOpen(false)} className="btn-chrome mt-4 w-full">
             Start a project
           </Link>
@@ -81,8 +223,8 @@ export function SiteFooter() {
         <div className="md:col-span-1">
           <BrandLogo loading="lazy" />
           <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-            An independent creative studio producing music videos, animation, and edited content for
-            artists and brands worldwide.
+            Music video production, filming, animation, visualizers and release content for
+            independent artists, record labels and creative teams worldwide.
           </p>
         </div>
         <div>
@@ -102,40 +244,30 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2.5 text-[15px]">
             <li>
               <Link to="/music-videos" className="text-foreground/75 transition hover:text-steel">
-                AI Music Videos
+                Music Video Production & Filming
               </Link>
             </li>
             <li>
               <Link to="/music-videos" className="text-foreground/75 transition hover:text-steel">
-                2D Animation
+                2D, 3D & AI Music Videos
               </Link>
             </li>
             <li>
-              <Link to="/music-videos" className="text-foreground/75 transition hover:text-steel">
-                3D Music Videos
-              </Link>
-            </li>
-            <li>
-              <Link to="/music-videos" className="text-foreground/75 transition hover:text-steel">
-                Lyric Videos
+              <Link to="/music-visuals" className="text-foreground/75 transition hover:text-steel">
+                Music Visualizers &amp; Lyric Videos
               </Link>
             </li>
             <li>
               <Link to="/video-editing" className="text-foreground/75 transition hover:text-steel">
-                Video Editing
-              </Link>
-            </li>
-            <li>
-              <Link to="/ugc-ads" className="text-foreground/75 transition hover:text-steel">
-                UGC & Product Ads
+                Video Editing (Supplied Footage)
               </Link>
             </li>
             <li>
               <Link
-                to="/album-cover-artwork"
+                to="/release-artwork"
                 className="text-foreground/75 transition hover:text-steel"
               >
-                Album Cover Artwork · Human-Designed
+                Release Artwork · Human-Designed
               </Link>
             </li>
             <li>
@@ -143,7 +275,7 @@ export function SiteFooter() {
                 to="/single-release-promo"
                 className="text-foreground/75 transition hover:text-steel"
               >
-                Complete Single Release Promo Content
+                Complete Single Release Suite
               </Link>
             </li>
           </ul>
@@ -199,7 +331,7 @@ export function SiteFooter() {
             </Link>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <span className="eyebrow">Creating visuals that move with the music.</span>
+            <span className="eyebrow">Music deserves a visual identity.</span>
             <StudioSoundToggle />
           </div>
         </div>

@@ -652,7 +652,7 @@
   {
     "key": "album_cover",
     "name": "Album Cover Art",
-    "minimum_charge": 75,
+    "minimum_charge": 80,
     "scope": "Starter: one original human-designed single cover; no AI-generated artwork.",
     "items": [
       {
@@ -688,7 +688,7 @@
       {
         "name": "Illustration and Artwork Design",
         "kind": "stage",
-        "rate": 25,
+        "rate": 30,
         "included_units": 0,
         "max_units": 20,
         "unit": null,
@@ -874,7 +874,7 @@
       {
         "name": "Release Discovery and Planning",
         "kind": "stage",
-        "rate": 20,
+        "rate": 15,
         "included_units": 0,
         "max_units": 20,
         "unit": null,
@@ -904,7 +904,7 @@
       {
         "name": "Single Cover Artwork",
         "kind": "stage",
-        "rate": 75,
+        "rate": 80,
         "included_units": 0,
         "max_units": 20,
         "unit": null,

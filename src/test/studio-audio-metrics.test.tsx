@@ -46,17 +46,17 @@ class MockAudioContext {
 }
 
 describe("StudioMetricsBanner", () => {
-  it("renders total completed projects, clients served, and industry awards won", () => {
+  it("renders total completed projects, clients served, and satisfied clients", () => {
     render(<StudioMetricsBanner />);
 
     expect(STUDIO_METRICS).toHaveLength(3);
     expect(screen.getByText("Completed projects")).toBeInTheDocument();
     expect(screen.getByText("Clients served")).toBeInTheDocument();
-    expect(screen.getByText("Industry awards won")).toBeInTheDocument();
+    expect(screen.getByText("Satisfied clients")).toBeInTheDocument();
 
     expect(screen.getByTestId("studio-metric-projects")).toHaveTextContent("240+");
     expect(screen.getByTestId("studio-metric-clients")).toHaveTextContent("110+");
-    expect(screen.getByTestId("studio-metric-awards")).toHaveTextContent("2");
+    expect(screen.getByTestId("studio-metric-satisfied")).toHaveTextContent("100+");
   });
 });
 

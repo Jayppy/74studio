@@ -122,13 +122,13 @@ export const CATALOG_V2_DEFAULTS: Record<string, CatalogService> = {
     summary:
       "Original, 100% human-designed cover artwork crafted to define your release's visual identity across every music platform—never AI-generated.",
     pricingModel: "fixed",
-    price: 75,
+    price: 80,
     unit: "per cover",
     ctaLabel: "Order This Service",
     active: true,
     needsReview: false,
     reviewNote: null,
-    route: "/album-cover-artwork",
+    route: "/release-artwork",
     position: 5,
   },
   single_release: {
@@ -266,7 +266,7 @@ export function buildCatalogV2SyncPayload(services: CatalogService[]): {
 /**
  * Resolves the authoritative value-based catalog from live Supabase rows + `catalog_v2_config`.
  * - If a service key is marked `migrated: true` in `catalog_v2_config`, admin-saved values in config + DB take full precedence.
- * - Before database sync (`!migrated`), the 4 per-minute video rates ($50/$80/$250/$350) and value-based copy are projected cleanly, while retained fixed-price services ($120, $75, $450, $180) respect existing DB `minimum_charge` if already customized.
+ * - Before database sync (`!migrated`), the 4 per-minute video rates ($50/$80/$250/$350) and value-based copy are projected cleanly, while retained fixed-price services ($120, $80, $450, $180) respect existing DB `minimum_charge` if already customized.
  */
 export function resolveCatalogServices(
   dbServices: PriceService[],

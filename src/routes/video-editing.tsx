@@ -174,8 +174,11 @@ function Editing() {
           ))}
         </div>
         <p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">
-          Filming, original AI video production and animated music videos are scoped under their
-          dedicated services rather than client-footage editing.
+          This page covers editing for footage you already have. Need creative direction,
+          on-location filming, or animated production?{" "}
+          <Link to="/music-videos" className="text-steel underline underline-offset-4">
+            Explore Music Video Production &amp; Filming →
+          </Link>
         </p>
       </section>
       <section className="w-full border-y border-border bg-card">

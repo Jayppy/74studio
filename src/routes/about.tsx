@@ -44,7 +44,7 @@ const blocks = [
   },
   {
     t: "Production approach",
-    d: "We blend 3D, 2D animation, AI-assisted tools and editorial editing, picking the right technique for the story and the release plan.",
+    d: "We pair creative direction and remotely coordinated on-location filming with 2D/3D animation, AI-assisted tools, and post-production—matching the medium to the song and release plan.",
   },
   {
     t: "Commitment to artists",
@@ -82,28 +82,49 @@ function About() {
       <ClientCreditsStrip />
       <StudioOperationsSection variant="full" />
       <section className="w-full border-t border-border bg-card">
-        <div className="studio-frame grid items-center gap-12 py-20 md:grid-cols-2">
-          <img
-            src={logo}
-            alt="74 STUDIO chrome emblem with metallic portrait"
-            width={1200}
-            height={400}
-            loading="lazy"
-            decoding="async"
-            className="w-full"
-          />
+        <div className="studio-frame grid items-center gap-12 py-20 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
+          <div className="space-y-4">
+            <div className="relative overflow-hidden rounded-lg border border-border bg-black shadow-card">
+              <img
+                src="/assets/aistudio/IMG-20261207-WA0007_1__536c5a44.jpg"
+                alt="John Peter — Founder & Creative Director at 74 STUDIO"
+                width={800}
+                height={1000}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/5] w-full object-cover object-top contrast-[1.04]"
+              />
+              <div
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_58%,oklch(0.08_0.008_255_/_0.72)_100%)]"
+                aria-hidden="true"
+              />
+            </div>
+            <img
+              src={logo}
+              alt="74 STUDIO chrome emblem"
+              width={1200}
+              height={400}
+              loading="lazy"
+              decoding="async"
+              className="mx-auto w-56 opacity-90"
+            />
+          </div>
           <div>
             <p className="eyebrow">Founder / Creative Director</p>
             <h2 className="mt-3 text-4xl font-bold uppercase">John Peter</h2>
             <p className="mt-5 text-muted-foreground">
-              John founded 74 STUDIO to give independent artists access to visuals with real
-              cinematic weight. He directs every project personally, from first listen to final
-              export.
+              John founded 74 STUDIO to give independent artists, labels, and creative teams access
+              to visuals with real cinematic weight. He directs every project personally—from
+              initial treatment and remote shoot supervision to final master sign-off.
             </p>
-            <p className="mt-6 eyebrow">Brand identity</p>
+            <blockquote className="mt-6 border-l-2 border-steel pl-4 text-base italic leading-relaxed text-foreground/90">
+              “A strong track deserves more than last-minute visuals. We treat every single,
+              visualizer, cover, and shoot like a defining moment in the artist&apos;s catalog.”
+            </blockquote>
+            <p className="mt-6 eyebrow">Studio standard</p>
             <p className="mt-3 text-muted-foreground">
-              The sculpted chrome 74 and metallic portrait reflect what we stand for: crafted,
-              industrial, and personal at the same time.
+              Every cover artwork is 100% human-designed, every live shoot is coordinated around an
+              approved treatment, and unreleased music stays locked under mutual NDA protection.
             </p>
           </div>
         </div>

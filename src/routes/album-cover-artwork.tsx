@@ -11,7 +11,7 @@ export const Route = createFileRoute("/album-cover-artwork")({
   head: () =>
     pageHead(
       "Non-AI Album Cover Design & Art | 74 Studio",
-      "Original, 100% human-designed album cover art and custom single artwork ($75 fixed investment) crafted without AI imagery for independent musicians.",
+      "Original, 100% human-designed album cover art and custom single artwork ($80 per cover) crafted without AI imagery for independent musicians.",
       "/album-cover-artwork",
       "website",
       {
@@ -45,7 +45,7 @@ function AlbumCoverArtwork() {
   const showPrice = service && service.active && service.price != null;
   const formatted = showPrice
     ? formatServiceRate(service, (usd) => formatMoney(usd, "USD"))
-    : { amount: "$75", unitLabel: "per cover" };
+    : { amount: "$80", unitLabel: "per cover" };
 
   return (
     <>

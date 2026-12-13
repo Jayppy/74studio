@@ -87,17 +87,17 @@ const PRICING_OFFER_CATALOG = {
       itemOffered: {
         "@type": "Service",
         name: "Music Visualizers & Spotify Canvas",
-        url: `${SITE_URL}/music-videos`,
+        url: `${SITE_URL}/music-visuals`,
       },
     },
     {
       "@type": "Offer",
       priceCurrency: "USD",
-      price: "75",
+      price: "80",
       itemOffered: {
         "@type": "Service",
         name: "Human-Designed Album & Single Cover Art",
-        url: `${SITE_URL}/album-cover-artwork`,
+        url: `${SITE_URL}/release-artwork`,
       },
     },
     {
@@ -133,6 +133,10 @@ const GENERAL_PRICING_FAQS: [string, string][] = [
     "Per-minute video services—Video Editing ($50/min), AI Music Videos ($80/min), 2D Animated Music Videos ($250/min), and 3D Animated Music Videos ($350/min)—scale directly with the final delivered runtime of your video.",
   ],
   [
+    "Why are Music Video Shoots & Full Productions quoted separately?",
+    "On-location filming, creative direction, crew coordination across preferred locations, and multi-deliverable shoot campaigns vary by concept, shoot days, and deliverables. Those projects are quoted individually rather than priced at per-minute editing rates.",
+  ],
+  [
     "Can I preview pricing in my local currency?",
     "Yes. Switch currencies using the currency selector to inspect indicative totals in your local currency. Final invoice currency is confirmed in your personal quotation.",
   ],
@@ -145,6 +149,115 @@ const GENERAL_PRICING_FAQS: [string, string][] = [
     "Click the CTA on any service card or calculate your runtime in the duration estimator to submit your brief. We review every project personally and confirm scope, schedule, and final investment directly.",
   ],
 ];
+
+const PRODUCTION_QUOTE_CATEGORIES = [
+  {
+    code: "01",
+    tag: "Post-Production · Published Rate",
+    title: "Music Video Editing Only",
+    badge: "From $50 / min",
+    inquiryService: "Short-Form/Long-Form Editing",
+    mode: "editing" as const,
+    detail:
+      "You already have shoot footage. We handle cutting, narrative pacing, colour grading, VFX polish, and master formatting.",
+  },
+  {
+    code: "02",
+    tag: "On-Location Filming",
+    title: "Music Video Shoot",
+    badge: "Request a Quote",
+    inquiryService: "Music Video Shoot (On-Location Filming)",
+    mode: "filming" as const,
+    detail:
+      "Performance or story-led shoots filmed in your chosen location with remote camera and production professionals coordinated by 74 STUDIO.",
+  },
+  {
+    code: "03",
+    tag: "End-to-End Flagship",
+    title: "Full Music Video Production",
+    badge: "Request a Quote",
+    inquiryService: "Full Music Video Production (Direction + Filming + Post)",
+    mode: "filming" as const,
+    detail:
+      "Complete journey from concept development, creative direction, and pre-production through filming, editing, colour, and final delivery.",
+  },
+  {
+    code: "04",
+    tag: "Pre-Production",
+    title: "Creative Direction & Production Planning",
+    badge: "Request a Quote",
+    inquiryService: "Creative Direction & Production Planning",
+    mode: "filming" as const,
+    detail:
+      "Concept development, written treatments, moodboards, storyboards, and shot planning tailored to your song and visual identity.",
+  },
+  {
+    code: "05",
+    tag: "Release Campaign Rollout",
+    title: "Music Video Production + Promotional Content",
+    badge: "Request a Quote",
+    inquiryService: "Music Video Production + Promotional Content",
+    mode: "filming" as const,
+    detail:
+      "Your flagship music video paired with vertical 9:16 cuts, release teasers, trailers, and behind-the-scenes edits where footage is captured.",
+  },
+] as const;
+
+const RELEASE_PACKAGE_TIERS = [
+  {
+    tier: "Starter Visual",
+    priceHint: "$80 – $120 fixed",
+    summary: "Single releases building core streaming presence.",
+    items: [
+      "100% human-designed single cover artwork ($80)",
+      "Optional Spotify Canvas or motion visualizer ($120)",
+      "DSP-ready square & vertical export specs",
+      "Direct brief-to-master creative oversight",
+    ],
+    ctaLabel: "Order artwork or visual",
+    to: "/release-artwork" as const,
+  },
+  {
+    tier: "Editorial & Animation",
+    priceHint: "$50 – $350 / finished min",
+    summary: "Supplied footage, AI, 2D, or 3D animated visuals.",
+    items: [
+      "Supplied-footage cutting & grade ($50/min)",
+      "AI-assisted visuals ($80/min) or 2D ($250/min)",
+      "Bespoke 3D environments & narrative cuts ($350/min)",
+      "Rhythmic audio sync & release master delivery",
+    ],
+    ctaLabel: "Estimate by runtime",
+    to: "/music-videos" as const,
+  },
+  {
+    tier: "Complete Single Suite",
+    priceHint: "$450 fixed",
+    summary: "Unified cover, video, and promo drop system.",
+    items: [
+      "Human-designed single cover artwork",
+      "Cohesive music video visual asset",
+      "Short promo visualizer for launch teasers",
+      "Single creative direction from cover to cut",
+    ],
+    ctaLabel: "Book single suite",
+    to: "/single-release-promo" as const,
+    featured: true,
+  },
+  {
+    tier: "Full Production / Partner",
+    priceHint: "Request a Quote",
+    summary: "On-location shoots, labels & agency rosters.",
+    items: [
+      "Remotely coordinated filming in your city",
+      "Treatments, storyboards & shot planning",
+      "Main cut + 9:16 social teasers & BTS edits",
+      "Multi-release label & agency scheduling",
+    ],
+    ctaLabel: "Request filming quote",
+    to: "/contact" as const,
+  },
+] as const;
 
 const PRICING_FAQ_JSON_LD = {
   "@context": "https://schema.org",
@@ -272,8 +385,17 @@ function Pricing() {
           transparently by final runtime, while fixed release assets carry one straightforward rate.
         </p>
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm">
+          <a href="#production-quotes" className="link-steel font-display uppercase tracking-wider">
+            Production Quotes →
+          </a>
           <a href="#service-pricing" className="link-steel font-display uppercase tracking-wider">
             Service Rates →
+          </a>
+          <a
+            href="#package-comparison"
+            className="link-steel font-display uppercase tracking-wider"
+          >
+            Compare Paths →
           </a>
           <a
             href="#duration-calculator"
@@ -286,6 +408,64 @@ function Pricing() {
           </a>
         </div>
       </PageHero>
+
+      <section
+        id="production-quotes"
+        className="w-full scroll-mt-24 border-t border-border bg-card"
+      >
+        <div className="studio-frame py-16 md:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow">Music Video Filming &amp; Full Production</p>
+              <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
+                <span className="text-chrome">Custom Production Quotations</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              Filming, creative direction, and multi-deliverable shoots are scoped around your
+              concept, preferred filming location, and rollout deliverables—never forced into flat
+              editing rates.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {PRODUCTION_QUOTE_CATEGORIES.map((item) => (
+              <article
+                key={item.code}
+                className="flex flex-col rounded-lg border border-border bg-background p-6 shadow-card transition hover:border-steel/60"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-steel">
+                    {item.code} · {item.tag}
+                  </span>
+                  <span className="rounded-sm border border-steel/40 bg-steel-soft px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-foreground">
+                    {item.badge}
+                  </span>
+                </div>
+                <h3 className="mt-3 font-display text-xl font-bold uppercase text-foreground">
+                  {item.title}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {item.detail}
+                </p>
+                <Link
+                  to="/contact"
+                  search={{
+                    service: item.inquiryService,
+                    mode: item.mode,
+                    display: item.badge,
+                    items: item.title,
+                  }}
+                  className="btn-line mt-6 w-full justify-center"
+                >
+                  {item.badge === "Request a Quote" ? "Request a Quote" : "Brief This Service"}{" "}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section id="service-pricing" className="studio-frame scroll-mt-24 py-16 md:py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
@@ -317,6 +497,61 @@ function Pricing() {
               onEstimateDuration={() => jumpToCalculator(service.key)}
             />
           ))}
+        </div>
+      </section>
+
+      <section
+        id="package-comparison"
+        className="w-full scroll-mt-24 border-t border-border bg-card/70"
+      >
+        <div className="studio-frame py-16 md:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow">At-a-Glance Comparison</p>
+              <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
+                <span className="text-chrome">Choose your release path</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Compare standalone visual assets, per-minute animation or editing, unified single
+              bundles, and custom filming productions.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {RELEASE_PACKAGE_TIERS.map((pkg) => (
+              <article
+                key={pkg.tier}
+                className={`flex flex-col rounded-lg border bg-background p-6 shadow-card ${
+                  "featured" in pkg && pkg.featured ? "border-steel/60" : "border-border"
+                }`}
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-steel">
+                  {pkg.tier}
+                </p>
+                <p className="mt-2 font-display text-2xl font-bold text-foreground">
+                  {pkg.priceHint}
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">{pkg.summary}</p>
+                <ul className="mt-5 flex-1 space-y-2 border-t border-border/80 pt-4 text-sm text-foreground/85">
+                  {pkg.items.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-steel" aria-hidden="true" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  to={pkg.to}
+                  className={`mt-6 w-full justify-center ${
+                    "featured" in pkg && pkg.featured ? "btn-chrome" : "btn-line"
+                  }`}
+                >
+                  {pkg.ctaLabel}
+                </Link>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

@@ -4,7 +4,15 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
-import { PROJECTS, SHOWCASE_TABS, matchesShowcaseTab, type ShowcaseTab } from "@/lib/portfolio";
+import {
+  PORTFOLIO_ORIGIN_FILTERS,
+  PROJECTS,
+  SHOWCASE_TABS,
+  matchesOriginFilter,
+  matchesShowcaseTab,
+  type PortfolioOriginFilter,
+  type ShowcaseTab,
+} from "@/lib/portfolio";
 import { coverArtToProject } from "@/lib/cover-art";
 import { coverArtQuery } from "@/lib/cover-art-query";
 import { pageHead, SITE_URL } from "@/lib/site";
@@ -16,8 +24,8 @@ export const Route = createFileRoute("/portfolio")({
   loader: ({ context }) => context.queryClient.ensureQueryData(coverArtQuery),
   head: () =>
     pageHead(
-      "Portfolio: Edits, Music Videos, Cover Art & Ads | 74 Studio",
-      "Explore selected video edits, 3D and 2D music videos, animation, human-designed album cover art and commercial product ads created by 74 Studio.",
+      "Music Video, Animation & Cover Art Portfolio | 74 Studio",
+      "Explore music video productions, 3D and 2D animation, visualizers, lyric videos, video editing and human-designed cover artwork by 74 Studio.",
       "/portfolio",
       "website",
       {
@@ -31,7 +39,7 @@ export const Route = createFileRoute("/portfolio")({
           isPartOf: { "@id": `${SITE_URL}/#website` },
           about: { "@id": `${SITE_URL}/#organization` },
           description:
-            "Curated showcase of 74 Studio video editing, music videos, 2D and 3D animation, cover art and commercial ad work.",
+            "Curated showcase of 74 Studio music video productions, 2D and 3D animation, visualizers, lyric videos, video editing and human-designed cover art.",
         },
       },
     ),
@@ -41,6 +49,7 @@ export const Route = createFileRoute("/portfolio")({
 function Portfolio() {
   const { data: coverArtData } = useSuspenseQuery(coverArtQuery);
   const [activeTab, setActiveTab] = useState<ShowcaseTab>("All");
+  const [originFilter, setOriginFilter] = useState<PortfolioOriginFilter>("All Work");
   const [isPending, startTransition] = useTransition();
 
   const allProjects = useMemo(() => {
@@ -50,9 +59,14 @@ function Portfolio() {
     return [...PROJECTS, ...coverArtProjects];
   }, [coverArtData]);
 
+  const tabPool = useMemo(
+    () => allProjects.filter((p) => matchesOriginFilter(p, originFilter)),
+    [allProjects, originFilter],
+  );
+
   const list = useMemo(
-    () => allProjects.filter((p) => matchesShowcaseTab(p, activeTab)),
-    [allProjects, activeTab],
+    () => tabPool.filter((p) => matchesShowcaseTab(p, activeTab)),
+    [tabPool, activeTab],
   );
 
   return (
@@ -60,26 +74,24 @@ function Portfolio() {
       <div className="relative w-full overflow-x-clip">
         <Snowfall count={8} />
         <PageHero eyebrow="Portfolio" title="Selected works">
-          A collection of visuals, stories, cover art, and creative productions from 74 STUDIO.
+          A curated archive of music videos, visualizers, editorial cuts, cover artwork, and concept
+          visual studies produced by 74 STUDIO.
           <p className="mt-4 text-base">
-            Browse our{" "}
+            Explore our{" "}
             <Link to="/music-videos" className="text-foreground underline underline-offset-4">
-              3D, 2D and AI music videos
+              music video production &amp; animation
+            </Link>
+            ,{" "}
+            <Link to="/music-visuals" className="text-foreground underline underline-offset-4">
+              visualizers &amp; lyric videos
             </Link>
             ,{" "}
             <Link to="/video-editing" className="text-foreground underline underline-offset-4">
-              short-form video edits
-            </Link>
-            ,{" "}
-            <Link
-              to="/album-cover-artwork"
-              className="text-foreground underline underline-offset-4"
-            >
-              human-designed cover art
+              supplied-footage video editing
             </Link>{" "}
             and{" "}
-            <Link to="/ugc-ads" className="text-foreground underline underline-offset-4">
-              UGC and product ads
+            <Link to="/release-artwork" className="text-foreground underline underline-offset-4">
+              human-designed release artwork
             </Link>
             . More videos live on our{" "}
             <a
@@ -98,13 +110,41 @@ function Portfolio() {
         <div className="mb-8">
           <OfferStrip text="Love what you see? Get 10% off any project booked before January 10, 2027." />
         </div>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border/70 pb-5">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter by work origin"
+          >
+            <span className="mr-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Origin:
+            </span>
+            {PORTFOLIO_ORIGIN_FILTERS.map((origin) => {
+              const selected = originFilter === origin;
+              return (
+                <button
+                  key={origin}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => startTransition(() => setOriginFilter(origin))}
+                  className="shrink-0 whitespace-nowrap rounded-sm border border-border bg-card/70 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-foreground/80 transition hover:border-steel aria-pressed:border-steel aria-pressed:bg-steel-soft aria-pressed:text-foreground"
+                >
+                  {origin}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Concept edits show craft studies clearly marked apart from commissioned client releases.
+          </p>
+        </div>
         <div
           className="mb-12 flex flex-wrap items-center gap-2 border-b border-border pb-6"
           role="tablist"
           aria-label="Filter portfolio by category"
         >
           {SHOWCASE_TABS.map((tab) => {
-            const count = allProjects.filter((p) => matchesShowcaseTab(p, tab)).length;
+            const count = tabPool.filter((p) => matchesShowcaseTab(p, tab)).length;
             const selected = activeTab === tab;
             return (
               <button
@@ -128,7 +168,10 @@ function Portfolio() {
         ) : list.length ? (
           <ProjectGrid projects={list} initialLimit={15} pageSize={15} />
         ) : (
-          <p className="text-muted-foreground">New work in this category is on the way.</p>
+          <p className="text-muted-foreground">
+            No items match this combination of origin filter and category. Try switching Origin back
+            to All Work.
+          </p>
         )}
       </section>
       <ClosingCta title="Want your track here next?" cta="Start a project" />

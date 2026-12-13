@@ -7,9 +7,14 @@ import {
   EDITING_NICHES,
   embedUrl,
   HOME_EDITING_SLUGS,
+  HOME_MUSIC_TABS,
+  homeMusicShowcaseProjects,
   homeSelectedWorks,
   homeShowcaseProjects,
+  matchesMusicShowcaseTab,
+  matchesOriginFilter,
   matchesShowcaseTab,
+  projectOriginBadge,
   PROJECTS,
   SHOWCASE_TABS,
   STUDIO_SHOWREEL,
@@ -42,6 +47,23 @@ describe("home Selected works", () => {
     ]);
   });
 
+  it("curates a music-only homepage showcase excluding non-music niches and UGC ads", () => {
+    const coverArtProjects = INITIAL_COVER_ART.map(coverArtToProject);
+    const musicHome = homeMusicShowcaseProjects(coverArtProjects);
+
+    expect(musicHome[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);
+    expect(musicHome.some((p) => p.category === "UGC")).toBe(false);
+    expect(
+      musicHome.some(
+        (p) => p.editType === "Gaming" || p.editType === "Podcast" || p.editType === "YouTube",
+      ),
+    ).toBe(false);
+
+    for (const tab of HOME_MUSIC_TABS) {
+      expect(musicHome.filter((p) => matchesMusicShowcaseTab(p, tab)).length).toBeGreaterThan(0);
+    }
+  });
+
   it("populates every unified showcase tab on both Homepage and Portfolio", () => {
     const coverArtProjects = INITIAL_COVER_ART.map(coverArtToProject);
     const homeItems = homeShowcaseProjects(coverArtProjects);
@@ -49,17 +71,26 @@ describe("home Selected works", () => {
 
     expect(SHOWCASE_TABS).toEqual([
       "All",
-      "Video Editing",
       "Music Videos",
+      "Video Editing",
+      "Visualizers & Lyric",
       "Animation",
       "Cover Art",
-      "Ads",
+      "Promotional",
     ]);
 
     for (const tab of SHOWCASE_TABS) {
       expect(homeItems.filter((p) => matchesShowcaseTab(p, tab)).length).toBeGreaterThan(0);
       expect(portfolioItems.filter((p) => matchesShowcaseTab(p, tab)).length).toBeGreaterThan(0);
     }
+
+    expect(
+      portfolioItems.filter((p) => matchesOriginFilter(p, "Commissioned")).length,
+    ).toBeGreaterThan(0);
+    expect(portfolioItems.filter((p) => matchesOriginFilter(p, "Concept")).length).toBeGreaterThan(
+      0,
+    );
+    expect(projectOriginBadge(STUDIO_SHOWREEL)).toBe("Editing Only");
 
     expect(homeItems[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);
     expect(portfolioItems[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);

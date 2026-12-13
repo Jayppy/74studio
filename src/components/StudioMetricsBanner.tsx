@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 export type StudioMetric = {
-  id: "projects" | "clients" | "awards";
+  id: "projects" | "clients" | "satisfied";
   label: string;
   target: number;
   suffix: string;
@@ -24,12 +24,12 @@ export const STUDIO_METRICS: readonly StudioMetric[] = [
     detail: "Independent artists, labels, creators & commercial teams across 20+ countries.",
   },
   {
-    id: "awards",
-    label: "Industry awards won",
-    target: 2,
-    suffix: "",
+    id: "satisfied",
+    label: "Satisfied clients",
+    target: 100,
+    suffix: "+",
     detail:
-      "Official festival selections, music visual honors & international design distinctions.",
+      "Independent artists, record labels & creative teams returning with verified five-star delivery.",
   },
 ] as const;
 

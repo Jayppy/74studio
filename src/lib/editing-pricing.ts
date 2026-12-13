@@ -172,5 +172,7 @@ export const LEGACY_PACKAGES_FOR_REVIEW: LegacyPackageForReview[] = [
 ];
 
 export function isMusicService(service: string) {
-  return /Music|Animation|Lyric|Visualizer|Single Release/.test(service);
+  return /Music|Animation|Lyric|Visualizer|Single Release|Cover Artwork|Creative Direction|Label/.test(
+    service,
+  );
 }

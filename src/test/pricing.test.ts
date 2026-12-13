@@ -105,8 +105,8 @@ describe("pricing estimate and duration math", () => {
     expect(
       formatServiceRate({ pricingModel: "per_minute", price: 50, unit: "finished minute" }, fmt),
     ).toEqual({ amount: "$50.00", unitLabel: "per finished minute" });
-    expect(formatServiceRate({ pricingModel: "fixed", price: 75, unit: "per cover" }, fmt)).toEqual(
-      { amount: "$75.00", unitLabel: "per cover" },
+    expect(formatServiceRate({ pricingModel: "fixed", price: 80, unit: "per cover" }, fmt)).toEqual(
+      { amount: "$80.00", unitLabel: "per cover" },
     );
     expect(
       formatServiceRate({ pricingModel: "custom", price: null, unit: "tailored" }, fmt),

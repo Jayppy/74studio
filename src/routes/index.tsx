@@ -1,8 +1,14 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Play } from "lucide-react";
+import { ArrowUpRight, Film, Play } from "lucide-react";
 import hero from "@/assets/hero-chrome.jpg";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { ProjectGrid, ProjectLightboxModal } from "@/components/ProjectGrid";
 import { StudioMetricsBanner } from "@/components/StudioMetricsBanner";
 import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
@@ -13,11 +19,11 @@ import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
 import { ClosingCta } from "@/components/SiteChrome";
 import { FestiveLights, HeroPromo, OfferStrip, Snowfall } from "@/components/Festive";
 import {
-  SHOWCASE_TABS,
+  HOME_MUSIC_TABS,
   STUDIO_SHOWREEL,
-  homeShowcaseProjects,
-  matchesShowcaseTab,
-  type ShowcaseTab,
+  homeMusicShowcaseProjects,
+  matchesMusicShowcaseTab,
+  type HomeMusicTab,
 } from "@/lib/portfolio";
 import { coverArtToProject } from "@/lib/cover-art";
 import { coverArtQuery } from "@/lib/cover-art-query";
@@ -34,40 +40,32 @@ export const Route = createFileRoute("/")({
   },
   head: () =>
     pageHead(
-      "74 Studio | Creative Video Production & Editing Studio",
-      "Independent creative studio delivering video editing, music videos, animation, cover art and brand visuals for creators, artists and brands worldwide.",
+      "74 Studio | Music Video Production & Visual Studio",
+      "Music video production, filming, editing, visualizers and release content for independent artists, record labels and creative teams worldwide.",
       "/",
       "website",
       {
         image: hero,
-        imageAlt: "74 Studio — Creative Video Production & Editing Studio",
+        imageAlt: "74 Studio — Music Video Production & Visual Content Studio",
         jsonLd: {
           "@context": "https://schema.org",
           "@type": "WebPage",
           "@id": `${SITE_URL}/#webpage`,
           url: `${SITE_URL}/`,
-          name: "74 Studio | Creative Video Production & Editing Studio",
+          name: "74 Studio | Music Video Production & Visual Studio",
           description:
-            "Independent creative studio delivering video editing, music videos, animation, cover art and brand visuals for creators, artists and brands worldwide.",
+            "Music video production, filming, editing, visualizers and release content for independent artists, record labels and creative teams worldwide.",
           isPartOf: { "@id": `${SITE_URL}/#website` },
           about: { "@id": `${SITE_URL}/#organization` },
           mainEntity: {
             "@type": "OfferCatalog",
-            name: "74 Studio Production Services",
+            name: "74 Studio Music Production Services",
             itemListElement: [
               {
                 "@type": "Offer",
                 itemOffered: {
                   "@type": "Service",
-                  name: "Video Editing & Content Production",
-                  url: `${SITE_URL}/video-editing`,
-                },
-              },
-              {
-                "@type": "Offer",
-                itemOffered: {
-                  "@type": "Service",
-                  name: "3D & 2D Music Videos",
+                  name: "Music Video Production & Filming",
                   url: `${SITE_URL}/music-videos`,
                 },
               },
@@ -75,8 +73,16 @@ export const Route = createFileRoute("/")({
                 "@type": "Offer",
                 itemOffered: {
                   "@type": "Service",
-                  name: "UGC & Product Ads",
-                  url: `${SITE_URL}/ugc-ads`,
+                  name: "Music Video Editing & Post-Production",
+                  url: `${SITE_URL}/video-editing`,
+                },
+              },
+              {
+                "@type": "Offer",
+                itemOffered: {
+                  "@type": "Service",
+                  name: "Music Visualizers & Lyric Videos",
+                  url: `${SITE_URL}/music-videos`,
                 },
               },
               {
@@ -103,90 +109,199 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const services = [
+const CAPABILITIES = [
   {
-    n: "01",
-    t: "Video Editing & Content Production",
-    d: "YouTube, short-form Reels and Shorts, podcasts, streams and brand edits shaped from your footage.",
-    to: "/video-editing",
+    title: "Concept to final cut",
+    detail: "Creative direction, on-location filming, 2D/3D animation & finishing",
   },
   {
-    n: "02",
-    t: "3D Music Videos",
-    d: "Cinematic 3D worlds and character-driven stories.",
-    to: "/music-videos",
+    title: "Multi-format release",
+    detail: "16:9 widescreen masters, 9:16 vertical cuts, Canvas & teasers",
   },
   {
-    n: "03",
-    t: "2D Animation",
-    d: "Custom illustrated animation synced to your music.",
-    to: "/music-videos",
+    title: "Remote or on-location",
+    detail: "Flexible workflows for independent artists, labels & agencies",
   },
   {
-    n: "04",
-    t: "UGC & Product Ads",
-    d: "Creator-style ads and product demos for brands.",
-    to: "/ugc-ads",
-  },
-  {
-    n: "05",
-    t: "Album Cover Artwork",
-    d: "Original album and single artwork. 100% human-designed, never AI-generated.",
-    to: "/album-cover-artwork",
-  },
-  {
-    n: "06",
-    t: "Complete Single Release Promo Content",
-    d: "Cover Artwork + Music Video + Short Promo Visualizer. One cohesive visual identity for your release.",
-    to: "/single-release-promo",
-  },
-  {
-    n: "07",
-    t: "AI Music Videos",
-    d: "AI-assisted cinematic visuals and conceptual storytelling.",
-    to: "/music-videos",
+    title: "Director-led oversight",
+    detail: "Dedicated specialists with unreleased-track NDA protection",
   },
 ] as const;
 
-const CAPABILITIES = [
+const SECONDARY_SERVICES = [
   {
-    title: "Multi-format delivery",
-    detail: "16:9 YouTube, 9:16 Reels & Shorts, and widescreen masters",
+    n: "02",
+    t: "Music Video Editing & Post-Production",
+    d: "Supplied-footage cutting, colour correction and grading, visual effects, and rhythmic master delivery for artists and channels.",
+    to: "/video-editing",
   },
   {
-    title: "Complete finishing",
-    detail: "Editorial pacing, captions, motion titles, SFX & colour polish",
+    n: "03",
+    t: "Music Visualizers & Lyric Videos",
+    d: "Designed visualizers, kinetic lyric direction, and Spotify Canvas loops shaped around your artwork and track dynamics.",
+    to: "/music-visuals",
   },
   {
-    title: "One-off or monthly",
-    detail: "Single project rates or recurring 4 / 8 / 12-video retainers",
+    n: "04",
+    t: "Release Artwork & Visual Identity",
+    d: "100% human-designed single, EP, and album covers crafted to anchor your release visuals—never AI-generated.",
+    to: "/release-artwork",
   },
   {
-    title: "Human creative direction",
-    detail: "Real editorial oversight across every cut and release",
+    n: "05",
+    t: "Promotional Video Content",
+    d: "Short-form 9:16 teasers, trailers, and multi-asset single release packages that keep momentum running after drop day.",
+    to: "/single-release-promo",
   },
 ] as const;
+
+const AUDIENCES = [
+  {
+    eyebrow: "01 · Independent Artists",
+    title: "Artists with active releases",
+    summary:
+      "Bring a single concept, demo, or existing footage and leave with a directed music video, visualizers, artwork, and vertical campaign clips.",
+    bullets: [
+      "On-location shoots, 2D/3D animation, or post-production",
+      "Transparent rates on editing, animation & release assets",
+      "Simple brief path—even when your concept is still early",
+    ],
+    ctaLabel: "Explore music services",
+    to: "/music-videos" as const,
+  },
+  {
+    eyebrow: "02 · Record Labels & Managers",
+    title: "Multi-artist release teams",
+    summary:
+      "Consistent visual direction, campaign rollouts, and dependable post-production across multiple artists, singles, and release calendars.",
+    bullets: [
+      "Coordinated multi-asset suites per single or EP drop",
+      "Confidential handling of unreleased tracks & footage under NDA",
+      "Single creative point of contact from treatment to master",
+    ],
+    ctaLabel: "Explore label solutions",
+    to: "/for-labels-and-management" as const,
+  },
+  {
+    eyebrow: "03 · Music Agencies",
+    title: "Promotional & marketing partners",
+    summary:
+      "Dependable external production and post-production capacity for tight release schedules, motion teasers, and social campaign deliverables.",
+    bullets: [
+      "Visualizers, short-form promos, editing & creative production",
+      "Clear brief handoffs, milestone reviews & defined deliverables",
+      "Project-based or recurring agreements scoped cleanly",
+    ],
+    ctaLabel: "Explore agency partnership",
+    to: "/creative-production-partner" as const,
+  },
+] as const;
+
+const RELEASE_SYSTEM = [
+  {
+    step: "01",
+    title: "Main Music Video",
+    detail:
+      "Lead visual storytelling built through on-location filming, 2D/3D animation, AI-assisted direction, or supplied-footage post-production.",
+  },
+  {
+    step: "02",
+    title: "Visualizer & Canvas",
+    detail:
+      "Dedicated listening visuals and seamless streaming loops keeping YouTube tracks and Spotify playback visually cohesive.",
+  },
+  {
+    step: "03",
+    title: "Release Teasers",
+    detail:
+      "Focused 15–30 second trailers and behind-the-scenes cuts engineered for pre-save announcements and release-week momentum.",
+  },
+  {
+    step: "04",
+    title: "Social Formats",
+    detail:
+      "Clean 9:16 vertical adaptations, lyric cut-downs, and hook clips ready for Reels, TikTok, and Shorts.",
+  },
+] as const;
+
+const PROCESS_STAGES = [
+  {
+    step: "01",
+    title: "Discovery",
+    detail:
+      "Share your track, lyrics, visual references, target release window, and project goals.",
+  },
+  {
+    step: "02",
+    title: "Direction",
+    detail:
+      "Align on visual treatment, concept or shoot plan, deliverables, quote, and schedule before rolling.",
+  },
+  {
+    step: "03",
+    title: "Production & Filming",
+    detail:
+      "Execute on-location filming, animation, visual design, or supplied-footage editing with milestone check-ins.",
+  },
+  {
+    step: "04",
+    title: "Refinement",
+    detail:
+      "Review progress cuts cleanly with structured feedback and minor tweaks locked within agreed scope.",
+  },
+  {
+    step: "05",
+    title: "Delivery",
+    detail:
+      "Receive colour-graded, audio-balanced masters exported across every agreed horizontal, vertical, and cover format.",
+  },
+] as const;
+
+const HOME_FAQS: readonly [string, string][] = [
+  [
+    "Does 74 STUDIO handle full music video production or only editing?",
+    "Both. We now offer music video shoots, creative direction, pre-production treatments, and full end-to-end production alongside our music video editing, 2D/3D animation, visualizers, and release artwork services.",
+  ],
+  [
+    "How does pricing differ between filming projects and editing or animation?",
+    "Editing supplied footage ($50/min), AI-assisted videos ($80/min), 2D animation ($250/min), 3D animation ($350/min), visualizers ($120), and single packages ($450) carry clear published rates. Filming and full music video productions are quoted individually by project requirements so you never pay mismatched guesswork fees.",
+  ],
+  [
+    "Can I start a brief if I only have the song and no treatment yet?",
+    "Yes. We regularly help artists move from an early track or rough feeling to a full treatment, moodboard, shot plan, and finished music video.",
+  ],
+  [
+    "How are unreleased tracks and raw shoot files handled?",
+    "All unreleased masters, stems, artwork concepts, and supplied footage stay confidential inside our director-led workflow under NDA protection until your release goes live.",
+  ],
+  [
+    "Do you turn one video project into vertical promo clips and teasers?",
+    "Yes. Every music video or shoot can be extended into a coordinated release content system covering teasers, vertical 9:16 social clips, Spotify Canvas loops, and behind-the-scenes edits when footage is available.",
+  ],
+];
 
 function Home() {
   const { data: testimonialsData } = useSuspenseQuery(testimonialsQuery);
   const { data: coverArtData } = useSuspenseQuery(coverArtQuery);
-  const featured = useMemo(() => {
+
+  const featuredMusic = useMemo(() => {
     const coverArtProjects = coverArtData.items
       .filter((item) => item.visible)
       .map(coverArtToProject);
-    return homeShowcaseProjects(coverArtProjects);
+    return homeMusicShowcaseProjects(coverArtProjects);
   }, [coverArtData]);
 
-  const [filter, setFilter] = useState<ShowcaseTab>("All");
+  const [filter, setFilter] = useState<HomeMusicTab>("All Music");
   const [showreelOpen, setShowreelOpen] = useState(false);
+
   const visibleFeatured = useMemo(
-    () => featured.filter((p) => matchesShowcaseTab(p, filter)),
-    [featured, filter],
+    () => featuredMusic.filter((p) => matchesMusicShowcaseTab(p, filter)),
+    [featuredMusic, filter],
   );
 
   return (
     <>
-      <section className="relative isolate flex min-h-[82vh] items-end overflow-hidden">
+      <section className="relative isolate flex min-h-[84vh] items-end overflow-hidden">
         <img
           src={hero}
           alt="Sculptural chrome forms lit in a dark studio"
@@ -202,20 +317,23 @@ function Home() {
         <Snowfall />
         <div className="studio-frame grid items-end gap-10 pb-16 pt-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pb-20">
           <div className="min-w-0">
-            <p className="eyebrow">We turn sound into something you can see.</p>
-            <h1 className="mt-5 text-5xl font-extrabold uppercase leading-[0.94] sm:text-6xl md:text-7xl lg:text-[6.25rem]">
-              <span className="text-chrome">Your music.</span>
+            <p className="eyebrow">74 STUDIO · Music Visual Production</p>
+            <h1 className="mt-5 text-5xl font-extrabold uppercase leading-[0.94] sm:text-6xl md:text-7xl lg:text-[5.5rem]">
+              <span className="text-chrome">Music deserves</span>
               <br />
-              <span className="text-gold-shine">Our visuals.</span>
+              <span className="text-gold-shine">a visual identity.</span>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-foreground/90">
-              74 STUDIO is an independent creative studio producing video editing, cinematic music
-              videos, 2D and 3D animation, visualizers and brand content for creators, artists and
-              brands worldwide.
+            <p className="mt-7 max-w-2xl text-lg leading-relaxed text-foreground/90">
+              Music video production, filming, visualizers and release content for independent
+              artists, labels and creative teams. From concept development and on-location filming
+              to cinematic editing and post-production, we bring music projects to life visually.
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
-              <Link to="/portfolio" className="btn-chrome whitespace-nowrap shrink-0">
-                Explore our work
+              <a href="#selected-music-work" className="btn-chrome whitespace-nowrap shrink-0">
+                Explore music work
+              </a>
+              <Link to="/contact" className="btn-line whitespace-nowrap shrink-0">
+                Start a project
               </Link>
               <button
                 type="button"
@@ -225,16 +343,13 @@ function Home() {
                 <Play className="h-3.5 w-3.5 fill-current text-gold" />
                 Watch Showreel (60s)
               </button>
-              <Link to="/pricing" className="btn-line whitespace-nowrap shrink-0">
-                View pricing
-              </Link>
             </div>
           </div>
           <HeroPromo />
         </div>
       </section>
 
-      <section className="border-y border-border bg-card/70" aria-label="Studio capabilities">
+      <section className="border-y border-border bg-card/70" aria-label="Production capabilities">
         <div className="studio-frame grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
           {CAPABILITIES.map((item) => (
             <div key={item.title} className="py-5 sm:px-5 sm:first:pl-0 sm:last:pr-0">
@@ -249,28 +364,28 @@ function Home() {
 
       <ClientCreditsStrip />
 
-      <section className="studio-frame py-24">
+      <section id="selected-music-work" className="studio-frame scroll-mt-24 py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="eyebrow">Portfolio</p>
+            <p className="eyebrow">Selected Music Work</p>
             <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
-              Selected works{" "}
+              Visuals built around sound{" "}
               <span className="text-gold" aria-hidden="true">
                 ✦
               </span>
             </h2>
           </div>
           <Link to="/portfolio" className="btn-line">
-            View all projects
+            View full portfolio
           </Link>
         </div>
         <div
           className="mb-10 flex flex-wrap items-center gap-2 border-b border-border pb-6"
           role="tablist"
-          aria-label="Filter selected works"
+          aria-label="Filter selected music work"
         >
-          {SHOWCASE_TABS.map((tab) => {
-            const count = featured.filter((p) => matchesShowcaseTab(p, tab)).length;
+          {HOME_MUSIC_TABS.map((tab) => {
+            const count = featuredMusic.filter((p) => matchesMusicShowcaseTab(p, tab)).length;
             const active = filter === tab;
             return (
               <button
@@ -289,30 +404,81 @@ function Home() {
             );
           })}
         </div>
-        <ProjectGrid projects={visibleFeatured} initialLimit={12} pageSize={12} />
+        <ProjectGrid projects={visibleFeatured} initialLimit={6} pageSize={6} />
       </section>
-
-      <CaseStudiesSection />
 
       <section className="cv-auto w-full border-y border-border bg-card">
         <FestiveLights />
         <div className="studio-frame py-24">
-          <p className="eyebrow">Services</p>
-          <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
-            What we create
-          </h2>
-          <div className="mt-8">
-            <OfferStrip text="Every service below is eligible this Christmas & New Year. Book before January 10, 2027; the discount is reflected in your quotation." />
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow">What we create</p>
+              <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
+                From initial idea to finished video
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              We don’t just edit music videos. We develop treatments, coordinate filming, animate
+              worlds, and finish complete release visuals under one roof.
+            </p>
           </div>
-          <div className="mt-10 divide-y divide-border border-y border-border">
-            {services.map((s) => (
+
+          <div className="mt-8">
+            <OfferStrip text="Seasonal Studio Offer: 10% off eligible post-production and design rates booked before January 10, 2027 (reflected in your quotation)." />
+          </div>
+
+          <article className="mt-10 rounded-lg border border-steel/45 bg-background p-7 shadow-card sm:p-10">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+              <div>
+                <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
+                  <Film className="h-3.5 w-3.5" aria-hidden="true" />
+                  01 · Primary Production Service
+                </p>
+                <h3 className="mt-3 font-display text-3xl font-bold uppercase sm:text-4xl">
+                  <span className="text-chrome">Music Video Production & Filming</span>
+                </h3>
+                <p className="mt-4 text-base leading-relaxed text-foreground/85">
+                  Full music video creation covering concept treatments, scene &amp; shot planning,
+                  on-location performance shoots, camera coordination, cinematic post-production,
+                  plus 2D, 3D, and AI-assisted formats.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link to="/music-videos" className="btn-chrome">
+                    Explore music video production
+                  </Link>
+                  <Link
+                    to="/contact"
+                    search={{ mode: "filming", service: "Music Video Shoot (On-Location Filming)" }}
+                    className="btn-line"
+                  >
+                    Request a shoot quote
+                  </Link>
+                </div>
+              </div>
+              <ul className="space-y-2.5 border-t border-border pt-6 text-sm text-foreground/85 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+                <li className="border-b border-border/70 pb-2">
+                  — On-location music video shoots &amp; artist performance filming
+                </li>
+                <li className="border-b border-border/70 pb-2">
+                  — Creative direction, treatments, moodboards &amp; shot lists
+                </li>
+                <li className="border-b border-border/70 pb-2">
+                  — Cinematic editing, colour grading, VFX &amp; master finishing
+                </li>
+                <li>— 3D, 2D illustrated &amp; clearly labeled AI-assisted worlds</li>
+              </ul>
+            </div>
+          </article>
+
+          <div className="mt-8 divide-y divide-border border-y border-border">
+            {SECONDARY_SERVICES.map((s) => (
               <Link
                 key={s.n}
                 to={s.to}
                 className="group grid items-baseline gap-4 px-2 py-8 transition hover:bg-steel-soft md:grid-cols-[80px_minmax(0,1fr)_minmax(0,1fr)_32px]"
               >
                 <span className="eyebrow">{s.n}</span>
-                <span className="font-display text-3xl font-semibold uppercase transition group-hover:text-steel md:text-4xl">
+                <span className="font-display text-2xl font-semibold uppercase transition group-hover:text-steel md:text-3xl">
                   {s.t}
                 </span>
                 <span className="text-muted-foreground">{s.d}</span>
@@ -328,28 +494,208 @@ function Home() {
         </div>
       </section>
 
+      <section className="cv-auto studio-frame py-24" aria-label="Who we work with">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="eyebrow">Who we work with</p>
+            <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
+              <span className="text-chrome">Built for release teams</span>
+            </h2>
+          </div>
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            Whether commissioning a single debut video or managing a multi-artist roster, our
+            workflow adapts cleanly to your release timeline.
+          </p>
+        </div>
+        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+          {AUDIENCES.map((group) => (
+            <article
+              key={group.eyebrow}
+              className="flex flex-col rounded-lg border border-border bg-card p-7 shadow-card"
+            >
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
+                {group.eyebrow}
+              </p>
+              <h3 className="mt-3 font-display text-2xl font-bold uppercase text-foreground">
+                {group.title}
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{group.summary}</p>
+              <ul className="mt-5 flex-1 space-y-2 border-t border-border/70 pt-4 text-sm text-foreground/85">
+                {group.bullets.map((b) => (
+                  <li key={b}>— {b}</li>
+                ))}
+              </ul>
+              <Link
+                to={group.to}
+                className="link-steel mt-6 inline-flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-[0.12em]"
+              >
+                {group.ctaLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <CaseStudiesSection />
+
+      <section className="cv-auto w-full border-y border-border bg-card">
+        <div className="studio-frame py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow">Release content system</p>
+              <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
+                <span className="text-chrome">One shoot. Complete rollout.</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+              Every flagship video can feed your entire release cycle—giving tracks cohesive visuals
+              across streaming, YouTube, and vertical feeds.
+            </p>
+          </div>
+          <ol className="mt-12 grid divide-y divide-border rounded-lg border border-border bg-background sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            {RELEASE_SYSTEM.map((item) => (
+              <li key={item.step} className="p-6">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel tabular-nums">
+                  {item.step}
+                </p>
+                <h3 className="mt-2 font-display text-xl font-semibold uppercase text-foreground">
+                  {item.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                  {item.detail}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="cv-auto w-full bg-background">
+        <div className="studio-frame pt-24 pb-8">
+          <p className="eyebrow">How it works</p>
+          <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
+            From brief to final delivery
+          </h2>
+          <ol className="mt-10 grid divide-y divide-border rounded-lg border border-border bg-card sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-5 lg:divide-x">
+            {PROCESS_STAGES.map((stage) => (
+              <li key={stage.step} className="p-5">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel tabular-nums">
+                  {stage.step}
+                </p>
+                <h3 className="mt-2 font-display text-lg font-semibold uppercase text-foreground">
+                  {stage.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{stage.detail}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <StudioOperationsSection variant="compact" />
+      </section>
+
       <StudioMetricsBanner />
 
       <TestimonialsCarousel reviews={testimonialsData.reviews} />
 
-      <section className="cv-auto studio-frame grid gap-12 border-t border-border py-28 md:grid-cols-2">
-        <h2 className="text-4xl font-bold uppercase leading-tight md:text-6xl">
-          <span className="text-chrome">Every track has a visual story.</span>
-        </h2>
-        <div className="space-y-6 text-lg leading-relaxed text-foreground/85">
-          <p>
-            We transform music into visual experiences through animation, cinematic storytelling,
-            and creative editing.
-          </p>
-          <p>Every project begins with the sound, the artist, and the story they want to tell.</p>
+      <section className="cv-auto w-full border-t border-border bg-card">
+        <div className="studio-frame py-24">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow">Pricing & Quotations</p>
+              <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
+                <span className="text-chrome">Clear scopes. Honest quoting.</span>
+              </h2>
+            </div>
+            <Link to="/pricing" className="btn-line">
+              View all rates &amp; calculator
+            </Link>
+          </div>
+          <div className="mt-12 grid gap-6 lg:grid-cols-3">
+            <article className="flex flex-col rounded-lg border border-steel/45 bg-background p-7 shadow-card">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
+                Filming &amp; Full Production
+              </p>
+              <h3 className="mt-2 font-display text-2xl font-bold uppercase">Request a Quote</h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                Music video shoots, creative direction, pre-production treatments, and combined
+                production + promo packages are quoted transparently per brief and shoot scope.
+              </p>
+              <Link
+                to="/contact"
+                search={{
+                  mode: "filming",
+                  service: "Full Music Video Production (Direction + Filming + Post)",
+                }}
+                className="btn-chrome mt-6 w-full justify-center"
+              >
+                Request a production quote
+              </Link>
+            </article>
+            <article className="flex flex-col rounded-lg border border-border bg-background p-7 shadow-card">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
+                Post-Production &amp; Animation
+              </p>
+              <h3 className="mt-2 font-display text-2xl font-bold uppercase tabular-nums">
+                From $50 / min
+              </h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                Supplied-footage editing ($50/min), AI-assisted visuals ($80/min), 2D animation
+                ($250/min), and 3D music videos ($350/min) calculated per finished runtime.
+              </p>
+              <Link
+                to="/pricing"
+                hash="duration-calculator"
+                className="btn-line mt-6 w-full justify-center"
+              >
+                Open duration calculator
+              </Link>
+            </article>
+            <article className="flex flex-col rounded-lg border border-border bg-background p-7 shadow-card">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
+                Visualizers, Art &amp; Suites
+              </p>
+              <h3 className="mt-2 font-display text-2xl font-bold uppercase tabular-nums">
+                $120 – $450 Suites
+              </h3>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                Fixed-rate Music Visualizers ($120), Human-Designed Cover Artwork, Short-Form Promo
+                Packs ($180), and Complete Single Release Promotion Suites ($450).
+              </p>
+              <Link to="/pricing" className="btn-line mt-6 w-full justify-center">
+                Compare release packages
+              </Link>
+            </article>
+          </div>
         </div>
       </section>
 
-      <StudioOperationsSection variant="compact" />
+      <section className="cv-auto w-full border-t border-border bg-background">
+        <div className="studio-frame grid gap-10 py-20 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-16">
+          <div className="min-w-0">
+            <p className="eyebrow">Production FAQ</p>
+            <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
+              <span className="text-chrome">Questions answered</span>
+            </h2>
+          </div>
+          <Accordion type="single" collapsible className="min-w-0">
+            {HOME_FAQS.map(([q, a]) => (
+              <AccordionItem key={q} value={q}>
+                <AccordionTrigger className="text-left font-display text-base font-semibold">
+                  {q}
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">{a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
 
       <StudioGuaranteesBand />
 
-      <ClosingCta title="Let's create something that moves people." cta="Start your project" />
+      <ClosingCta
+        title="We don't just edit music videos. We bring them to life."
+        cta="Start your project"
+      />
 
       <ProjectLightboxModal
         project={showreelOpen ? STUDIO_SHOWREEL : null}

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { CalendarCheck, Camera, FileDown, Film, Palette, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EDITING_SERVICE, isMusicService } from "@/lib/editing-pricing";
 import { toast } from "sonner";
@@ -13,12 +14,34 @@ import { useExchangeRates } from "@/lib/use-currency";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead, SERVICES, SITE_URL, SOCIALS, STUDIO_EMAIL } from "@/lib/site";
 
+export type ContactMode = "filming" | "editing" | "partner" | "artwork";
+
+type ContactSearch = {
+  mode?: ContactMode;
+  service?: string;
+  service_key?: string;
+  currency?: string;
+  estimate?: number;
+  display?: string;
+  items?: string;
+  final_duration?: string;
+  selection?: string;
+  brief_id?: string;
+  editing_id?: string;
+  no_campaign?: boolean;
+  call?: string;
+};
+
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
   validateSearch: (search: Record<string, unknown>): ContactSearch => {
     const out: ContactSearch = {};
     const str = (k: string, max: number) =>
       typeof search[k] === "string" ? String(search[k]).slice(0, max) : undefined;
+    const mode = str("mode", 20);
+    if (mode === "filming" || mode === "editing" || mode === "partner" || mode === "artwork") {
+      out.mode = mode;
+    }
     const service = str("service", 200);
     if (service) out.service = service;
     const serviceKey = str("service_key", 80);
@@ -40,12 +63,14 @@ export const Route = createFileRoute("/contact")({
     if (search["no_campaign"] === true || search["no_campaign"] === "true") out.no_campaign = true;
     const briefId = str("brief_id", 36);
     if (briefId && /^[0-9a-f-]{36}$/.test(briefId)) out.brief_id = briefId;
+    const call = str("call", 20);
+    if (call === "15min") out.call = call;
     return out;
   },
   head: () =>
     pageHead(
       "Contact 74 Studio | Request a Production Quote",
-      "Tell 74 Studio about your YouTube or short-form video edit, music video, cover artwork or brand ad project to receive a tailored production quote.",
+      "Tell 74 Studio about your music video shoot, creative direction, post-production edit, cover artwork or label/agency release to receive a quote.",
       "/contact",
       "website",
       {
@@ -61,20 +86,6 @@ export const Route = createFileRoute("/contact")({
     ),
   component: Contact,
 });
-
-type ContactSearch = {
-  service?: string;
-  service_key?: string;
-  currency?: string;
-  estimate?: number;
-  display?: string;
-  items?: string;
-  final_duration?: string;
-  selection?: string;
-  brief_id?: string;
-  editing_id?: string;
-  no_campaign?: boolean;
-};
 
 export const contactSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(120),
@@ -100,7 +111,7 @@ export const contactSchema = z.object({
       "Enter a positive whole number",
     )
     .optional(),
-  arrangement: z.string().trim().max(30).optional(),
+  arrangement: z.string().trim().max(60).optional(),
   profile_url: z
     .union([z.literal(""), z.string().trim().url("Enter a full link (https://...)").max(500)])
     .optional(),
@@ -108,16 +119,109 @@ export const contactSchema = z.object({
   description: z.string().trim().min(10, "Tell us a bit more (at least 10 characters)").max(5000),
 });
 
+const MODE_OPTIONS: {
+  id: ContactMode;
+  label: string;
+  hint: string;
+  defaultService: (typeof SERVICES)[number];
+  icon: typeof Camera;
+}[] = [
+  {
+    id: "filming",
+    label: "Music Video & Filming",
+    hint: "Shoots, direction, 2D/3D & full production",
+    defaultService: "Full Music Video Production (Direction + Filming + Post)",
+    icon: Camera,
+  },
+  {
+    id: "artwork",
+    label: "Visualizers & Artwork",
+    hint: "Cover art, visualizers, lyric & release suites",
+    defaultService: "Album Cover Artwork (Non-AI / Human-Designed)",
+    icon: Palette,
+  },
+  {
+    id: "editing",
+    label: "Supplied-Footage Editing",
+    hint: "Cut footage you already filmed ($50/min)",
+    defaultService: "Short-Form/Long-Form Editing",
+    icon: Film,
+  },
+  {
+    id: "partner",
+    label: "Label / Agency Partner",
+    hint: "Multi-artist calendars & agency volume",
+    defaultService: "Label / Management Multi-Artist Partnership",
+    icon: Users,
+  },
+];
+
+const FILMING_PROMO_ADDONS = [
+  "Short-form promotional edits",
+  "Vertical 9:16 social versions",
+  "Release teasers & trailers",
+  "Behind-the-scenes edit (if footage available)",
+] as const;
+
+const PARTNER_DELIVERABLES = [
+  "On-location music video filming",
+  "Music video post-production editing",
+  "Visualizers & Spotify Canvas",
+  "Kinetic lyric videos",
+  "9:16 vertical social cut-downs",
+  "Human-designed release artwork",
+] as const;
+
 const field =
   "mt-2 w-full rounded-md border border-input bg-background px-4 py-3 text-base text-foreground outline-none transition hover:border-foreground/50 focus:border-steel focus:ring-2 focus:ring-steel/30 aria-[invalid=true]:border-destructive";
 
+function inferInitialMode(search: ContactSearch): ContactMode {
+  if (search.mode) return search.mode;
+  if (
+    search.editing_id ||
+    search.service === EDITING_SERVICE ||
+    search.service_key === "video_editing"
+  ) {
+    return "editing";
+  }
+  if (
+    search.service_key === "album_cover" ||
+    search.service_key === "visualizer" ||
+    search.service_key === "single_release" ||
+    /Cover Artwork|Visualizer|Lyric|Single Release/.test(search.service ?? "")
+  ) {
+    return "artwork";
+  }
+  if (/Label|Agency|Partner/.test(search.service ?? "")) {
+    return "partner";
+  }
+  if (search.service === "UGC/Product Ads") {
+    return "editing";
+  }
+  return "filming";
+}
+
 function Contact() {
+  const search = Route.useSearch();
+  const initialMode = inferInitialMode(search);
+  const [mode, setMode] = useState<ContactMode>(initialMode);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const search = Route.useSearch();
-  const [selectedService, setSelectedService] = useState(search.service ?? "");
+
+  const initialService =
+    (SERVICES as readonly string[]).includes(search.service ?? "") && search.service
+      ? search.service
+      : (MODE_OPTIONS.find((m) => m.id === initialMode)?.defaultService ??
+        "Full Music Video Production (Direction + Filming + Post)");
+
+  const [selectedService, setSelectedService] = useState(initialService);
   const [editingDefaults, setEditingDefaults] = useState<Record<string, string>>({});
+  const [promoAddons, setPromoAddons] = useState<string[]>([]);
+  const [partnerDeliverables, setPartnerDeliverables] = useState<string[]>([]);
+  const [wantsDiscoveryCall, setWantsDiscoveryCall] = useState(search.call === "15min");
+  const [requireMutualNda, setRequireMutualNda] = useState(false);
+
   useEffect(() => {
     if (!search.editing_id) return;
     try {
@@ -145,6 +249,7 @@ function Contact() {
       /* The form stays usable without the optional draft. */
     }
   }, [search.editing_id]);
+
   const [description, setDescription] = useState("");
   useEffect(() => {
     if (!search.brief_id) return;
@@ -156,6 +261,7 @@ function Contact() {
       /* The form remains usable without browser storage. */
     }
   }, [search.brief_id]);
+
   const [quote, setQuote] = useState(search.estimate != null || search.items ? search : null);
   const campaign = useCampaign();
   const fx = useExchangeRates();
@@ -168,15 +274,83 @@ function Contact() {
     const rate = currency === "USD" ? 1 : fx.rates[currency];
     return formatMoney(convert(usd, rate), rate == null ? "USD" : currency);
   };
-  const presetService = (SERVICES as readonly string[]).includes(search.service ?? "")
-    ? search.service
-    : "";
+
+  function handleModeChange(nextMode: ContactMode) {
+    setMode(nextMode);
+    setErrors({});
+    const opt = MODE_OPTIONS.find((m) => m.id === nextMode);
+    if (opt) {
+      setSelectedService(opt.defaultService);
+    }
+  }
+
+  function toggleSelection(item: string, list: string[], setList: (next: string[]) => void) {
+    setList(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const raw = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const parsed = contactSchema.safeParse(raw);
+
+    const extraNotes: string[] = [];
+    if (mode === "filming") {
+      if (raw["song_title"]?.trim()) extraNotes.push(`Song title: ${raw["song_title"].trim()}`);
+      if (raw["music_genre"]?.trim()) extraNotes.push(`Genre: ${raw["music_genre"].trim()}`);
+      if (raw["filming_location"]?.trim())
+        extraNotes.push(`Preferred filming location: ${raw["filming_location"].trim()}`);
+      if (raw["video_type"]?.trim()) extraNotes.push(`Video type: ${raw["video_type"].trim()}`);
+      if (raw["concept_status"]?.trim())
+        extraNotes.push(`Concept status: ${raw["concept_status"].trim()}`);
+      if (raw["creative_direction_needed"]?.trim())
+        extraNotes.push(`Creative direction required: ${raw["creative_direction_needed"].trim()}`);
+      if (promoAddons.length)
+        extraNotes.push(`Additional promo deliverables: ${promoAddons.join(", ")}`);
+    } else if (mode === "partner") {
+      if (raw["partner_role"]?.trim()) extraNotes.push(`Role: ${raw["partner_role"].trim()}`);
+      if (raw["nda_required"]?.trim())
+        extraNotes.push(`NDA / Confidentiality: ${raw["nda_required"].trim()}`);
+      if (partnerDeliverables.length)
+        extraNotes.push(`Target deliverables: ${partnerDeliverables.join(", ")}`);
+    }
+
+    if (wantsDiscoveryCall) {
+      const callSummary = [
+        "15-Minute Creative Discovery Call requested",
+        raw["call_window"]?.trim() ? `Preferred window: ${raw["call_window"].trim()}` : "",
+        raw["call_channel"]?.trim() ? `Channel: ${raw["call_channel"].trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      extraNotes.push(callSummary);
+    }
+    if (requireMutualNda) {
+      extraNotes.push(
+        "Mutual NDA countersignature requested prior to unreleased track/stem transfer",
+      );
+    }
+
+    const composedDescription = extraNotes.length
+      ? `${raw["description"]?.trim() ?? ""}\n\n[Structured Brief Details]\n${extraNotes.join("\n")}`.slice(
+          0,
+          5000,
+        )
+      : (raw["description"] ?? "");
+
+    const normalizedRaw: Record<string, string> = {
+      ...raw,
+      service: selectedService || raw["service"] || "",
+      content_type:
+        raw["content_type"] ||
+        (mode === "filming"
+          ? [raw["video_type"], raw["music_genre"]].filter(Boolean).join(" · ").slice(0, 200)
+          : mode === "partner"
+            ? partnerDeliverables.join(", ").slice(0, 200)
+            : ""),
+      description: composedDescription,
+    };
+
+    const parsed = contactSchema.safeParse(normalizedRaw);
     if (!parsed.success) {
       const errs: Record<string, string> = {};
       parsed.error.issues.forEach((i) => (errs[String(i.path[0])] = i.message));
@@ -243,6 +417,10 @@ function Contact() {
       return;
     }
     form.reset();
+    setPromoAddons([]);
+    setPartnerDeliverables([]);
+    setWantsDiscoveryCall(false);
+    setRequireMutualNda(false);
     if (search.editing_id) {
       try {
         sessionStorage.removeItem(`studio-editing:${search.editing_id}`);
@@ -263,11 +441,16 @@ function Contact() {
     toast.success("Inquiry received. We'll be in touch.");
   }
 
+  const presetService = (SERVICES as readonly string[]).includes(search.service ?? "")
+    ? search.service
+    : "";
+
   return (
     <>
-      <PageHero eyebrow="Contact" title="Tell us what you're imagining.">
-        Whether you're releasing a single, planning an album, or creating promotional content, let's
-        discuss how 74 STUDIO can bring your vision to life.
+      <PageHero eyebrow="Start a project" title="Tell us what you're releasing.">
+        Whether you need on-location music video filming, creative direction, post-production from
+        existing footage, release artwork, or a roster partnership, share what you know
+        today—partial details are completely fine.
       </PageHero>
       <section className="studio-frame grid gap-16 pb-28 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-8">
@@ -277,7 +460,7 @@ function Contact() {
               <h2 className="text-3xl font-bold uppercase">Thank you.</h2>
               <p className="mt-4 text-muted-foreground">
                 Your inquiry has been received. We review every project personally and will reply to
-                the email you provided.
+                the email you provided with your tailored quote and next steps.
               </p>
               <div className="mt-8 rounded-md border border-border bg-background p-6">
                 <p className="font-display text-lg font-semibold uppercase">
@@ -296,8 +479,49 @@ function Contact() {
             <form
               onSubmit={onSubmit}
               noValidate
-              className="grid gap-6 rounded-lg border border-border bg-card p-6 shadow-card sm:grid-cols-2 md:p-10"
+              className="grid gap-6 rounded-lg border border-border bg-card p-5 shadow-card sm:grid-cols-2 md:p-10"
             >
+              <div className="sm:col-span-2">
+                <p className="eyebrow">1 · Choose inquiry focus</p>
+                <div
+                  className="mt-3 grid gap-2.5 sm:grid-cols-2"
+                  role="tablist"
+                  aria-label="Inquiry mode"
+                >
+                  {MODE_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const active = mode === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => handleModeChange(opt.id)}
+                        className={`flex items-start gap-3 rounded-md border p-3.5 text-left transition ${
+                          active
+                            ? "border-steel bg-steel-soft text-foreground"
+                            : "border-border bg-background/70 text-foreground/80 hover:border-foreground/40"
+                        }`}
+                      >
+                        <Icon
+                          className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-steel" : "text-muted-foreground"}`}
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0">
+                          <span className="block font-display text-xs font-bold uppercase tracking-[0.1em]">
+                            {opt.label}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-muted-foreground">
+                            {opt.hint}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {quote && (
                 <div
                   className="rounded-md border border-steel/50 bg-background p-5 sm:col-span-2"
@@ -365,23 +589,37 @@ function Contact() {
                   </div>
                 </div>
               )}
+
               <p className="text-sm text-muted-foreground sm:col-span-2">
-                Fields marked * are required. Every inquiry gets a personal reply with a tailored
-                quote.
+                Only fields marked * are required—you can leave unknown shoot dates, locations, or
+                budget open and we will scope them with you.
               </p>
-              <Field name="name" error={errors["name"]} label="Name *">
+
+              <Field name="name" error={errors["name"]} label="Your name *">
                 <input name="name" className={field} autoComplete="name" />
               </Field>
-              <Field name="email" error={errors["email"]} label="Email *">
+              <Field name="email" error={errors["email"]} label="Email address *">
                 <input name="email" type="email" className={field} autoComplete="email" />
               </Field>
+
               <Field
                 name="project_name"
                 error={errors["project_name"]}
-                label="Creator, channel or business name"
+                label={
+                  mode === "partner"
+                    ? "Label, management or agency name"
+                    : mode === "editing"
+                      ? "Artist, creator or channel name"
+                      : "Artist or project name"
+                }
               >
-                <input name="project_name" className={field} />
+                <input
+                  name="project_name"
+                  className={field}
+                  placeholder={mode === "partner" ? "e.g. Horizon Music Group" : "e.g. Artist name"}
+                />
               </Field>
+
               <Field name="service" error={errors["service"]} label="Service required *">
                 <select
                   name="service"
@@ -397,138 +635,432 @@ function Contact() {
                   ))}
                 </select>
               </Field>
-              <Field name="platform" error={errors["platform"]} label="Platform">
-                <select name="platform" className={field}>
-                  <option value="">Select a platform</option>
-                  {[
-                    "YouTube",
-                    "Instagram",
-                    "TikTok",
-                    "Twitch",
-                    "Kick",
-                    "Podcast",
-                    "Facebook",
-                    "Other",
-                  ].map((p) => (
-                    <option key={p}>{p}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field name="content_type" error={errors["content_type"]} label="Content type">
-                <input
-                  key={editingDefaults["content_type"] ?? "content"}
-                  name="content_type"
-                  className={field}
-                  defaultValue={editingDefaults["content_type"] ?? ""}
-                  placeholder="e.g. YouTube episode, podcast, promo"
-                />
-              </Field>
-              <Field
-                name="final_duration"
-                error={errors["final_duration"]}
-                label="Final video duration (minutes)"
-              >
-                <input
-                  key={editingDefaults["final_duration"] ?? search.final_duration ?? "final"}
-                  name="final_duration"
-                  className={field}
-                  defaultValue={editingDefaults["final_duration"] ?? search.final_duration ?? ""}
-                  placeholder="e.g. 2.5"
-                />
-              </Field>
-              <Field
-                name="raw_footage_duration"
-                error={errors["raw_footage_duration"]}
-                label="Raw footage duration (minutes)"
-              >
-                <input
-                  key={editingDefaults["raw_footage_duration"] ?? "raw"}
-                  name="raw_footage_duration"
-                  className={field}
-                  defaultValue={editingDefaults["raw_footage_duration"] ?? ""}
-                  placeholder="e.g. 45"
-                />
-              </Field>
-              <Field
-                name="video_count"
-                error={errors["video_count"]}
-                label="Number of videos required"
-              >
-                <input
-                  key={editingDefaults["video_count"] ?? "count"}
-                  name="video_count"
-                  type="number"
-                  min={1}
-                  step={1}
-                  className={field}
-                  defaultValue={editingDefaults["video_count"] ?? ""}
-                />
-              </Field>
-              <Field
-                name="arrangement"
-                error={errors["arrangement"]}
-                label="One-time or recurring editing"
-              >
-                <select
-                  key={editingDefaults["arrangement"] ?? "arrangement"}
-                  name="arrangement"
-                  className={field}
-                  defaultValue={editingDefaults["arrangement"] ?? "One-time"}
-                >
-                  <option>One-time</option>
-                  <option>Monthly</option>
-                  <option>Other recurring arrangement</option>
-                </select>
-              </Field>
-              <Field name="profile_url" error={errors["profile_url"]} label="Channel / profile URL">
-                <input name="profile_url" className={field} placeholder="https://" />
-              </Field>
-              <Field name="deadline" error={errors["deadline"]} label="Project deadline">
-                <input
-                  key={editingDefaults["deadline"] ?? "deadline"}
-                  name="deadline"
-                  type="date"
-                  className={field}
-                  defaultValue={editingDefaults["deadline"] ?? ""}
-                />
-              </Field>
-              <Field name="runtime" error={errors["runtime"]} label="Desired runtime">
-                <input name="runtime" placeholder="e.g. 3:20" className={field} />
-              </Field>
+
+              {mode === "filming" && (
+                <>
+                  <Field name="song_title" label="Song title">
+                    <input
+                      name="song_title"
+                      className={field}
+                      placeholder="Track name (optional)"
+                    />
+                  </Field>
+                  <Field name="music_genre" label="Music genre">
+                    <input
+                      name="music_genre"
+                      className={field}
+                      placeholder="e.g. Hip-Hop, R&B, Afrobeats, Rock, Pop"
+                    />
+                  </Field>
+                  <Field name="runtime" error={errors["runtime"]} label="Song length">
+                    <input name="runtime" placeholder="e.g. 3:15 (optional)" className={field} />
+                  </Field>
+                  <Field name="filming_location" label="Preferred filming location">
+                    <input
+                      name="filming_location"
+                      className={field}
+                      placeholder="City / country — remote crew available"
+                    />
+                  </Field>
+                  <Field
+                    name="deadline"
+                    error={errors["deadline"]}
+                    label="Preferred shoot or release date"
+                  >
+                    <input name="deadline" type="date" className={field} />
+                  </Field>
+                  <Field name="video_type" label="Type of video wanted">
+                    <select name="video_type" className={field} defaultValue="">
+                      <option value="">Not decided yet / open to recommendation</option>
+                      <option>On-location artist performance shoot</option>
+                      <option>Narrative / cinematic music video production</option>
+                      <option>Hybrid shoot + VFX / animation</option>
+                      <option>2D or 3D animated music video</option>
+                      <option>AI-assisted conceptual music video</option>
+                      <option>Music video editing + grading from my footage</option>
+                    </select>
+                  </Field>
+                  <Field name="concept_status" label="Do you already have a concept?">
+                    <select name="concept_status" className={field} defaultValue="">
+                      <option value="">Select status (optional)</option>
+                      <option>Yes — I have a locked concept or treatment</option>
+                      <option>Rough idea — needs development</option>
+                      <option>No — starting from the song and vibe</option>
+                    </select>
+                  </Field>
+                  <Field name="creative_direction_needed" label="Is creative direction required?">
+                    <select name="creative_direction_needed" className={field} defaultValue="">
+                      <option value="">Select preference (optional)</option>
+                      <option>Yes — full concept, moodboard &amp; shot planning</option>
+                      <option>Collaborative direction with artist input</option>
+                      <option>No — executing our supplied treatment</option>
+                    </select>
+                  </Field>
+                  <div className="sm:col-span-2">
+                    <p className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground">
+                      Additional promotional deliverables
+                    </p>
+                    <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                      {FILMING_PROMO_ADDONS.map((addon) => {
+                        const checked = promoAddons.includes(addon);
+                        return (
+                          <button
+                            key={addon}
+                            type="button"
+                            aria-pressed={checked}
+                            onClick={() => toggleSelection(addon, promoAddons, setPromoAddons)}
+                            className={`rounded-md border px-3.5 py-2.5 text-left text-sm transition ${
+                              checked
+                                ? "border-steel bg-steel-soft text-foreground"
+                                : "border-input bg-background text-muted-foreground hover:border-foreground/40"
+                            }`}
+                          >
+                            {checked ? "✓ " : "+ "}
+                            {addon}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {mode === "partner" && (
+                <>
+                  <Field name="partner_role" label="Your role">
+                    <input
+                      name="partner_role"
+                      className={field}
+                      placeholder="e.g. Artist Manager, A&R, Agency Producer"
+                    />
+                  </Field>
+                  <Field
+                    name="video_count"
+                    error={errors["video_count"]}
+                    label="Number of artists or projects"
+                  >
+                    <input
+                      name="video_count"
+                      type="number"
+                      min={1}
+                      step={1}
+                      placeholder="e.g. 3"
+                      className={field}
+                    />
+                  </Field>
+                  <Field name="arrangement" label="Partnership cadence">
+                    <select
+                      name="arrangement"
+                      className={field}
+                      defaultValue="Campaign-by-campaign"
+                    >
+                      <option>Campaign-by-campaign</option>
+                      <option>Multi-single release rollout</option>
+                      <option>Monthly recurring production support</option>
+                    </select>
+                  </Field>
+                  <Field
+                    name="deadline"
+                    error={errors["deadline"]}
+                    label="Target launch or release date"
+                  >
+                    <input name="deadline" type="date" className={field} />
+                  </Field>
+                  <Field name="nda_required" label="Confidentiality / NDA workflow">
+                    <select
+                      name="nda_required"
+                      className={field}
+                      defaultValue="Standard studio NDA"
+                    >
+                      <option>Standard studio NDA</option>
+                      <option>Mutual label / agency NDA prior to file transfer</option>
+                    </select>
+                  </Field>
+                  <Field
+                    name="profile_url"
+                    error={errors["profile_url"]}
+                    label="Company / roster URL"
+                  >
+                    <input name="profile_url" className={field} placeholder="https://" />
+                  </Field>
+                  <div className="sm:col-span-2">
+                    <p className="font-display text-sm font-semibold uppercase tracking-[0.08em] text-foreground">
+                      Deliverables &amp; formats needed
+                    </p>
+                    <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                      {PARTNER_DELIVERABLES.map((item) => {
+                        const checked = partnerDeliverables.includes(item);
+                        return (
+                          <button
+                            key={item}
+                            type="button"
+                            aria-pressed={checked}
+                            onClick={() =>
+                              toggleSelection(item, partnerDeliverables, setPartnerDeliverables)
+                            }
+                            className={`rounded-md border px-3.5 py-2.5 text-left text-sm transition ${
+                              checked
+                                ? "border-steel bg-steel-soft text-foreground"
+                                : "border-input bg-background text-muted-foreground hover:border-foreground/40"
+                            }`}
+                          >
+                            {checked ? "✓ " : "+ "}
+                            {item}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {mode === "editing" && (
+                <>
+                  <Field name="platform" error={errors["platform"]} label="Platform">
+                    <select name="platform" className={field}>
+                      <option value="">Select a platform</option>
+                      {[
+                        "YouTube",
+                        "Instagram",
+                        "TikTok",
+                        "Twitch",
+                        "Kick",
+                        "Podcast",
+                        "Facebook",
+                        "Other",
+                      ].map((p) => (
+                        <option key={p}>{p}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field name="content_type" error={errors["content_type"]} label="Content type">
+                    <input
+                      key={editingDefaults["content_type"] ?? "content"}
+                      name="content_type"
+                      className={field}
+                      defaultValue={editingDefaults["content_type"] ?? ""}
+                      placeholder="e.g. Performance cut, YouTube episode, promo"
+                    />
+                  </Field>
+                  <Field
+                    name="final_duration"
+                    error={errors["final_duration"]}
+                    label="Final video duration (minutes)"
+                  >
+                    <input
+                      key={editingDefaults["final_duration"] ?? search.final_duration ?? "final"}
+                      name="final_duration"
+                      className={field}
+                      defaultValue={
+                        editingDefaults["final_duration"] ?? search.final_duration ?? ""
+                      }
+                      placeholder="e.g. 2.5"
+                    />
+                  </Field>
+                  <Field
+                    name="raw_footage_duration"
+                    error={errors["raw_footage_duration"]}
+                    label="Raw footage duration (minutes)"
+                  >
+                    <input
+                      key={editingDefaults["raw_footage_duration"] ?? "raw"}
+                      name="raw_footage_duration"
+                      className={field}
+                      defaultValue={editingDefaults["raw_footage_duration"] ?? ""}
+                      placeholder="e.g. 45"
+                    />
+                  </Field>
+                  <Field
+                    name="video_count"
+                    error={errors["video_count"]}
+                    label="Number of videos required"
+                  >
+                    <input
+                      key={editingDefaults["video_count"] ?? "count"}
+                      name="video_count"
+                      type="number"
+                      min={1}
+                      step={1}
+                      className={field}
+                      defaultValue={editingDefaults["video_count"] ?? ""}
+                    />
+                  </Field>
+                  <Field
+                    name="arrangement"
+                    error={errors["arrangement"]}
+                    label="One-time or recurring editing"
+                  >
+                    <select
+                      key={editingDefaults["arrangement"] ?? "arrangement"}
+                      name="arrangement"
+                      className={field}
+                      defaultValue={editingDefaults["arrangement"] ?? "One-time"}
+                    >
+                      <option>One-time</option>
+                      <option>Monthly</option>
+                      <option>Other recurring arrangement</option>
+                    </select>
+                  </Field>
+                  <Field
+                    name="profile_url"
+                    error={errors["profile_url"]}
+                    label="Channel / profile URL"
+                  >
+                    <input name="profile_url" className={field} placeholder="https://" />
+                  </Field>
+                  <Field name="deadline" error={errors["deadline"]} label="Project deadline">
+                    <input
+                      key={editingDefaults["deadline"] ?? "deadline"}
+                      name="deadline"
+                      type="date"
+                      className={field}
+                      defaultValue={editingDefaults["deadline"] ?? ""}
+                    />
+                  </Field>
+                </>
+              )}
+
+              {mode === "artwork" && (
+                <>
+                  <Field name="deadline" error={errors["deadline"]} label="Target release date">
+                    <input name="deadline" type="date" className={field} />
+                  </Field>
+                  <Field
+                    name="runtime"
+                    error={errors["runtime"]}
+                    label="Track length (if visualizer/lyric)"
+                  >
+                    <input name="runtime" placeholder="e.g. 3:10 (optional)" className={field} />
+                  </Field>
+                </>
+              )}
+
               <div className="sm:col-span-2">
-                <Field name="budget" error={errors["budget"]} label="Budget">
+                <Field
+                  name="budget"
+                  error={errors["budget"]}
+                  label={mode === "filming" ? "Estimated production budget" : "Budget"}
+                >
                   <input
                     name="budget"
-                    placeholder="e.g. $1,500, under $500, or open to offers"
+                    placeholder="e.g. $1,500, under $500, or open to studio quote"
                     className={field}
                   />
                 </Field>
               </div>
-              {isMusicService(selectedService) && (
-                <div className="sm:col-span-2">
-                  <Field name="music_link" error={errors["music_link"]} label="Music link">
-                    <input name="music_link" placeholder="https://" className={field} />
-                  </Field>
+
+              {(mode === "partner" || mode === "filming") && (
+                <div className="rounded-md border border-border bg-background/80 p-4 sm:col-span-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-foreground">
+                      <input
+                        type="checkbox"
+                        checked={wantsDiscoveryCall}
+                        onChange={(e) => setWantsDiscoveryCall(e.target.checked)}
+                        className="h-4 w-4 accent-steel"
+                      />
+                      <CalendarCheck className="h-4 w-4 text-steel" aria-hidden="true" />
+                      <span>Book a 15-minute creative discovery call alongside this brief</span>
+                    </label>
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                      Optional · Founder call
+                    </span>
+                  </div>
+                  {wantsDiscoveryCall && (
+                    <div className="mt-4 grid gap-4 border-t border-border/80 pt-4 sm:grid-cols-2">
+                      <Field name="call_window" label="Preferred day, time & timezone">
+                        <input
+                          name="call_window"
+                          className={field}
+                          placeholder="e.g. Tue/Thu 2pm–5pm EST"
+                        />
+                      </Field>
+                      <Field name="call_channel" label="Preferred call platform">
+                        <select name="call_channel" className={field} defaultValue="Google Meet">
+                          <option>Google Meet</option>
+                          <option>Zoom</option>
+                          <option>Discord</option>
+                          <option>Phone / WhatsApp</option>
+                        </select>
+                      </Field>
+                    </div>
+                  )}
                 </div>
               )}
+
+              {(mode === "filming" ||
+                mode === "artwork" ||
+                mode === "partner" ||
+                isMusicService(selectedService)) && (
+                <div className="space-y-4 sm:col-span-2">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-steel/40 bg-background/80 px-4 py-3">
+                    <label className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
+                      <input
+                        type="checkbox"
+                        checked={requireMutualNda}
+                        onChange={(e) => setRequireMutualNda(e.target.checked)}
+                        className="h-4 w-4 accent-steel"
+                      />
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-steel" aria-hidden="true" />
+                      <span>
+                        <strong>NDA-Ready before sharing unreleased masters:</strong> Require signed
+                        Mutual NDA prior to file transfer
+                      </span>
+                    </label>
+                    <a
+                      href="/74-studio-mutual-nda.pdf"
+                      download="74-studio-mutual-nda.pdf"
+                      className="link-steel inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]"
+                    >
+                      <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      Mutual NDA (PDF)
+                    </a>
+                  </div>
+
+                  {(mode === "filming" ||
+                    mode === "artwork" ||
+                    isMusicService(selectedService)) && (
+                    <Field
+                      name="music_link"
+                      error={errors["music_link"]}
+                      label="Song / private demo link (Spotify, Drive, Dropbox, SoundCloud)"
+                    >
+                      <input name="music_link" placeholder="https://" className={field} />
+                    </Field>
+                  )}
+                </div>
+              )}
+
               <div className="sm:col-span-2">
                 <Field
                   name="references_text"
                   error={errors["references_text"]}
-                  label="Creative reference links"
+                  label="Visual reference links & inspiration"
                 >
-                  <textarea name="references_text" rows={3} className={field} />
+                  <textarea
+                    name="references_text"
+                    rows={3}
+                    placeholder="Paste YouTube, Vimeo, Pinterest, or moodboard links (optional)"
+                    className={field}
+                  />
                 </Field>
               </div>
               <div className="sm:col-span-2">
                 <Field
                   name="description"
                   error={errors["description"]}
-                  label="Project description *"
+                  label="Project details & creative notes *"
                 >
                   <textarea
                     name="description"
-                    rows={6}
+                    rows={5}
+                    placeholder={
+                      mode === "filming"
+                        ? "Share the mood, performance setting, narrative idea, or what you already have ready—partial details are totally fine."
+                        : mode === "partner"
+                          ? "Outline artist count, upcoming release schedule, required deliverables, and approval preferences."
+                          : "Tell us about your release, visual direction, and deliverables."
+                    }
                     className={field}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -543,9 +1075,13 @@ function Contact() {
                 >
                   {busy
                     ? "Sending…"
-                    : selectedService === EDITING_SERVICE
-                      ? "Request an Editing Quote"
-                      : "Request a quote"}
+                    : mode === "filming"
+                      ? "Request a production quote"
+                      : mode === "partner"
+                        ? "Send partner inquiry"
+                        : selectedService === EDITING_SERVICE
+                          ? "Request an Editing Quote"
+                          : "Request a quote"}
                 </Button>
               </div>
             </form>
@@ -560,6 +1096,34 @@ function Contact() {
             >
               {STUDIO_EMAIL}
             </a>
+          </div>
+          <div>
+            <p className="eyebrow">Remote filming</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Need an on-location shoot? 74 STUDIO directs your project and coordinates remotely
+              with vetted production professionals in your chosen city or region.
+            </p>
+          </div>
+          <div>
+            <p className="eyebrow">Label &amp; Legal Docs</p>
+            <div className="mt-3 space-y-2.5">
+              <a
+                href="/74-studio-label-capabilities-deck.pdf"
+                download="74-studio-label-capabilities-deck.pdf"
+                className="flex items-center gap-2 text-sm font-semibold text-steel transition hover:text-foreground"
+              >
+                <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Capabilities Deck (PDF)
+              </a>
+              <a
+                href="/74-studio-mutual-nda.pdf"
+                download="74-studio-mutual-nda.pdf"
+                className="flex items-center gap-2 text-sm font-semibold text-steel transition hover:text-foreground"
+              >
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Standard Mutual NDA (PDF)
+              </a>
+            </div>
           </div>
           <div>
             <p className="eyebrow">Find us</p>

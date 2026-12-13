@@ -17,8 +17,10 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   "/music_videos": "/music-videos",
   "/2d-animation": "/music-videos",
   "/3d-music-videos": "/music-videos",
-  "/visualizers": "/music-videos",
-  "/lyric-videos": "/music-videos",
+  "/visualizers": "/music-visuals",
+  "/visualizer": "/music-visuals",
+  "/music-visual": "/music-visuals",
+  "/lyric-videos": "/music-visuals",
   "/album-cover": "/album-cover-artwork",
   "/album-covers": "/album-cover-artwork",
   "/cover-art": "/album-cover-artwork",
@@ -26,10 +28,11 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   "/single-release": "/single-release-promo",
   "/single-promo": "/single-release-promo",
   "/release-promo": "/single-release-promo",
-  "/ugc": "/ugc-ads",
-  "/ads": "/ugc-ads",
-  "/product-ads": "/ugc-ads",
-  "/ugc_ads": "/ugc-ads",
+  "/ugc-ads": "/video-editing",
+  "/ugc": "/video-editing",
+  "/ads": "/video-editing",
+  "/product-ads": "/video-editing",
+  "/ugc_ads": "/video-editing",
   "/rates": "/pricing",
   "/packages": "/pricing",
   "/estimate": "/pricing",
@@ -42,6 +45,12 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   "/inquiry": "/contact",
   "/inquire": "/contact",
   "/book": "/contact",
+  "/labels": "/for-labels-and-management",
+  "/for-labels": "/for-labels-and-management",
+  "/management": "/for-labels-and-management",
+  "/agencies": "/creative-production-partner",
+  "/for-agencies": "/creative-production-partner",
+  "/partners": "/creative-production-partner",
 };
 
 const CANONICAL_HTML_STRIPPABLE = new Set([
@@ -49,11 +58,14 @@ const CANONICAL_HTML_STRIPPABLE = new Set([
   "/album-cover-artwork",
   "/blog",
   "/contact",
+  "/creative-production-partner",
+  "/for-labels-and-management",
   "/music-videos",
+  "/music-visuals",
   "/portfolio",
   "/pricing",
+  "/release-artwork",
   "/single-release-promo",
-  "/ugc-ads",
   "/video-editing",
 ]);
 
@@ -73,6 +85,8 @@ const BYPASS_EXACT = new Set([
   "/robots.txt",
   "/llms.txt",
   "/sitemap.xml",
+  "/74-studio-label-capabilities-deck.pdf",
+  "/74-studio-mutual-nda.pdf",
 ]);
 
 /**

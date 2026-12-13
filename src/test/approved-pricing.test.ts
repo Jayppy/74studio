@@ -34,7 +34,7 @@ describe("value-based service rates", () => {
 
   it.each([
     ["visualizer", 120, false],
-    ["album_cover", 75, false],
+    ["album_cover", 80, false],
     ["single_release", 450, false],
     ["short_form", 180, true],
   ])(

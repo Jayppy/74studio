@@ -3,7 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { Maximize2, Play } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
-import { CATEGORY_LABELS, SERVICE_ROUTE, embedUrl, thumbUrl, type Project } from "@/lib/portfolio";
+import {
+  CATEGORY_LABELS,
+  SERVICE_ROUTE,
+  embedUrl,
+  projectOriginBadge,
+  thumbUrl,
+  type Project,
+} from "@/lib/portfolio";
 import { playStudioHover } from "@/lib/studio-audio";
 
 const HOVER_VIDEO_DELAY_MS = 180;
@@ -179,24 +186,16 @@ export function ProjectGrid({
                   >
                     {CATEGORY_LABELS[p.category]}
                   </Link>
-                  {isArtwork ? (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>Non-AI</span>
-                    </>
-                  ) : null}
+                  <span aria-hidden="true">·</span>
+                  <span>{projectOriginBadge(p)}</span>
                   {p.editType && (
                     <>
                       <span aria-hidden="true">·</span>
                       <span>{p.editType}</span>
                     </>
                   )}
-                  {p.concept && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>Concept</span>
-                    </>
-                  )}
+                  <span aria-hidden="true">·</span>
+                  <span>{p.concept ? "Concept" : "Commissioned"}</span>
                   {p.format && !isArtwork && (
                     <>
                       <span aria-hidden="true">·</span>
@@ -352,13 +351,7 @@ export function ProjectLightboxModal({
                 {CATEGORY_LABELS[project.category]}
                 {openIsArtwork ? " · 100% Human-Designed" : ""}
                 {project.editType ? ` · ${project.editType}` : ""}
-                {project.category === "Editing"
-                  ? project.concept
-                    ? " · Concept project"
-                    : " · Commissioned work"
-                  : project.concept
-                    ? " · Concept project"
-                    : ""}
+                {project.concept ? " · Concept project" : " · Commissioned work"}
               </p>
               <DialogTitle className="mt-2 font-display text-2xl">{project.title}</DialogTitle>
               <DialogDescription className="mt-1">
@@ -385,7 +378,7 @@ export function ProjectLightboxModal({
                   >
                     Commission Cover Art
                   </Link>
-                  <Link to="/album-cover-artwork" className="btn-line">
+                  <Link to="/release-artwork" className="btn-line">
                     Cover art service details
                   </Link>
                 </div>

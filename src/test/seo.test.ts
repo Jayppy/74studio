@@ -10,7 +10,10 @@ import { Route as HomeRoute } from "@/routes/index";
 import { Route as VideoEditingRoute } from "@/routes/video-editing";
 import { Route as PricingRoute } from "@/routes/pricing";
 import { Route as MusicVideosRoute } from "@/routes/music-videos";
-import { Route as UgcAdsRoute } from "@/routes/ugc-ads";
+import { Route as MusicVisualsRoute } from "@/routes/music-visuals";
+import { Route as ReleaseArtworkRoute } from "@/routes/release-artwork";
+import { Route as LabelsRoute } from "@/routes/for-labels-and-management";
+import { Route as AgenciesRoute } from "@/routes/creative-production-partner";
 import { Route as CoverArtRoute } from "@/routes/album-cover-artwork";
 import { Route as SinglePromoRoute } from "@/routes/single-release-promo";
 import { Route as PortfolioRoute } from "@/routes/portfolio";
@@ -71,13 +74,16 @@ describe("SEO rules", () => {
         "/album-cover-artwork",
         "/blog",
         "/contact",
+        "/creative-production-partner",
+        "/for-labels-and-management",
         "/music-videos",
+        "/music-visuals",
         "/portfolio",
         "/pricing",
         "/privacy",
+        "/release-artwork",
         "/single-release-promo",
         "/terms",
-        "/ugc-ads",
         "/video-editing",
       ].sort(),
     );
@@ -122,7 +128,10 @@ describe("preferred domain and social preview hygiene", () => {
       VideoEditingRoute,
       PricingRoute,
       MusicVideosRoute,
-      UgcAdsRoute,
+      MusicVisualsRoute,
+      ReleaseArtworkRoute,
+      LabelsRoute,
+      AgenciesRoute,
       CoverArtRoute,
       SinglePromoRoute,
       PortfolioRoute,

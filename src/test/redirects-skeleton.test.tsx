@@ -24,8 +24,11 @@ describe("canonical redirects and root crawler assets", () => {
       ["/services", "/"],
       ["/work", "/portfolio"],
       ["/music-video", "/music-videos"],
+      ["/visualizers", "/music-visuals"],
+      ["/lyric-videos", "/music-visuals"],
       ["/album-cover", "/album-cover-artwork"],
-      ["/ugc", "/ugc-ads"],
+      ["/ugc", "/video-editing"],
+      ["/ugc-ads", "/video-editing"],
       ["/pricing.html", "/pricing"],
       ["/articles", "/blog"],
       ["/enquire", "/contact"],
@@ -44,10 +47,24 @@ describe("canonical redirects and root crawler assets", () => {
     expect(resolveCanonicalRedirect(new Request("https://74-studio.com/favicon.ico"))).toBeNull();
   });
 
-  it("provides root favicon.ico, favicon.png, and apple-touch-icon.png files", () => {
-    for (const file of ["favicon.ico", "favicon.png", "apple-touch-icon.png"]) {
+  it("provides root favicon.ico, favicon.png, apple-touch-icon.png, and downloadable label PDFs", () => {
+    for (const file of [
+      "favicon.ico",
+      "favicon.png",
+      "apple-touch-icon.png",
+      "74-studio-label-capabilities-deck.pdf",
+      "74-studio-mutual-nda.pdf",
+    ]) {
       expect(fs.existsSync(path.resolve("public", file))).toBe(true);
     }
+    expect(
+      resolveCanonicalRedirect(
+        new Request("https://74-studio.com/74-studio-label-capabilities-deck.pdf"),
+      ),
+    ).toBeNull();
+    expect(
+      resolveCanonicalRedirect(new Request("https://74-studio.com/74-studio-mutual-nda.pdf")),
+    ).toBeNull();
   });
 });
 

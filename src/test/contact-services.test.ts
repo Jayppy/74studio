@@ -19,6 +19,12 @@ describe("Music service inquiries", () => {
     expect(contactSchema.parse({ ...inquiry, service }).service).toBe(service);
   });
   it.each([
+    "Music Video Shoot (On-Location Filming)",
+    "Full Music Video Production (Direction + Filming + Post)",
+    "Creative Direction & Production Planning",
+    "Music Video Production + Promotional Content",
+    "Label / Management Multi-Artist Partnership",
+    "Agency Production Partner Inquiry",
     "AI Music Video",
     "2D Animation",
     "3D Music Video",

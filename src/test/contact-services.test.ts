@@ -31,7 +31,6 @@ describe("Music service inquiries", () => {
     "Lyric Video",
     "Music Visualizer",
     "Short-Form/Long-Form Editing",
-    "UGC/Product Ads",
     "Custom Project",
   ])("preserves the existing %s option", (service) => {
     expect(SERVICES).toContain(service);

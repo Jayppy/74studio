@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Film, Play } from "lucide-react";
+import { ArrowUpRight, Film, Play, Share2 } from "lucide-react";
 import hero from "@/assets/hero-chrome.jpg";
 import {
   Accordion,
@@ -343,6 +343,13 @@ function Home() {
                 <Play className="h-3.5 w-3.5 fill-current text-gold" />
                 Watch Showreel (60s)
               </button>
+              <Link
+                to="/showreel"
+                className="btn-line inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+              >
+                <Share2 className="h-3.5 w-3.5 text-steel" aria-hidden="true" />
+                Share Showreel
+              </Link>
             </div>
           </div>
           <HeroPromo />

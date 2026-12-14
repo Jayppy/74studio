@@ -477,10 +477,9 @@ function MusicVideos() {
           </Link>
         </div>
         <ProjectGrid
-          projects={PROJECTS.filter((p) => ["3D", "2D", "AI", "Lyric"].includes(p.category)).slice(
-            0,
-            6,
-          )}
+          projects={PROJECTS.filter((p) =>
+            ["LiveAction", "3D", "2D", "AI", "Lyric"].includes(p.category),
+          ).slice(0, 6)}
         />
       </section>
 

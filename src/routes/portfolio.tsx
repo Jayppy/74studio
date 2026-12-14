@@ -93,6 +93,10 @@ function Portfolio() {
             <Link to="/release-artwork" className="text-foreground underline underline-offset-4">
               human-designed release artwork
             </Link>
+            , or watch &amp; share our{" "}
+            <Link to="/showreel" className="text-foreground underline underline-offset-4">
+              60-second music showreel
+            </Link>
             . More videos live on our{" "}
             <a
               href="https://youtube.com/@prodby74"

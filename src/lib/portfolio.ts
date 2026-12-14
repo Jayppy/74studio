@@ -2,15 +2,15 @@ import nothingLastForeverThumb from "@/assets/nothing-last-forever-thumb.jpg";
 import thirtySecondsDemoThumb from "@/assets/thirty-seconds-demo-thumb.jpg";
 import mixtrapThumb from "@/assets/mixtrap-thumb.jpg";
 
-export type Category = "AI" | "2D" | "3D" | "Lyric" | "Editing" | "UGC" | "CoverArt";
+export type Category = "AI" | "2D" | "3D" | "LiveAction" | "Lyric" | "Editing" | "CoverArt";
 
 export const CATEGORY_LABELS: Record<Category, string> = {
   AI: "AI",
   "2D": "2D",
   "3D": "3D",
+  LiveAction: "Live Action",
   Lyric: "Lyric Videos",
   Editing: "Video Editing",
-  UGC: "Promotional",
   CoverArt: "Cover Art",
 };
 
@@ -48,11 +48,14 @@ export function matchesOriginFilter(project: Project, filter: PortfolioOriginFil
 }
 
 export function projectOriginBadge(project: Project): string {
+  if (project.id === STUDIO_SHOWREEL.id) return "Music Showreel";
   if (project.category === "CoverArt") return "Non-AI Artwork";
   if (project.category === "Lyric") return "Visualizers & Lyric";
+  if (project.category === "LiveAction") return "Live-Action Shoot";
   if (project.category === "Editing") return "Editing Only";
-  if (project.category === "UGC") return "Promotional Edit";
-  return project.concept ? "Visual Concept" : "Animation / AI";
+  if (project.category === "3D") return project.concept ? "Visual Concept" : "3D Animation";
+  if (project.category === "2D") return project.concept ? "Visual Concept" : "2D Animation";
+  return project.concept ? "Visual Concept" : "AI Visual";
 }
 
 export function matchesShowcaseTab(project: Project, tab: ShowcaseTab): boolean {
@@ -61,6 +64,8 @@ export function matchesShowcaseTab(project: Project, tab: ShowcaseTab): boolean 
       return true;
     case "Music Videos":
       return (
+        project.id === STUDIO_SHOWREEL.id ||
+        project.category === "LiveAction" ||
         project.category === "3D" ||
         project.category === "2D" ||
         project.category === "AI" ||
@@ -75,7 +80,7 @@ export function matchesShowcaseTab(project: Project, tab: ShowcaseTab): boolean 
     case "Cover Art":
       return project.category === "CoverArt";
     case "Promotional":
-      return project.category === "UGC" || project.editType === "Promotional";
+      return project.editType === "Promotional";
   }
 }
 
@@ -187,20 +192,48 @@ function SELECTED_WORKS_LOCAL(): Project[] {
       "3D",
       false,
     ),
-    localClip("1mILDFDWrzQKWi_mLFQItUHfPlIbEDDqz", "Afterhours Echo — AI Visual Cut", "AI", false),
     localClip(
-      "11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5",
-      "Velvet Skyline — AI Visual Release",
-      "AI",
-      false,
-    ),
-    localClip("1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl", "Midnight Static — AI Concept Cut", "AI", false),
-    localClip(
-      "1OD1-xp7GvFcey68WOLOjsY0b-dCJAM0T",
-      "Silver Horizon — 3D Music Release",
+      "1mILDFDWrzQKWi_mLFQItUHfPlIbEDDqz",
+      "Afterhours Echo — 3D Visual Release",
       "3D",
       false,
     ),
+    {
+      ...localClip(
+        "11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5",
+        "Velvet Skyline — Live-Action Music Video",
+        "LiveAction",
+        false,
+      ),
+      blurb:
+        "Live-action music video combining expressive artist performance framing, lighting direction, and cinema colour grading.",
+      techniques: "Live-action shoot · Lighting direction · Cinema grade",
+      format: "16:9 Landscape",
+    },
+    {
+      ...localClip(
+        "1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl",
+        "Midnight Static — 3D Music Visual",
+        "3D",
+        false,
+      ),
+      blurb:
+        "3D animated music video featuring atmospheric world-building, camera choreography, and rhythmic scene pacing.",
+      techniques: "3D animation · Camera choreography · Atmospheric grade",
+      format: "16:9 Landscape",
+    },
+    {
+      ...localClip(
+        "1OD1-xp7GvFcey68WOLOjsY0b-dCJAM0T",
+        "Silver Horizon — 3D Music Release",
+        "3D",
+        false,
+      ),
+      blurb:
+        "3D animated music video shaped around sculptural lighting, metallic motion design, and track momentum.",
+      techniques: "3D animation · Lighting design · Scene direction",
+      format: "16:9 Landscape",
+    },
     {
       ...localClip(
         "1v7X-57LmZgb98f_b4lk1PXEpuTK6FRIR",
@@ -220,13 +253,25 @@ function SELECTED_WORKS_LOCAL(): Project[] {
       techniques: "Rhythmic pacing · Colour polish · Seamless transitions",
       format: "16:9 Landscape",
     },
-    localClip(
-      "17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA",
-      "Kinetic Cadence — Lyric Visual",
-      "Lyric",
-      false,
-    ),
-    localClip("1VweRgOeq-eH4xcBwuPYukKLopyIT0wms", "Gig Kimi", "2D", false),
+    {
+      ...localClip(
+        "17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA",
+        "Kinetic Cadence — Lyric Visual",
+        "Lyric",
+        false,
+      ),
+      blurb:
+        "Kinetic lyric music video synced tightly to vocal cadence, typographic motion beats, and release aesthetics.",
+      techniques: "Kinetic typography · Beat sync · Motion direction",
+      format: "16:9 Landscape",
+    },
+    {
+      ...localClip("1VweRgOeq-eH4xcBwuPYukKLopyIT0wms", "Gig Kimi", "2D", false),
+      blurb:
+        "2D animated music video blending expressive character animation, illustrated staging, and rhythmic cuts.",
+      techniques: "2D animation · Illustrated world · Rhythmic cutting",
+      format: "16:9 Landscape",
+    },
     {
       ...localClip("1DsWThcdNuALSirXTErgPByuWe6f1CmvX", "Blues Comes Callin'", "3D", false),
       client: "Delta Blues Outlaws",
@@ -538,28 +583,52 @@ export const HOME_EDITING_SLUGS = [
   "fragrance-launch-spot",
 ] as const;
 
-export const HOME_AD_IDS = [
-  "1jGnCpgXgWZSuTEYkFTxCBxl07vTIh0uD",
-  "1-D6hqRa1gsfsqNK-nEAXis1HMnkpepdL",
-  "16pkBRSoyGmHsap7wSCjj-BVyUt7PLS1f",
-  "1raHa1FEbHiDXOPcJO0BQxdwR-tRlOFui",
-  "1A_4N1XP6H9wPLcG7QV8qeH9e9p0fp2hH",
-  "15eEdH5UUoTj6p3kKt0L8oAuTJyTZnhDT",
+/** Track breakdown inside the 60-second music-only studio showreel in playback order. */
+export const SHOWREEL_TRACKS = [
+  {
+    timestamp: "00:00 – 00:12",
+    title: "Gig Kimi",
+    discipline: "2D Animation",
+    videoId: "1VweRgOeq-eH4xcBwuPYukKLopyIT0wms",
+  },
+  {
+    timestamp: "00:12 – 00:24",
+    title: "Kinetic Cadence — Lyric Visual",
+    discipline: "Lyric Visual",
+    videoId: "17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA",
+  },
+  {
+    timestamp: "00:24 – 00:36",
+    title: "Silver Horizon — 3D Music Release",
+    discipline: "3D Animation",
+    videoId: "1OD1-xp7GvFcey68WOLOjsY0b-dCJAM0T",
+  },
+  {
+    timestamp: "00:36 – 00:48",
+    title: "Midnight Static — 3D Music Visual",
+    discipline: "3D Animation",
+    videoId: "1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl",
+  },
+  {
+    timestamp: "00:48 – 01:00",
+    title: "Velvet Skyline — Live-Action Music Video",
+    discipline: "Live Action",
+    videoId: "11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5",
+  },
 ] as const;
 
-/** 60-second flagship studio showreel compiled from client work and all 6 editing niches. */
+/** 60-second music-only flagship showreel compiled from 5 signature music productions. */
 export const STUDIO_SHOWREEL: Project = {
   id: "local-studio-showreel-60s",
-  title: "74 STUDIO — 60s Flagship Showreel",
-  client: "74 STUDIO · Flagship Reel",
-  category: "Editing",
+  title: "74 STUDIO — 60s Music Video Showreel",
+  client: "74 STUDIO · Music Showreel",
+  category: "LiveAction",
   source: "local",
   videoId: "studio-showreel-60s",
   concept: false,
-  editType: "Promotional",
   blurb:
-    "One continuous 60-second studio reel opening with Delta Blues Outlaws and Gianfranco Pescetti's 30 Seconds Demo, followed by highlights across YouTube, Short-form, Podcast, Gaming, Music, and Promotional editing.",
-  techniques: "Delta Blues Outlaws · 30 Seconds Demo · 6 Editing Niches",
+    "One continuous 60-second music-only showreel featuring Gig Kimi (2D Animation), Kinetic Cadence (Lyric Visual), Silver Horizon (3D Animation), Midnight Static (3D Animation), and Velvet Skyline (Live-Action Music Video).",
+  techniques: "Gig Kimi · Kinetic Cadence · Silver Horizon · Midnight Static · Velvet Skyline",
   format: "16:9 Landscape · 01:00",
 };
 
@@ -572,13 +641,10 @@ export const homeSelectedWorks = () => {
     .filter((p): p is Project => !!p);
 };
 
-/** Home page showcase projects across every category tab (including 60s Showreel, Ads and Cover Art). */
+/** Home page showcase projects across every category tab (including 60s Showreel and Cover Art). */
 export function homeShowcaseProjects(coverArtProjects: Project[] = []): Project[] {
   const base = homeSelectedWorks();
-  const ads = HOME_AD_IDS.map((vid) => PROJECTS.find((p) => p.videoId === vid)).filter(
-    (p): p is Project => !!p,
-  );
-  return [STUDIO_SHOWREEL, ...base, ...ads, ...coverArtProjects];
+  return [STUDIO_SHOWREEL, ...base, ...coverArtProjects];
 }
 
 export type HomeMusicTab =
@@ -625,6 +691,7 @@ export function matchesMusicShowcaseTab(project: Project, tab: HomeMusicTab): bo
     case "Music Videos":
       return (
         project.id === STUDIO_SHOWREEL.id ||
+        project.category === "LiveAction" ||
         project.category === "3D" ||
         project.category === "2D" ||
         project.category === "AI" ||
@@ -671,15 +738,6 @@ export const PROJECTS: Project[] = [
   // Watermark-cleaned concept video-editing showcase reels organized by niche
   ...FIVERR_CONCEPT_EDITS(),
   localClip("1DbI5Kh2csj6QOdoDNdByHat2cqQSkNDI", "Abstract Laboratory", "AI"),
-  localClip("15eEdH5UUoTj6p3kKt0L8oAuTJyTZnhDT", "AI Clothing Showcase", "UGC"),
-  localClip("1-D6hqRa1gsfsqNK-nEAXis1HMnkpepdL", "Gym Ad", "UGC"),
-  localClip("16pkBRSoyGmHsap7wSCjj-BVyUt7PLS1f", "Model Beauty Spot", "UGC"),
-  localClip("1jGnCpgXgWZSuTEYkFTxCBxl07vTIh0uD", "Perfume Demo", "UGC"),
-  localClip("1BowAZtdkHpog4zDNIcuKQulWKtG3BaAI", "Bottle Talking Head", "UGC"),
-  localClip("1Gnr9R3_9ohQP3gyExMJ2J9DM5F8_Tgww", "Course Promo", "UGC"),
-  localClip("1A_4N1XP6H9wPLcG7QV8qeH9e9p0fp2hH", "Web App Demo", "UGC"),
-  localClip("1raHa1FEbHiDXOPcJO0BQxdwR-tRlOFui", "Shopify Store Demo", "UGC"),
-  localClip("1JEr_-rfrY1oVWD-e7PNfG2sIDON-F63S", "Product Demo", "UGC"),
 ];
 
 export const thumbUrl = (p: Project) => {
@@ -706,8 +764,8 @@ export const SERVICE_ROUTE: Record<
   AI: "/music-videos",
   "2D": "/music-videos",
   "3D": "/music-videos",
+  LiveAction: "/music-videos",
   Lyric: "/music-visuals",
   Editing: "/video-editing",
-  UGC: "/video-editing",
   CoverArt: "/release-artwork",
 };

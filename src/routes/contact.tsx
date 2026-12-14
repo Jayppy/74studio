@@ -195,9 +195,6 @@ function inferInitialMode(search: ContactSearch): ContactMode {
   if (/Label|Agency|Partner/.test(search.service ?? "")) {
     return "partner";
   }
-  if (search.service === "UGC/Product Ads") {
-    return "editing";
-  }
   return "filming";
 }
 

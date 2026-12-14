@@ -37,12 +37,19 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 describe("Studio credibility features", () => {
-  it("exposes the 60-second flagship showreel referencing Delta Blues Outlaws and 30 Seconds Demo", () => {
+  it("exposes the 60-second music-only flagship showreel featuring the 5 selected music videos", () => {
     expect(STUDIO_SHOWREEL.videoId).toBe("studio-showreel-60s");
     expect(STUDIO_SHOWREEL.source).toBe("local");
     expect(STUDIO_SHOWREEL.format).toContain("01:00");
-    expect(STUDIO_SHOWREEL.blurb).toContain("Delta Blues Outlaws");
-    expect(STUDIO_SHOWREEL.blurb).toContain("30 Seconds Demo");
+    for (const track of [
+      "Gig Kimi",
+      "Kinetic Cadence",
+      "Silver Horizon",
+      "Midnight Static",
+      "Velvet Skyline",
+    ]) {
+      expect(STUDIO_SHOWREEL.blurb).toContain(track);
+    }
   });
 
   it("renders ClientCreditsStrip with all verified client collaborators and platforms", () => {

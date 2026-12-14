@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Maximize2, Play } from "lucide-react";
+import { Check, Copy, Maximize2, Play, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { GlobalSkeletonLoader } from "@/components/GlobalSkeletonLoader";
 import {
   CATEGORY_LABELS,
   SERVICE_ROUTE,
+  STUDIO_SHOWREEL,
   embedUrl,
   projectOriginBadge,
   thumbUrl,
   type Project,
 } from "@/lib/portfolio";
+import { SITE_URL } from "@/lib/site";
 import { playStudioHover } from "@/lib/studio-audio";
 
 const HOVER_VIDEO_DELAY_MS = 180;
@@ -181,10 +184,10 @@ export function ProjectGrid({
                 </button>
                 <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   <Link
-                    to={SERVICE_ROUTE[p.category]}
+                    to={p.id === STUDIO_SHOWREEL.id ? "/showreel" : SERVICE_ROUTE[p.category]}
                     className="text-steel transition hover:text-foreground"
                   >
-                    {CATEGORY_LABELS[p.category]}
+                    {p.id === STUDIO_SHOWREEL.id ? "Showreel" : CATEGORY_LABELS[p.category]}
                   </Link>
                   <span aria-hidden="true">·</span>
                   <span>{projectOriginBadge(p)}</span>
@@ -260,11 +263,28 @@ export function ProjectLightboxModal({
   onClose: () => void;
 }) {
   const [loadedProjectId, setLoadedProjectId] = useState<string | null>(null);
+  const [copiedShowreel, setCopiedShowreel] = useState(false);
   const artworkImgRef = useRef<HTMLImageElement>(null);
   const modalReady = !!project && loadedProjectId === project.id;
   const openIsArtwork = project
     ? project.source === "artwork" || project.category === "CoverArt"
     : false;
+  const isShowreel = project?.id === STUDIO_SHOWREEL.id;
+
+  const copyShowreelShareLink = async () => {
+    const shareUrl =
+      typeof window !== "undefined" && window.location.origin.includes("74-studio.com")
+        ? `${window.location.origin}/showreel`
+        : `${SITE_URL}/showreel`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedShowreel(true);
+      toast.success("Showreel link copied! Ready to share anywhere.");
+      window.setTimeout(() => setCopiedShowreel(false), 2500);
+    } catch {
+      toast.error("Could not copy automatically. Open the /showreel page to share.");
+    }
+  };
 
   const markReady = (id: string) => setLoadedProjectId((prev) => (prev === id ? prev : id));
 
@@ -381,6 +401,32 @@ export function ProjectLightboxModal({
                   <Link to="/release-artwork" className="btn-line">
                     Cover art service details
                   </Link>
+                </div>
+              )}
+              {isShowreel && (
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <button type="button" onClick={copyShowreelShareLink} className="btn-chrome">
+                    {copiedShowreel ? (
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                    )}
+                    {copiedShowreel ? "Link Copied" : "Copy Share Link"}
+                  </button>
+                  <Link to="/showreel" onClick={onClose} className="btn-line">
+                    <Share2 className="h-4 w-4 text-steel" aria-hidden="true" />
+                    Shareable Showreel Page
+                  </Link>
+                  <a
+                    href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(
+                      "Watch the 74 STUDIO 60s Music Video Showreel — Gig Kimi, Kinetic Cadence, Silver Horizon, Midnight Static & Velvet Skyline.",
+                    )}&url=${encodeURIComponent(`${SITE_URL}/showreel`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-line"
+                  >
+                    Share on X
+                  </a>
                 </div>
               )}
               {project.source === "youtube" && (

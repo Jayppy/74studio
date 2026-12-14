@@ -17,6 +17,7 @@ import {
   projectOriginBadge,
   PROJECTS,
   SHOWCASE_TABS,
+  SHOWREEL_TRACKS,
   STUDIO_SHOWREEL,
   thumbUrl,
 } from "@/lib/portfolio";
@@ -52,7 +53,8 @@ describe("home Selected works", () => {
     const musicHome = homeMusicShowcaseProjects(coverArtProjects);
 
     expect(musicHome[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);
-    expect(musicHome.some((p) => p.category === "UGC")).toBe(false);
+    expect(PROJECTS.some((p) => (p.category as string) === "UGC")).toBe(false);
+    expect(musicHome.some((p) => (p.category as string) === "UGC")).toBe(false);
     expect(
       musicHome.some(
         (p) => p.editType === "Gaming" || p.editType === "Podcast" || p.editType === "YouTube",
@@ -90,10 +92,30 @@ describe("home Selected works", () => {
     expect(portfolioItems.filter((p) => matchesOriginFilter(p, "Concept")).length).toBeGreaterThan(
       0,
     );
-    expect(projectOriginBadge(STUDIO_SHOWREEL)).toBe("Editing Only");
+    expect(projectOriginBadge(STUDIO_SHOWREEL)).toBe("Music Showreel");
 
     expect(homeItems[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);
     expect(portfolioItems[0]?.videoId).toBe(STUDIO_SHOWREEL.videoId);
+    expect(SHOWREEL_TRACKS).toHaveLength(5);
+    expect(SHOWREEL_TRACKS.map((t) => t.videoId)).toEqual([
+      "1VweRgOeq-eH4xcBwuPYukKLopyIT0wms",
+      "17bAe16n5l_cdXh8rUTxZIcrit9A7NPMA",
+      "1OD1-xp7GvFcey68WOLOjsY0b-dCJAM0T",
+      "1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl",
+      "11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5",
+    ]);
+
+    const velvet = PROJECTS.find((p) => p.videoId === "11WlXkJuE5jWgC_Ob1I38R3IubIBs2UP5");
+    expect(velvet?.category).toBe("LiveAction");
+    expect(velvet?.title).not.toMatch(/\bAI\b/i);
+
+    const midnight = PROJECTS.find((p) => p.videoId === "1bDLQPE8_Dlm1SXdQGKprmqS2G5oIETGl");
+    expect(midnight?.category).toBe("3D");
+    expect(midnight?.title).not.toMatch(/\bAI\b/i);
+
+    const afterhours = PROJECTS.find((p) => p.videoId === "1mILDFDWrzQKWi_mLFQItUHfPlIbEDDqz");
+    expect(afterhours?.category).toBe("3D");
+    expect(afterhours?.title).not.toMatch(/\bAI\b/i);
   });
 });
 
@@ -149,7 +171,7 @@ describe("portfolio", () => {
     expect(new Set(conceptEditing.map((p) => p.videoId)).size).toBe(29);
 
     const allLocal = PROJECTS.filter((p) => p.source === "local");
-    expect(allLocal).toHaveLength(66);
+    expect(allLocal).toHaveLength(57);
     for (const p of allLocal) {
       const videoRel = embedUrl(p).replace(/^\//, "");
       const thumbRel = thumbUrl(p);

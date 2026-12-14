@@ -17,6 +17,7 @@ import { Route as AgenciesRoute } from "@/routes/creative-production-partner";
 import { Route as CoverArtRoute } from "@/routes/album-cover-artwork";
 import { Route as SinglePromoRoute } from "@/routes/single-release-promo";
 import { Route as PortfolioRoute } from "@/routes/portfolio";
+import { Route as ShowreelRoute } from "@/routes/showreel";
 import { Route as AboutRoute } from "@/routes/about";
 import { Route as BlogRoute } from "@/routes/blog.index";
 import { Route as ContactRoute } from "@/routes/contact";
@@ -82,6 +83,7 @@ describe("SEO rules", () => {
         "/pricing",
         "/privacy",
         "/release-artwork",
+        "/showreel",
         "/single-release-promo",
         "/terms",
         "/video-editing",
@@ -135,6 +137,7 @@ describe("preferred domain and social preview hygiene", () => {
       CoverArtRoute,
       SinglePromoRoute,
       PortfolioRoute,
+      ShowreelRoute,
       AboutRoute,
       BlogRoute,
       ContactRoute,

@@ -37,6 +37,7 @@ describe("Desktop layout frame and overflow guards", () => {
       "src/routes/album-cover-artwork.tsx",
       "src/routes/single-release-promo.tsx",
       "src/routes/portfolio.tsx",
+      "src/routes/showreel.tsx",
       "src/routes/about.tsx",
       "src/routes/contact.tsx",
       "src/routes/blog.index.tsx",

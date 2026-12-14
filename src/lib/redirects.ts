@@ -10,6 +10,8 @@ const LEGACY_REDIRECTS: Record<string, string> = {
   "/works": "/portfolio",
   "/projects": "/portfolio",
   "/selected-works": "/portfolio",
+  "/reel": "/showreel",
+  "/music-showreel": "/showreel",
   "/editing": "/video-editing",
   "/edits": "/video-editing",
   "/video-editing-services": "/video-editing",
@@ -65,6 +67,7 @@ const CANONICAL_HTML_STRIPPABLE = new Set([
   "/portfolio",
   "/pricing",
   "/release-artwork",
+  "/showreel",
   "/single-release-promo",
   "/video-editing",
 ]);

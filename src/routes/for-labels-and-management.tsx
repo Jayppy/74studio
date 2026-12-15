@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarClock, FolderCheck, Lock, Play, Users } from "lucide-react";
+import { CalendarClock, FolderCheck, Lock, Users } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
@@ -10,7 +9,6 @@ import {
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { StudioOperationsSection } from "@/components/StudioOperationsSection";
 import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
-import { FounderPortraitPlayer } from "@/components/FounderVisionMedia";
 import {
   ExecutiveResourcesBar,
   LabelDeliverySpecsSection,
@@ -102,8 +100,6 @@ const LABEL_FAQS: readonly [string, string][] = [
 ];
 
 function ForLabelsAndManagement() {
-  const [visionOpen, setVisionOpen] = useState(false);
-
   return (
     <>
       <PageHero
@@ -201,39 +197,39 @@ function ForLabelsAndManagement() {
 
       <section className="w-full border-t border-border bg-card">
         <div className="studio-frame grid items-center gap-10 py-16 md:grid-cols-[260px_minmax(0,1fr)] md:gap-12">
-          <FounderPortraitPlayer
-            thumbnailSrc="/assets/aistudio/IMG-20261207-WA0007_1__536c5a44.jpg"
-            thumbnailAlt="John Peter — Founder & Creative Director at 74 STUDIO"
-            thumbnailWidth={640}
-            thumbnailHeight={800}
-            aspectClassName="aspect-[4/5]"
-            imgClassName="object-top"
-            open={visionOpen}
-            onOpenChange={setVisionOpen}
-          />
+          <div className="relative overflow-hidden rounded-lg border border-border bg-black shadow-card">
+            <img
+              src="/assets/aistudio/IMG-20261207-WA0007_1__536c5a44.jpg"
+              alt="John Peter — Founder & Creative Director at 74 STUDIO"
+              width={640}
+              height={800}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/5] w-full object-cover object-top contrast-[1.04]"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_58%,oklch(0.08_0.008_255_/_0.72)_100%)]"
+              aria-hidden="true"
+            />
+          </div>
           <div>
-            <p className="eyebrow">Direct Creative Leadership · Director&apos;s Note</p>
+            <p className="eyebrow">Direct Creative Leadership · Director&apos;s Vision</p>
             <h2 className="mt-2 font-display text-2xl font-bold uppercase text-foreground sm:text-3xl">
               Accountability from treatment to master export
             </h2>
             <blockquote className="mt-4 border-l-2 border-steel pl-4 text-base italic leading-relaxed text-foreground/90">
-              “Labels and managers don&apos;t need another fragmented vendor chain. Whether we are
-              coordinating a live shoot across cities or delivering a complete single visual suite,
-              I personally sign off on every treatment, cut, and final export.”
+              “I&apos;m John Peter, founder and creative director of 74 STUDIO. We started with one
+              belief: great music deserves visuals with real cinematic weight—not rushed,
+              last-minute templates. Today we serve independent artists, record labels, management
+              teams, and creative agencies worldwide—handling creative direction, remotely
+              coordinated live-action shoots, 2D and 3D animation, visualizers, video editing, and
+              100% human-designed cover artwork under one roof. Every project stays director-led
+              from treatment to final master, so your release shows up strong everywhere listeners
+              find you.”
             </blockquote>
             <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
               John Peter · Founder &amp; Creative Director, 74 STUDIO
             </p>
-            <div className="mt-5">
-              <button
-                type="button"
-                onClick={() => setVisionOpen(true)}
-                className="btn-line inline-flex items-center gap-2"
-              >
-                <Play className="h-3.5 w-3.5 fill-current text-steel" />
-                Watch 30s studio vision
-              </button>
-            </div>
           </div>
         </div>
       </section>

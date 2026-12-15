@@ -1,21 +1,18 @@
-import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Play } from "lucide-react";
 import logo from "@/assets/74-studio-logo.webp";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { StudioMetricsBanner } from "@/components/StudioMetricsBanner";
 import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
 import { StudioOperationsSection } from "@/components/StudioOperationsSection";
 import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
-import { FounderPortraitPlayer } from "@/components/FounderVisionMedia";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
   head: () =>
     pageHead(
-      "About 74 Studio | Creative Video Production",
-      "Meet 74 Studio, an independent creative production studio led by John Peter, delivering video editing, music videos and brand visuals worldwide.",
+      "About 74 Studio | Creative Video Production & Founder Vision",
+      "Meet John Peter and 74 Studio. Independent creative production studio delivering music videos, visualizers and cinematic release visuals worldwide.",
       "/about",
       "website",
       {
@@ -24,7 +21,7 @@ export const Route = createFileRoute("/about")({
         jsonLd: {
           "@context": "https://schema.org",
           "@type": "AboutPage",
-          name: "About 74 Studio",
+          name: "About 74 Studio & Founder Vision",
           url: `${SITE_URL}/about`,
           isPartOf: { "@id": `${SITE_URL}/#website` },
           mainEntity: { "@id": `${SITE_URL}/#organization` },
@@ -56,8 +53,6 @@ const blocks = [
 ];
 
 function About() {
-  const [visionOpen, setVisionOpen] = useState(false);
-
   return (
     <>
       <PageHero
@@ -89,16 +84,21 @@ function About() {
       <section className="w-full border-t border-border bg-card">
         <div className="studio-frame grid items-center gap-12 py-20 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
           <div className="space-y-4">
-            <FounderPortraitPlayer
-              thumbnailSrc="/assets/aistudio/john-peter-headshot.jpg"
-              thumbnailAlt="John Peter — Founder & Creative Director at 74 STUDIO"
-              thumbnailWidth={640}
-              thumbnailHeight={640}
-              aspectClassName="aspect-square"
-              imgClassName="object-center"
-              open={visionOpen}
-              onOpenChange={setVisionOpen}
-            />
+            <div className="relative overflow-hidden rounded-lg border border-border bg-black shadow-card">
+              <img
+                src="/assets/aistudio/john-peter-headshot.jpg"
+                alt="John Peter — Founder & Creative Director at 74 STUDIO"
+                width={640}
+                height={640}
+                loading="lazy"
+                decoding="async"
+                className="aspect-square w-full object-cover object-center contrast-[1.04]"
+              />
+              <div
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_58%,oklch(0.08_0.008_255_/_0.72)_100%)]"
+                aria-hidden="true"
+              />
+            </div>
             <img
               src={logo}
               alt="74 STUDIO chrome emblem"
@@ -110,32 +110,26 @@ function About() {
             />
           </div>
           <div>
-            <p className="eyebrow">Founder / Creative Director</p>
+            <p className="eyebrow">Founder / Creative Director · Director&apos;s Vision</p>
             <h2 className="mt-3 text-4xl font-bold uppercase">John Peter</h2>
-            <p className="mt-5 text-muted-foreground">
-              John founded 74 STUDIO to give independent artists, labels, and creative teams access
-              to visuals with real cinematic weight. He directs every project personally—from
-              initial treatment and remote shoot supervision to final master sign-off.
-            </p>
-            <blockquote className="mt-6 border-l-2 border-steel pl-4 text-base italic leading-relaxed text-foreground/90">
-              “A strong track deserves more than last-minute visuals. We treat every single,
-              visualizer, cover, and shoot like a defining moment in the artist&apos;s catalog.”
+            <blockquote className="mt-5 border-l-2 border-steel pl-4 text-base italic leading-relaxed text-foreground/90">
+              “I&apos;m John Peter, founder and creative director of 74 STUDIO. We started with one
+              belief: great music deserves visuals with real cinematic weight—not rushed,
+              last-minute templates. Today we serve independent artists, record labels, management
+              teams, and creative agencies worldwide—handling creative direction, remotely
+              coordinated live-action shoots, 2D and 3D animation, visualizers, video editing, and
+              100% human-designed cover artwork under one roof. Every project stays director-led
+              from treatment to final master, so your release shows up strong everywhere listeners
+              find you.”
             </blockquote>
+            <p className="mt-6 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
+              John Peter · Founder &amp; Creative Director, 74 STUDIO
+            </p>
             <p className="mt-6 eyebrow">Studio standard</p>
             <p className="mt-3 text-muted-foreground">
               Every cover artwork is 100% human-designed, every live shoot is coordinated around an
               approved treatment, and unreleased music stays locked under mutual NDA protection.
             </p>
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={() => setVisionOpen(true)}
-                className="btn-line inline-flex items-center gap-2"
-              >
-                <Play className="h-3.5 w-3.5 fill-current text-steel" />
-                Watch 30s studio vision
-              </button>
-            </div>
           </div>
         </div>
       </section>

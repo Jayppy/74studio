@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Play } from "lucide-react";
 import logo from "@/assets/74-studio-logo.webp";
 import { ClosingCta, PageHero } from "@/components/SiteChrome";
 import { StudioMetricsBanner } from "@/components/StudioMetricsBanner";
 import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
 import { StudioOperationsSection } from "@/components/StudioOperationsSection";
 import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
+import { FounderPortraitPlayer } from "@/components/FounderVisionMedia";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
@@ -53,6 +56,8 @@ const blocks = [
 ];
 
 function About() {
+  const [visionOpen, setVisionOpen] = useState(false);
+
   return (
     <>
       <PageHero
@@ -84,21 +89,16 @@ function About() {
       <section className="w-full border-t border-border bg-card">
         <div className="studio-frame grid items-center gap-12 py-20 md:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
           <div className="space-y-4">
-            <div className="relative overflow-hidden rounded-lg border border-border bg-black shadow-card">
-              <img
-                src="/assets/aistudio/IMG-20261207-WA0007_1__536c5a44.jpg"
-                alt="John Peter — Founder & Creative Director at 74 STUDIO"
-                width={800}
-                height={1000}
-                loading="lazy"
-                decoding="async"
-                className="aspect-[4/5] w-full object-cover object-top contrast-[1.04]"
-              />
-              <div
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_58%,oklch(0.08_0.008_255_/_0.72)_100%)]"
-                aria-hidden="true"
-              />
-            </div>
+            <FounderPortraitPlayer
+              thumbnailSrc="/assets/aistudio/john-peter-headshot.jpg"
+              thumbnailAlt="John Peter — Founder & Creative Director at 74 STUDIO"
+              thumbnailWidth={640}
+              thumbnailHeight={640}
+              aspectClassName="aspect-square"
+              imgClassName="object-center"
+              open={visionOpen}
+              onOpenChange={setVisionOpen}
+            />
             <img
               src={logo}
               alt="74 STUDIO chrome emblem"
@@ -126,6 +126,16 @@ function About() {
               Every cover artwork is 100% human-designed, every live shoot is coordinated around an
               approved treatment, and unreleased music stays locked under mutual NDA protection.
             </p>
+            <div className="mt-6">
+              <button
+                type="button"
+                onClick={() => setVisionOpen(true)}
+                className="btn-line inline-flex items-center gap-2"
+              >
+                <Play className="h-3.5 w-3.5 fill-current text-steel" />
+                Watch 30s studio vision
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -63,7 +63,7 @@ const PARTNER_PILLARS = [
     eyebrow: "04 · Clear Agreements",
     title: "Project or recurring scope",
     detail:
-      "Engage cleanly on a per-project quote or establish a predictable recurring scope—always transparent about turnarounds, revision rounds, and NDA confidentiality.",
+      "Engage per campaign or lock predictable white-label monthly/weekly capacity ($500/wk creator engine or $600/mo 8-edit content partner) with two consolidated revision rounds and NDA confidentiality.",
   },
 ] as const;
 
@@ -74,34 +74,34 @@ const HANDOFF_STEPS = [
   ],
   [
     "02 Scope Confirmation",
-    "Agree on exact deliverables, quote or post-production rate, review checkpoints, and NDA terms.",
+    "Agree on exact deliverables, quote or post-production rate, milestone schedule, and NDA terms.",
   ],
   [
     "03 Studio Execution",
-    "Assigned 74 STUDIO specialists handle filming coordination, animation, cutting, and grading.",
+    "Director-led production team handles filming coordination, animation, cutting, and grading.",
   ],
   [
     "04 Review & Delivery",
-    "Consolidated feedback pass followed by clean, broadcast-ready horizontal and vertical masters.",
+    "Two consolidated revision rounds within scope followed by clean horizontal and vertical masters.",
   ],
 ] as const;
 
 const AGENCY_FAQS: readonly [string, string][] = [
   [
     "Can we engage 74 STUDIO on individual campaigns or recurring retainers?",
-    "Both. Music marketing and PR agencies can commission one-off campaigns or arrange ongoing project agreements tailored to recurring release volume.",
+    "Both. Marketing and promo agencies can commission one-off campaigns, book our $600/month Visual Content Partner retainer (8 short-form edits/mo), or arrange custom white-label recurring volume.",
   ],
   [
     "What visual work can your team handle for our agency clients?",
-    "We cover supplied-footage music video editing, colour grading, short-form 9:16 promos, release teasers, visualizers, lyric videos, 2D/3D animation, cover art, and remotely coordinated filming.",
+    "We cover supplied-footage music video editing, colour grading, short-form 9:16 promos, release teasers, visualizers, lyric videos, 2D/3D animation, $80 human-designed cover art, and remotely coordinated filming.",
   ],
   [
     "How do turnaround times work on tight campaign schedules?",
-    "Supplied-footage edits target 3–5 business days for first cuts. Animated videos run 1–3 weeks, and filming projects carry timeline dates confirmed upfront in the production quote.",
+    "Supplied-footage edits target 3–5 business days for first cuts once deposit, complete brief, and source footage arrive. Animated videos follow 1–3 week or written milestone schedules.",
   ],
   [
     "How are unreleased tracks and confidential agency briefs protected?",
-    "Every project operates under studio NDA protection so audio files, artist footage, and campaign schedules remain strictly private.",
+    "Every project operates under studio NDA protection so audio files, artist footage, and campaign schedules remain strictly private—with zero unapproved portfolio attribution for white-label engagements.",
   ],
 ];
 
@@ -126,16 +126,16 @@ function CreativeProductionPartner() {
             Book a 15-min discovery call
           </Link>
           <a
-            href="/74-studio-label-capabilities-deck.pdf"
-            download="74-studio-label-capabilities-deck.pdf"
+            href="/74-studio-agency-capabilities-deck.pdf"
+            download="74-studio-agency-capabilities-deck.pdf"
             className="btn-line"
           >
-            Download Capabilities Deck (PDF)
+            Download Agency Capabilities Deck (PDF)
           </a>
         </div>
       </PageHero>
 
-      <ExecutiveResourcesBar />
+      <ExecutiveResourcesBar audience="agency" />
 
       <section className="w-full border-t border-border bg-card">
         <div className="studio-frame py-20">

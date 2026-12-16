@@ -49,7 +49,10 @@ const ARTWORK_WORKFLOW = [
     "03 Hand-Crafted Design",
     "Original illustration, photography compositing & print-grade finish.",
   ],
-  ["04 Refinement", "Polish colour tones, track title lockup & hierarchy within scope."],
+  [
+    "04 Refinement",
+    "Polish colour tones, track title lockup & hierarchy across two consolidated revision rounds.",
+  ],
   ["05 Streaming Delivery", "High-res square masters ready for DSPs, press kits & promo loops."],
 ] as const;
 
@@ -137,6 +140,7 @@ function ReleaseArtwork() {
               <li>— Custom typography &amp; release title lockup</li>
               <li>— High-resolution masters sized for Spotify, Apple Music &amp; press kits</li>
               <li>— Compatible with motion visualizers &amp; video openers</li>
+              <li>— Two consolidated revision rounds included within scope</li>
             </ul>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
@@ -177,15 +181,16 @@ function ReleaseArtwork() {
               </p>
             )}
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              Bring single cover artwork, a music video asset, and a short promo visualizer together
-              under one creative direction—so your cover, video, and vertical teaser speak the exact
-              same visual language.
+              Bring human-designed single cover artwork ($80 standalone value), a full-track
+              artwork-driven visualizer, a vertical release loop, and four promo cutdowns together
+              under one creative direction.
             </p>
             <ul className="mt-6 flex-1 space-y-2 border-t border-border/80 pt-5 text-sm text-foreground/85">
-              <li>— Human-designed single cover artwork</li>
-              <li>— Cohesive music video release centerpiece</li>
-              <li>— Short promo visualizer for streaming &amp; announcement teasers</li>
-              <li>— One single creative lead from brief to drop day</li>
+              <li>— Creative direction &amp; 100% human-designed single cover artwork</li>
+              <li>— 1 artwork-driven full-track music visualizer + 1 vertical release loop</li>
+              <li>— 4 short-form promo cutdowns for TikTok, Reels &amp; Shorts</li>
+              <li>— Includes two consolidated revision rounds within scope</li>
+              <li>— Excludes on-location filming shoots &amp; bespoke 2D/3D animation</li>
             </ul>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link

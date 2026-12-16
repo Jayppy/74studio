@@ -8,7 +8,7 @@ export const Route = createFileRoute("/terms")({
   head: () =>
     pageHead(
       "Studio Terms, Turnaround SLAs & NDA | 74 Studio",
-      "74 Studio service level agreements: 3-5 day editing turnaround, 1-3 week music video delivery, unlimited minor tweaks, and strict NDA protection.",
+      "74 Studio service agreements: 3-5 day editing, 1-3 week music video milestones after brief & asset arrival, two revision rounds, and NDA terms.",
       "/terms",
       "website",
       {
@@ -30,18 +30,18 @@ export const Route = createFileRoute("/terms")({
 const CLAUSES = [
   {
     number: "01",
-    title: "Published Turnaround Windows (SLAs)",
+    title: "Conditional Turnaround Windows (SLAs)",
     body: [
-      "Standard video editing projects—including YouTube episodes, Reels, Shorts, podcasts, and supplied-footage promotional cuts—deliver the initial full assembly within 3 to 5 business days of confirmed booking and complete footage delivery.",
-      "Custom music video productions (2D animation, 3D direction, AI-assisted narratives, and comprehensive lyric videos) carry a 1 to 3 week delivery schedule depending on runtime and complexity. Exact milestone dates are locked in writing inside your project quotation.",
+      "Standard video editing projects—including YouTube episodes, Reels, Shorts, podcasts, and supplied-footage promotional cuts—deliver the initial full assembly within 3 to 5 business days after confirmed deposit, a complete creative brief, and delivery of all required source footage and audio files.",
+      "Custom music video productions (2D animation, 3D direction, AI-assisted visuals, and kinetic lyric videos) target a 1 to 3 week delivery window once deposit, track master, and all required creative assets are received. Complex animation scenes and remotely coordinated live-action filming operate on written milestone schedules confirmed inside your project quotation.",
     ],
   },
   {
     number: "02",
-    title: "Unlimited Minor Tweaks & Scope Alignment",
+    title: "Two Consolidated Revision Rounds & Error Fixes",
     body: [
-      "Every commissioned project includes unlimited minor tweaks within the approved creative brief—covering timing nudges, subtitle typos, audio level balancing, caption placement, and subtle colour polish.",
-      "Requests that introduce a wholly new song section, alternate 3D environments, fresh voiceover scripts, or structural concept pivots after sign-off are quoted transparently as an addendum before work proceeds.",
+      "Every commissioned project includes two consolidated revision rounds within the agreed creative brief—covering timing adjustments, caption/subtitle edits, audio level balancing, and colour polish (monthly visual retainers include one consolidated feedback pass per weekly or monthly batch). Genuine studio technical errors are always corrected free of charge.",
+      "Requests that introduce new song sections, alternate 3D environments, fresh voiceover scripts, or structural concept pivots after sign-off are quoted transparently as a scope addendum before additional work proceeds.",
     ],
   },
   {
@@ -73,8 +73,8 @@ function StudioTermsPage() {
   return (
     <>
       <PageHero eyebrow="Legal · Studio SLA" title="Studio Terms & Service Guarantees">
-        Clear delivery schedules, unlimited minor tweaks within scope, and strict confidentiality
-        protection for unreleased music, footage, and brand campaigns.
+        Conditional delivery schedules starting upon brief and asset arrival, two consolidated
+        revision rounds within scope, and strict confidentiality for unreleased music and footage.
       </PageHero>
 
       <section className="border-y border-border bg-card/70" aria-label="Core SLA schedule">

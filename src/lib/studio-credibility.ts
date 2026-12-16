@@ -13,21 +13,21 @@ export const STUDIO_SLAS: readonly StudioSlaCommitment[] = [
     metric: "3–5 Business Days",
     title: "Video editing turnaround",
     detail:
-      "First full cut on YouTube, short-form Reels, podcasts, and promotional edits delivered within 3–5 business days of receiving your footage and brief.",
+      "Initial cut on YouTube, short-form Reels, podcasts, and promotional edits delivered within 3–5 business days once your deposit, complete creative brief, and all required source footage arrive.",
   },
   {
     id: "music-video-turnaround",
     metric: "1–3 Weeks",
     title: "Music video production",
     detail:
-      "Custom 2D animated, 3D, AI-assisted, and narrative music videos completed end-to-end in 1–3 weeks, aligned to your track's release schedule.",
+      "Custom 2D animated, 3D, and AI-assisted music videos target 1–3 weeks from confirmed deposit, master track, and assets—with complex animation and live shoots following written milestone schedules.",
   },
   {
-    id: "unlimited-minor-tweaks",
-    metric: "Unlimited Minor Tweaks",
-    title: "Refinement included",
+    id: "two-revision-rounds",
+    metric: "2 Revision Rounds",
+    title: "Two consolidated revisions",
     detail:
-      "Every approved project includes unlimited minor tweaks—timing adjustments, caption fixes, colour balance, and audio mix polish—within the agreed creative scope.",
+      "Every approved project includes two consolidated revision rounds within the agreed creative scope—timing nudges, caption fixes, colour balance, and audio polish—with genuine studio technical errors fixed free.",
   },
   {
     id: "nda-protection",
@@ -162,7 +162,7 @@ export const STUDIO_CASE_STUDIES: readonly StudioCaseStudy[] = [
     deliverables: "30s 16:9 Teaser · Motion Titles · Balanced Audio Mix",
     outcomeQuote:
       "Super easy to work with, open to feedback, and really committed to getting it right. Highly recommend!",
-    outcomeNote: "Verified 5.0 / 5 client review · Unlimited minor tweaks workflow",
+    outcomeNote: "Verified 5.0 / 5 client review · Two-round consolidated review",
     serviceInquiry: {
       service: "Short-Form/Long-Form Editing",
       service_key: "video_editing",
@@ -182,7 +182,7 @@ export const STUDIO_OPERATIONS_MODEL = {
   eyebrow: "Studio Operations · Production Model",
   headline: "Director-led. Specialist-built.",
   summary:
-    "74 STUDIO operates as a multidisciplinary production house. Every commission is guided by a single creative director from first listen to final master, while dedicated craft specialists—editors, 3D generalists, 2D animators, motion designers, colourists, and illustrators—are assigned to the exact stage they excel in. You get one clear point of contact and the depth of a full studio bench.",
+    "74 STUDIO operates as a director-led creative studio. Every project has one creative director and primary production point of contact from first listen to final master, supported when needed by vetted specialist collaborators—editors, 3D artists, 2D animators, motion designers, colourists, and illustrators—matched to each release's medium.",
 } as const;
 
 export type StudioPipelineStage = {
@@ -219,7 +219,7 @@ export const STUDIO_PIPELINE_STAGES: readonly StudioPipelineStage[] = [
     title: "Director Review & Delivery",
     role: "Final Sign-Off",
     detail:
-      "Unified creative quality check, unlimited minor tweaks within scope, and clean multi-platform master exports.",
+      "Unified creative quality check, two consolidated revision rounds within scope, and clean multi-platform master exports.",
   },
 ] as const;
 

@@ -68,32 +68,32 @@ export const EDITING_SERVICES = [
 
 export const EDITING_FAQS = [
   [
-    "How is supplied-footage video editing priced?",
-    "All video editing using footage you provide is priced transparently at $50 per finished minute of your final delivered video—whether it is a music performance edit, YouTube video, social clip, or promotional edit.",
+    "Why are music videos priced per minute while YouTube and podcasts have flat packages?",
+    "Music video post-production requires frame-accurate beat syncing, heavy colour grading, and stylized visual transitions across a compact 2–5 minute runtime. Long-form YouTube videos and podcasts rely on narrative pacing and multi-cam assembly over 15–90 minutes, so we offer flat packages and weekly retainers to keep ongoing content affordable and predictable.",
   ],
   [
-    "Am I paying for editing hours or raw footage duration?",
-    "Neither. Our $50 per finished minute rate is based purely on the finished runtime of the delivered visual asset, so you invest in the final creative work rather than counting hours or raw clip count.",
+    "How is supplied-footage music video and promo editing priced?",
+    "Supplied-footage music video edits, artist promos, and short commercial trailers are priced transparently at $50 per finished minute ($150 minimum editing engagement)—never by editing hours or raw clip length.",
+  ],
+  [
+    "What flat packages and retainers do you offer for YouTube, podcasts, and social clips?",
+    "Creators can book the Short-Form Social Pack (6 Clips) at $180 ($30/clip, or $40 per single clip), YouTube Long-Form Edits up to 15 mins from $180, Podcast & Long-Form Episodes (45–90 mins) from $350, the Weekly Creator Growth Retainer at $500/week ($2,000/mo), or the Monthly Visual Content Partner retainer at $600/month for artists and labels.",
   ],
   [
     "What footage do I need to supply?",
-    "Share your pre-recorded footage, music or audio tracks, creative references, and desired aspect ratio. Filming and AI/animated scene creation are scoped separately under their dedicated services.",
-  ],
-  [
-    "Can you edit short clips under one minute?",
-    "Yes. Because pricing scales cleanly with finished duration, short-form edits (such as 30-second or 45-second vertical teasers) calculate proportionally in the duration calculator.",
+    "Share your pre-recorded footage, music or audio tracks, creative references, and desired aspect ratio. On-location filming and 2D, 3D, or AI-assisted scene creation are scoped separately under their dedicated services.",
   ],
   [
     "Can you turn long interviews or podcasts into vertical social clips?",
-    "Yes. We shape long conversations into polished episode edits and extracted vertical highlights using your supplied footage.",
+    "Yes. We shape long conversations into polished multi-cam episode edits (45–90 mins from $350) and extract high-retention vertical highlights via our 6-clip pack ($180) or Weekly Creator Growth Retainer ($500/week).",
   ],
   [
     "Can you match a specific visual direction or pacing reference?",
-    "Yes. Share reference links when submitting your brief so we align the pacing, colour, and rhythm with your identity from the first cut.",
+    "Yes. Share reference links when submitting your brief so we align the pacing, colour, and rhythm with your channel or release identity from the first cut.",
   ],
   [
     "How are revisions handled?",
-    "Revision rounds are agreed in your personal quotation and focus on refining the agreed visual direction so the finished asset meets your release standards.",
+    "Every approved editing package includes two consolidated revision rounds within the agreed creative scope (and one consolidated round per batch on Monthly Visual Content Partner plans). Genuine studio technical errors are always corrected free of charge.",
   ],
   [
     "Are project source files included?",
@@ -101,7 +101,7 @@ export const EDITING_FAQS = [
   ],
   [
     "How do I confirm my project and get started?",
-    "Use the duration calculator or service button to send your brief through Contact. We review your footage and confirm scope, schedule, and final quotation personally.",
+    "Select Music Video / Short Promo or YouTube / Podcast / Social in the calculator or choose your package to send your brief through Contact. Turnaround clocks begin once deposit, complete brief, and all required assets are received.",
   ],
 ] as const;
 

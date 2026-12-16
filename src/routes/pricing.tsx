@@ -23,24 +23,35 @@ import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
 import { useCampaign } from "@/components/Festive";
 import { seasonalEstimate } from "@/lib/campaign";
 import { EDITING_FAQS } from "@/lib/editing-content";
+import {
+  CREATOR_EDITING_PACKAGES,
+  EDITING_SERVICE,
+  type CalculatorProjectTrack,
+} from "@/lib/editing-pricing";
 import { convert, formatMoney, formatServiceRate, type CatalogService } from "@/lib/pricing";
 import { pricingQuery } from "@/lib/pricing-query";
 import { currencyName, currencySymbol, useExchangeRates } from "@/lib/use-currency";
 import { pageHead, SITE_URL } from "@/lib/site";
 
-type PricingSearch = { service?: string; currency?: string };
+type PricingSearch = {
+  service?: string;
+  currency?: string;
+  track?: CalculatorProjectTrack;
+  pkg?: string;
+};
 
 const PRICING_OFFER_CATALOG = {
   "@context": "https://schema.org",
   "@type": "OfferCatalog",
-  name: "74 Studio Value-Based Creative Pricing",
+  name: "74 Studio Creative Production, Editing & Retainer Pricing",
   url: `${SITE_URL}/pricing`,
   itemListElement: [
     {
       "@type": "Offer",
       priceCurrency: "USD",
       price: "50",
-      description: "$50 per finished minute for video editing using client-supplied footage.",
+      description:
+        "$50 per finished minute ($150 minimum engagement) for music video and promo editing using supplied footage.",
       itemOffered: {
         "@type": "Service",
         name: "Video Editing (Supplied Footage)",
@@ -50,8 +61,55 @@ const PRICING_OFFER_CATALOG = {
     {
       "@type": "Offer",
       priceCurrency: "USD",
+      price: "180",
+      description: "YouTube Long-Form Edit (Up to 15 mins) — flat rate starting from $180.",
+      itemOffered: {
+        "@type": "Service",
+        name: "YouTube Long-Form Edit (Up to 15 mins)",
+        url: `${SITE_URL}/video-editing`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "350",
+      description:
+        "Podcast & Long-Form Episode (45–90 mins) — flat multi-cam rate starting from $350.",
+      itemOffered: {
+        "@type": "Service",
+        name: "Podcast & Long-Form Episode (45–90 mins)",
+        url: `${SITE_URL}/video-editing`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "500",
+      description:
+        "Weekly Creator Growth Retainer ($500/week · $2,000/mo): 1 long-form edit (45–90m) + 6 vertical short clips per week.",
+      itemOffered: {
+        "@type": "Service",
+        name: "Weekly Creator Growth Retainer",
+        url: `${SITE_URL}/video-editing`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: "600",
+      description:
+        "Monthly Visual Content Partner ($600/month): 8 short-form edits up to 30s/asset with captions, motion titles & 9:16 delivery (excludes filming).",
+      itemOffered: {
+        "@type": "Service",
+        name: "Monthly Visual Content Partner",
+        url: `${SITE_URL}/video-editing`,
+      },
+    },
+    {
+      "@type": "Offer",
+      priceCurrency: "USD",
       price: "80",
-      description: "$80 per finished minute for AI-generated music videos.",
+      description: "$80 per finished minute for AI-assisted conceptual music videos.",
       itemOffered: {
         "@type": "Service",
         name: "AI-Generated Music Videos",
@@ -94,6 +152,7 @@ const PRICING_OFFER_CATALOG = {
       "@type": "Offer",
       priceCurrency: "USD",
       price: "80",
+      description: "100% human-designed single or album cover artwork ($80 per cover).",
       itemOffered: {
         "@type": "Service",
         name: "Human-Designed Album & Single Cover Art",
@@ -104,6 +163,8 @@ const PRICING_OFFER_CATALOG = {
       "@type": "Offer",
       priceCurrency: "USD",
       price: "450",
+      description:
+        "Complete Single Release Visual Campaign: creative direction, 1 human-designed single cover, 1 artwork-driven full-track visualizer, 1 vertical loop, and 4 short promo cutdowns (excludes on-location shoots).",
       itemOffered: {
         "@type": "Service",
         name: "Complete Single Release Promotion",
@@ -114,6 +175,7 @@ const PRICING_OFFER_CATALOG = {
       "@type": "Offer",
       priceCurrency: "USD",
       price: "180",
+      description: "Short-Form Social Pack (6 vertical 9:16 clips) — $180 ($30/clip).",
       itemOffered: {
         "@type": "Service",
         name: "Short-Form Promotional Content",
@@ -126,15 +188,19 @@ const PRICING_OFFER_CATALOG = {
 const GENERAL_PRICING_FAQS: [string, string][] = [
   [
     "What does value-based pricing mean at 74 STUDIO?",
-    "Instead of charging by internal production stages, hours, or individual clip counts, each service shows one clear price tied to the finished creative visual asset you receive for your music or brand release.",
+    "Instead of billing unpredictable hourly logs or charging per editing stage, each service ties to a clear creative deliverable: per-minute rates for music/animated visuals, flat packages for YouTube/podcasts/social packs, and fixed suites for cover art and release campaigns.",
   ],
   [
     "How do the per-finished-minute rates work?",
-    "Per-minute video services—Video Editing ($50/min), AI Music Videos ($80/min), 2D Animated Music Videos ($250/min), and 3D Animated Music Videos ($350/min)—scale directly with the final delivered runtime of your video.",
+    "Per-minute video services—Music Video Editing ($50/min; $150 minimum engagement), AI Music Videos ($80/min), 2D Animated Music Videos ($250/min), and 3D Animated Music Videos ($350/min)—scale cleanly with the final delivered runtime of your video.",
+  ],
+  [
+    "What is included—and excluded—in the $450 Complete Single Release Campaign?",
+    "It includes 1 creative direction & visual treatment, 1 human-designed single cover ($80 standalone), 1 artwork-driven full-track visualizer, 1 vertical release loop, 4 short promo cutdowns, cohesive styling, and two consolidated revision rounds. It excludes on-location shoots, full live-action narrative music videos, and bespoke 2D/3D animation.",
   ],
   [
     "Why are Music Video Shoots & Full Productions quoted separately?",
-    "On-location filming, creative direction, crew coordination across preferred locations, and multi-deliverable shoot campaigns vary by concept, shoot days, and deliverables. Those projects are quoted individually rather than priced at per-minute editing rates.",
+    "On-location filming, creative direction, crew coordination across preferred locations, and multi-deliverable shoot campaigns vary by concept, shoot days, and deliverables. Those projects receive written milestone quotations tailored to your release.",
   ],
   [
     "Can I preview pricing in my local currency?",
@@ -146,7 +212,7 @@ const GENERAL_PRICING_FAQS: [string, string][] = [
   ],
   [
     "How do I confirm my project and receive a final quotation?",
-    "Click the CTA on any service card or calculate your runtime in the duration estimator to submit your brief. We review every project personally and confirm scope, schedule, and final investment directly.",
+    "Click any package or calculate your scope in the estimator to submit your brief. Turnaround windows begin once deposit, complete brief, and all required source assets have been received.",
   ],
 ];
 
@@ -155,11 +221,11 @@ const PRODUCTION_QUOTE_CATEGORIES = [
     code: "01",
     tag: "Post-Production · Published Rate",
     title: "Music Video Editing Only",
-    badge: "From $50 / min",
+    badge: "From $50 / min ($150 Min)",
     inquiryService: "Short-Form/Long-Form Editing",
     mode: "editing" as const,
     detail:
-      "You already have shoot footage. We handle cutting, narrative pacing, colour grading, VFX polish, and master formatting.",
+      "You already have shoot footage. Includes musical pacing, colour finishing, transitions, one 16:9 master, and two consolidated revision rounds.",
   },
   {
     code: "02",
@@ -233,29 +299,29 @@ const RELEASE_PACKAGE_TIERS = [
   {
     tier: "Complete Single Suite",
     priceHint: "$450 fixed",
-    summary: "Unified cover, video, and promo drop system.",
+    summary: "Artwork-led visualizer, cover & cutdowns (non-filming).",
     items: [
-      "Human-designed single cover artwork",
-      "Cohesive music video visual asset",
-      "Short promo visualizer for launch teasers",
-      "Single creative direction from cover to cut",
+      "1 human-designed single cover ($80 standalone)",
+      "1 artwork-driven full-track visualizer + vertical loop",
+      "4 short promo cutdowns + cohesive styling",
+      "Excludes on-location filming or live-action shoots",
     ],
     ctaLabel: "Book single suite",
     to: "/single-release-promo" as const,
     featured: true,
   },
   {
-    tier: "Full Production / Partner",
-    priceHint: "Request a Quote",
-    summary: "On-location shoots, labels & agency rosters.",
+    tier: "Creator & Retainers",
+    priceHint: "$180 – $600 / mo",
+    summary: "Flat packages for YouTube, podcasts & recurring visuals.",
     items: [
-      "Remotely coordinated filming in your city",
-      "Treatments, storyboards & shot planning",
-      "Main cut + 9:16 social teasers & BTS edits",
-      "Multi-release label & agency scheduling",
+      "YouTube up to 15m (From $180) · 6-Clip Pack ($180)",
+      "Podcast 45–90m multi-cam episodes (From $350)",
+      "Weekly Creator Growth Retainer ($500/wk · $2,000/mo)",
+      "Monthly Visual Content Partner ($600/mo · 8 cuts)",
     ],
-    ctaLabel: "Request filming quote",
-    to: "/contact" as const,
+    ctaLabel: "View flat packages",
+    to: "/video-editing" as const,
   },
 ] as const;
 
@@ -279,12 +345,14 @@ export const Route = createFileRoute("/pricing")({
     if (typeof search["service"] === "string") out.service = search["service"].slice(0, 80);
     if (typeof search["currency"] === "string" && /^[A-Z]{3}$/.test(search["currency"]))
       out.currency = search["currency"];
+    if (search["track"] === "music" || search["track"] === "creator") out.track = search["track"];
+    if (typeof search["pkg"] === "string") out.pkg = search["pkg"].slice(0, 60);
     return out;
   },
   head: () =>
     pageHead(
-      "Value-Based Video & Music Visual Pricing | 74 Studio",
-      "Value-based pricing: $50/min video editing, $80/min AI videos, $250/min 2D animation, $350/min 3D videos, cover art & visualizers.",
+      "Value-Based Video, Editing & Retainer Pricing | 74 Studio",
+      "Clear pricing: $50/min music editing, flat $180-$350 YouTube & podcast packages, $500/wk & $600/mo retainers, $80 cover art & $450 single release suites.",
       "/pricing",
       "website",
       {
@@ -344,12 +412,12 @@ function Pricing() {
 
   const settings = data.settings;
   const faqs: [string, string][] = [
-    ...GENERAL_PRICING_FAQS,
     ...EDITING_FAQS.map(([q, a]): [string, string] => [q, a]),
+    ...GENERAL_PRICING_FAQS,
     [
       "Are revisions included?",
       settings["revision_policy"] ||
-        "Revision rounds are agreed per project and stated clearly in your quotation.",
+        "Every approved package includes two consolidated revision rounds within scope (one consolidated round per batch on Monthly Visual Content Partner plans), and genuine studio technical errors are always corrected free of charge.",
     ],
     ["Are displayed currency conversions final invoice amounts?", FX_NOTE],
   ];
@@ -358,7 +426,9 @@ function Pricing() {
   if (settings["payment_terms"])
     faqs.push(["What are the payment terms?", settings["payment_terms"]]);
 
+  const [calcTrack, setCalcTrack] = useState<CalculatorProjectTrack>(search.track ?? "music");
   const jumpToCalculator = (serviceKey: string) => {
+    setCalcTrack("music");
     setSelectedCalcKey(serviceKey);
     document.getElementById("duration-calculator")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -381,8 +451,10 @@ function Pricing() {
           with unmistakable clarity.
         </p>
         <p className="mt-4 text-base text-muted-foreground">
-          Supplied-footage editing starts at $50 per finished minute. Music video production scales
-          transparently by final runtime, while fixed release assets carry one straightforward rate.
+          Music video editing starts at $50 per finished minute ($150 minimum engagement), YouTube
+          and podcast edits use predictable flat packages ($180–$350), and cover art ($80),
+          visualizers ($120), single release suites ($450), and retainers ($500/wk &amp; $600/mo)
+          carry fixed transparent rates.
         </p>
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-sm">
           <a href="#production-quotes" className="link-steel font-display uppercase tracking-wider">
@@ -390,6 +462,9 @@ function Pricing() {
           </a>
           <a href="#service-pricing" className="link-steel font-display uppercase tracking-wider">
             Service Rates →
+          </a>
+          <a href="#creator-packages" className="link-steel font-display uppercase tracking-wider">
+            YouTube &amp; Retainers →
           </a>
           <a
             href="#package-comparison"
@@ -555,6 +630,88 @@ function Pricing() {
         </div>
       </section>
 
+      <section id="creator-packages" className="w-full scroll-mt-24 border-t border-border bg-card">
+        <div className="studio-frame py-16 md:py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow">Creator, YouTube, Podcast &amp; Retainers</p>
+              <h2 className="mt-3 text-3xl font-bold uppercase md:text-5xl">
+                <span className="text-chrome">Flat Packages &amp; Retainers</span>
+              </h2>
+            </div>
+            <p className="max-w-md text-sm text-muted-foreground">
+              Predictable flat rates built for YouTubers, podcasters, sports channels, independent
+              artists, and label teams—no per-minute surprises on long-form episodes.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {CREATOR_EDITING_PACKAGES.filter((p) => p.id !== "single-short-clip").map((pkg) => {
+              const offer = seasonalEstimate(pkg.priceUsd, campaign.now);
+              return (
+                <article
+                  key={pkg.id}
+                  data-testid={`pricing-creator-${pkg.id}`}
+                  className={`flex flex-col rounded-lg border bg-background p-6 shadow-card ${
+                    pkg.badge ? "border-steel/60" : "border-border"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="eyebrow text-steel">
+                      {pkg.category === "retainer" ? "Recurring Retainer" : "Flat Package"}
+                    </p>
+                    {pkg.badge && (
+                      <span className="rounded-sm border border-gold/45 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-gold">
+                        {pkg.badge}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-3 font-display text-xl font-bold uppercase leading-tight text-foreground">
+                    {pkg.name}
+                  </h3>
+                  <div className="mt-4 border-y border-border/80 py-3.5">
+                    <p className="font-display text-2xl font-bold tabular-nums text-foreground">
+                      {money(pkg.priceUsd)}
+                      <span className="ml-1.5 font-mono text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        {pkg.id === "weekly-creator-retainer"
+                          ? "/ week ($2,000 / mo)"
+                          : pkg.id === "monthly-visual-partner"
+                            ? "/ month"
+                            : "flat"}
+                      </span>
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">{pkg.sublabel}</p>
+                    {offer.percent > 0 && (
+                      <p className="mt-1.5 text-xs font-semibold text-steel">
+                        {money(offer.total)} with {offer.percent}% seasonal offer
+                      </p>
+                    )}
+                  </div>
+                  <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">
+                    {pkg.description}
+                  </p>
+                  <Link
+                    to="/contact"
+                    search={{
+                      mode: "editing",
+                      service: EDITING_SERVICE,
+                      service_key: pkg.id,
+                      currency: activeCurrency,
+                      estimate: pkg.priceUsd,
+                      display: pkg.priceSuffix,
+                      items: `${pkg.name} (${pkg.priceSuffix}) — ${pkg.sublabel}`,
+                    }}
+                    className={`mt-6 w-full justify-center ${pkg.badge ? "btn-chrome" : "btn-line"}`}
+                  >
+                    {pkg.ctaLabel} <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       <DurationCalculator
         catalog={activeCatalog}
         money={money}
@@ -562,6 +719,8 @@ function Pricing() {
         now={campaign.now}
         selectedKey={selectedCalcKey}
         onSelectKey={setSelectedCalcKey}
+        initialTrack={calcTrack}
+        initialPackageId={search.pkg}
         currencyControl={
           <CurrencyPicker value={currency} onChange={setCurrency} codes={Object.keys(fx.rates)} />
         }

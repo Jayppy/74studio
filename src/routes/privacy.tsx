@@ -7,7 +7,7 @@ export const Route = createFileRoute("/privacy")({
   head: () =>
     pageHead(
       "Privacy Policy & Client Confidentiality | 74 Studio",
-      "Learn how 74 Studio collects, protects, and handles client project briefs, unreleased audio masters, footage links, and private inquiry records.",
+      "Learn how 74 Studio protects project briefs, unreleased audio masters, source footage, and opt-in The Visual Release Notes emails via Brevo.",
       "/privacy",
       "website",
       {
@@ -56,6 +56,15 @@ const PRIVACY_SECTIONS = [
     title: "Asset Retention, Access & Deletion Requests",
     body: [
       "Finished masters and project files are retained safely during active production and revision support. You may request permanent deletion of uploaded source assets or inquiry contact records at any time.",
+    ],
+  },
+  {
+    number: "05",
+    title: "Newsletter & Email Marketing (The Visual Release Notes)",
+    body: [
+      "Subscription to The Visual Release Notes—our weekly creative dispatch sharing release visuals, production breakdowns, and studio updates—is strictly optional and opt-in. Submitting a project inquiry, quote calculator brief, or contact form never subscribes you automatically.",
+      "When you choose to subscribe, we collect your email address along with optional role, signup source, and consent timestamp metadata. Newsletter delivery and list management are processed via Brevo under international cross-border data processing safeguards.",
+      "Every email includes a one-click unsubscribe link. Subscriber records are retained only until you unsubscribe or request permanent access or erasure by emailing inquire@74-studio.com.",
     ],
   },
 ] as const;

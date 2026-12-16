@@ -89,6 +89,7 @@ const BYPASS_EXACT = new Set([
   "/llms.txt",
   "/sitemap.xml",
   "/74-studio-label-capabilities-deck.pdf",
+  "/74-studio-agency-capabilities-deck.pdf",
   "/74-studio-mutual-nda.pdf",
 ]);
 

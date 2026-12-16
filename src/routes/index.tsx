@@ -247,7 +247,7 @@ const PROCESS_STAGES = [
     step: "04",
     title: "Refinement",
     detail:
-      "Review progress cuts cleanly with structured feedback and minor tweaks locked within agreed scope.",
+      "Review progress cuts cleanly with structured feedback across two consolidated revision rounds within agreed scope.",
   },
   {
     step: "05",
@@ -260,11 +260,11 @@ const PROCESS_STAGES = [
 const HOME_FAQS: readonly [string, string][] = [
   [
     "Does 74 STUDIO handle full music video production or only editing?",
-    "Both. We now offer music video shoots, creative direction, pre-production treatments, and full end-to-end production alongside our music video editing, 2D/3D animation, visualizers, and release artwork services.",
+    "Both. We offer music video shoots, creative direction, pre-production treatments, and full end-to-end production alongside supplied-footage editing, 2D/3D animation, visualizers, YouTube & podcast packages, and $80 human-designed release artwork.",
   ],
   [
-    "How does pricing differ between filming projects and editing or animation?",
-    "Editing supplied footage ($50/min), AI-assisted videos ($80/min), 2D animation ($250/min), 3D animation ($350/min), visualizers ($120), and single packages ($450) carry clear published rates. Filming and full music video productions are quoted individually by project requirements so you never pay mismatched guesswork fees.",
+    "How does pricing differ across music videos, editing, and YouTube or podcast packages?",
+    "Supplied-footage music editing starts at $50/min ($150 min), AI visuals at $80/min, 2D animation at $250/min, and 3D music videos at $350/min. YouTube & podcast episodes use flat rates ($180–$350, $180 6-clip packs, $500/wk & $600/mo retainers), while visualizers ($120), cover art ($80), and the non-filming Single Release Suite ($450) carry fixed prices. Live shoots are quoted individually.",
   ],
   [
     "Can I start a brief if I only have the song and no treatment yet?",
@@ -374,16 +374,20 @@ function Home() {
       <section id="selected-music-work" className="studio-frame scroll-mt-24 py-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="eyebrow">Selected Music Work</p>
+            <p className="eyebrow">Selected Music Work · Featured Subset</p>
             <h2 className="mt-3 text-3xl font-bold uppercase sm:text-4xl md:text-5xl">
               Visuals built around sound{" "}
               <span className="text-gold" aria-hidden="true">
                 ✦
               </span>
             </h2>
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+              Curated homepage selection across music videos, animation, visualizers, and cover art
+              from our 70+ piece archive.
+            </p>
           </div>
           <Link to="/portfolio" className="btn-line">
-            View full portfolio
+            View full portfolio archive
           </Link>
         </div>
         <div
@@ -659,17 +663,18 @@ function Home() {
             </article>
             <article className="flex flex-col rounded-lg border border-border bg-background p-7 shadow-card">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
-                Visualizers, Art &amp; Suites
+                Artwork, Visualizers &amp; Flat Packages
               </p>
               <h3 className="mt-2 font-display text-2xl font-bold uppercase tabular-nums">
-                $120 – $450 Suites
+                $80 – $450 Suites
               </h3>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
-                Fixed-rate Music Visualizers ($120), Human-Designed Cover Artwork, Short-Form Promo
-                Packs ($180), and Complete Single Release Promotion Suites ($450).
+                $80 Human-Designed Cover Art, $120 Visualizers, $180 Short-Form 6-Clip &amp; YouTube
+                packs, $350 Podcasts, $450 Non-Filming Single Release Suite (cover art, visualizer,
+                loop &amp; 4 cutdowns), plus $500/wk &amp; $600/mo retainers.
               </p>
               <Link to="/pricing" className="btn-line mt-6 w-full justify-center">
-                Compare release packages
+                Compare packages &amp; retainers
               </Link>
             </article>
           </div>

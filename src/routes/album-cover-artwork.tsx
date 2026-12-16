@@ -36,6 +36,7 @@ const points = [
   "No AI-generated cover art",
   "Custom creative direction tailored to each artist and release",
   "Visual branding asset ready for music streaming platforms",
+  "Includes two consolidated revision rounds within scope",
   "Original visual concepts that establish a distinctive artist identity",
 ];
 
@@ -113,8 +114,9 @@ function AlbumCoverArtwork() {
             A cohesive single release.
           </h2>
           <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
-            Bring your custom single cover art, music video, and short promo visualizer together
-            with Complete Single Release Promo Content.
+            Pair your $80 human-designed cover artwork with an artwork-driven full-track visualizer,
+            a vertical loop, and four promo cutdowns in our $450 Complete Single Release Suite
+            (non-filming scope).
           </p>
           <Link to="/single-release-promo" className="btn-line mt-8">
             Explore the release package

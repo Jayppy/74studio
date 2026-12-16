@@ -87,11 +87,11 @@ const LABEL_FAQS: readonly [string, string][] = [
   ],
   [
     "Can we book an integrated package per single or across a quarterly calendar?",
-    "Yes. You can commission individual singles, book our Complete Single Release Suite ($450 for cover art, music video, and promo visualizer), or request a tailored multi-release quotation.",
+    "Yes. Commission individual singles, book our $450 Complete Single Release Suite ($80 human-designed cover art, artwork-driven visualizer, vertical loop & 4 promo cutdowns—non-filming scope), lock a $600/month Visual Content Partner retainer, or request a tailored multi-release quotation.",
   ],
   [
     "How do approvals and revisions work for management teams?",
-    "One primary director oversees every deliverable and shares structured milestone previews. Feedback rounds are consolidated cleanly so notes from managers and artists are applied in a single pass.",
+    "One primary director oversees every deliverable and shares structured milestone previews. Feedback is consolidated cleanly across two revision rounds within scope (one consolidated pass per batch on monthly visual retainers) so notes from managers and artists are applied cleanly.",
   ],
   [
     "What measures protect unreleased music and pre-release artwork?",

@@ -47,12 +47,13 @@ describe("canonical redirects and root crawler assets", () => {
     expect(resolveCanonicalRedirect(new Request("https://74-studio.com/favicon.ico"))).toBeNull();
   });
 
-  it("provides root favicon.ico, favicon.png, apple-touch-icon.png, and downloadable label PDFs", () => {
+  it("provides root favicon.ico, favicon.png, apple-touch-icon.png, and downloadable label & agency PDFs", () => {
     for (const file of [
       "favicon.ico",
       "favicon.png",
       "apple-touch-icon.png",
       "74-studio-label-capabilities-deck.pdf",
+      "74-studio-agency-capabilities-deck.pdf",
       "74-studio-mutual-nda.pdf",
     ]) {
       expect(fs.existsSync(path.resolve("public", file))).toBe(true);
@@ -60,6 +61,11 @@ describe("canonical redirects and root crawler assets", () => {
     expect(
       resolveCanonicalRedirect(
         new Request("https://74-studio.com/74-studio-label-capabilities-deck.pdf"),
+      ),
+    ).toBeNull();
+    expect(
+      resolveCanonicalRedirect(
+        new Request("https://74-studio.com/74-studio-agency-capabilities-deck.pdf"),
       ),
     ).toBeNull();
     expect(

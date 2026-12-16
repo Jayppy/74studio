@@ -29,7 +29,7 @@ export const STUDIO_METRICS: readonly StudioMetric[] = [
     target: 100,
     suffix: "+",
     detail:
-      "Independent artists, record labels & creative teams returning with verified five-star delivery.",
+      "Returning independent artists, creators, record labels & agencies across completed visual deliveries worldwide.",
   },
 ] as const;
 

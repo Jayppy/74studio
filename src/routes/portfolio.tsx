@@ -73,9 +73,10 @@ function Portfolio() {
     <>
       <div className="relative w-full overflow-x-clip">
         <Snowfall count={8} />
-        <PageHero eyebrow="Portfolio" title="Selected works">
-          A curated archive of music videos, visualizers, editorial cuts, cover artwork, and concept
-          visual studies produced by 74 STUDIO.
+        <PageHero eyebrow="Full Studio Archive · 70+ Works" title="Selected works">
+          Our full studio archive across four core production disciplines—Music Video Production,
+          Editing &amp; Post-Production, Motion &amp; Animation, and Release Visual Identity—beyond
+          the curated homepage highlight selection.
           <p className="mt-4 text-base">
             Explore our{" "}
             <Link to="/music-videos" className="text-foreground underline underline-offset-4">

@@ -196,11 +196,27 @@ export function LabelDeliverySpecsSection() {
   );
 }
 
-export function ExecutiveResourcesBar() {
+export function ExecutiveResourcesBar({
+  audience = "label",
+}: {
+  audience?: "label" | "agency";
+} = {}) {
+  const isAgency = audience === "agency";
+  const deckHref = isAgency
+    ? "/74-studio-agency-capabilities-deck.pdf"
+    : "/74-studio-label-capabilities-deck.pdf";
+  const deckFilename = isAgency
+    ? "74-studio-agency-capabilities-deck.pdf"
+    : "74-studio-label-capabilities-deck.pdf";
+
   return (
     <section
       className="cv-auto w-full border-t border-border bg-card/85"
-      aria-label="Executive label resources and call booking"
+      aria-label={
+        isAgency
+          ? "Executive agency resources and call booking"
+          : "Executive label resources and call booking"
+      }
     >
       <div className="studio-frame py-14">
         <div className="grid gap-5 lg:grid-cols-3">
@@ -210,20 +226,23 @@ export function ExecutiveResourcesBar() {
                 Internal Sign-Off · PDF
               </p>
               <h3 className="mt-2 font-display text-xl font-bold uppercase text-foreground">
-                Label Capabilities Deck
+                {isAgency ? "Agency Production Capabilities Deck" : "Label Capabilities Deck"}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Shareable 1-page summary covering showreel links, remote filming QC, delivery specs,
-                benchmarks, and turnaround SLAs for team sign-off.
+                {isAgency
+                  ? "Shareable 1-page summary covering white-label editing, external overflow, short-form packs, visualizers, handoff specs, QC, NDA, and retainer scopes."
+                  : "Shareable 1-page summary covering showreel links, remote filming QC, delivery specs, benchmarks, and conditional turnaround SLAs for team sign-off."}
               </p>
             </div>
             <a
-              href="/74-studio-label-capabilities-deck.pdf"
-              download="74-studio-label-capabilities-deck.pdf"
+              href={deckHref}
+              download={deckFilename}
               className="btn-line mt-5 w-full justify-center"
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
-              Download Capabilities Deck (PDF)
+              {isAgency
+                ? "Download Agency Capabilities Deck (PDF)"
+                : "Download Capabilities Deck (PDF)"}
             </a>
           </article>
 

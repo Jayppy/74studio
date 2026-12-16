@@ -142,8 +142,8 @@ const MODE_OPTIONS: {
   },
   {
     id: "editing",
-    label: "Supplied-Footage Editing",
-    hint: "Cut footage you already filmed ($50/min)",
+    label: "Video Editing & Retainers",
+    hint: "Music $50/min · Flat YouTube, podcast & retainers",
     defaultService: "Short-Form/Long-Form Editing",
     icon: Film,
   },
@@ -1102,7 +1102,7 @@ function Contact() {
             </p>
           </div>
           <div>
-            <p className="eyebrow">Label &amp; Legal Docs</p>
+            <p className="eyebrow">Label, Agency &amp; Legal Docs</p>
             <div className="mt-3 space-y-2.5">
               <a
                 href="/74-studio-label-capabilities-deck.pdf"
@@ -1110,7 +1110,15 @@ function Contact() {
                 className="flex items-center gap-2 text-sm font-semibold text-steel transition hover:text-foreground"
               >
                 <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Capabilities Deck (PDF)
+                Label Capabilities Deck (PDF)
+              </a>
+              <a
+                href="/74-studio-agency-capabilities-deck.pdf"
+                download="74-studio-agency-capabilities-deck.pdf"
+                className="flex items-center gap-2 text-sm font-semibold text-steel transition hover:text-foreground"
+              >
+                <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Agency Production Capabilities Deck (PDF)
               </a>
               <a
                 href="/74-studio-mutual-nda.pdf"

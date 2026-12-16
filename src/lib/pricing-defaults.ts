@@ -137,7 +137,7 @@ export const CATALOG_V2_DEFAULTS: Record<string, CatalogService> = {
     inquiry_service:
       "Complete Single Release Promo Content (Cover Art + Music Video + Short Promo Visualizer)",
     summary:
-      "A unified release visual package bringing custom human-designed cover artwork, music video storytelling, and promo visualizers together under one artistic direction.",
+      "A unified non-filming release suite pairing creative direction, one 100% human-designed single cover ($80 value), a full-track artwork-driven visualizer, one vertical release loop, and four promo cutdowns (excludes on-location filming and bespoke 2D/3D animation).",
     pricingModel: "fixed",
     price: 450,
     unit: "complete release suite",

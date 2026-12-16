@@ -80,9 +80,11 @@ describe("Studio credibility features", () => {
     );
   });
 
-  it("renders StudioGuaranteesBand with confirmed SLAs, unlimited minor tweaks, NDA, and legal links", () => {
+  it("renders StudioGuaranteesBand with conditional SLAs, two revision rounds, NDA, and legal links", () => {
     render(<StudioGuaranteesBand />);
 
+    expect(STUDIO_SLAS.some((sla) => sla.id === "two-revision-rounds")).toBe(true);
+    expect(JSON.stringify(STUDIO_SLAS)).not.toMatch(/unlimited minor tweaks/i);
     for (const sla of STUDIO_SLAS) {
       expect(screen.getByText(sla.metric)).toBeTruthy();
       expect(screen.getByText(sla.title)).toBeTruthy();

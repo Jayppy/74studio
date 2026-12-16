@@ -205,7 +205,7 @@ const WORKFLOW_5_STAGES = [
   ],
   [
     "04 Refinement",
-    "Review edits and visual passes with focused notes and minor adjustments handled inside the agreed creative scope.",
+    "Review edits and visual passes with structured notes across two consolidated revision rounds within agreed scope.",
   ],
   [
     "05 Delivery",

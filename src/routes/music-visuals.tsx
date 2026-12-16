@@ -41,7 +41,10 @@ const WORKFLOW_STEPS = [
   ["01 Track & Art", "Share your audio master, cover art files, lyrics, and timing notes."],
   ["02 Motion Concept", "Lock visual tempo, typography tone, and colour direction before build."],
   ["03 Visual Build", "Animate artwork layers, reactive motion elements, and lyric cadence."],
-  ["04 Cut Refinement", "Adjust lyric legibility, timing accents, and pacing within scope."],
+  [
+    "04 Cut Refinement",
+    "Refine lyric legibility, timing accents, and pacing across two consolidated revision rounds within scope.",
+  ],
   ["05 Platform Delivery", "Export crisp 16:9 YouTube masters, 9:16 Spotify Canvas, and teasers."],
 ] as const;
 
@@ -249,10 +252,10 @@ function MusicVisuals() {
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 Pair your visualizer with{" "}
                 <Link to="/release-artwork" className="text-steel underline underline-offset-4">
-                  human-designed cover artwork
+                  $80 human-designed cover artwork
                 </Link>{" "}
-                or bundle Cover Art, Music Video, and Short Promo Visualizer inside our Complete
-                Single Release Suite.
+                or bundle Cover Art, Artwork-Driven Visualizer, Vertical Loop, and 4 Promo Cutdowns
+                inside our $450 Complete Single Release Suite (non-filming scope).
               </p>
             </div>
           </div>

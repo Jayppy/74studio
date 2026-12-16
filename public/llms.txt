@@ -1,10 +1,14 @@
 # 74 STUDIO
 
-> 74 STUDIO is a director-led creative production studio founded by John Peter, serving independent artists, record labels, management teams, creative agencies, YouTubers, podcasters, and content brands worldwide. Every commission has one creative director and primary production point of contact, supported by vetted specialist collaborators matched to each project's medium. Rates are quoted in USD with live currency conversion on the site.
+> 74 STUDIO is a director-led music video production & visual content studio with location-based production capabilities founded by John Peter. Serving independent artists, record labels, management teams, creative agencies, YouTubers, podcasters, and content brands worldwide across three delivery categories: (A) Remote Creative & Post-Production, (B) On-Location Production, and (C) Full-Service Production. Rates are quoted in USD with live currency conversion on the site.
 
-## Primary Production: Music Videos, Filming & Visualizers
-- [Music Video Production & Filming](https://74-studio.com/music-videos):
-  - **On-Location Shoots & Full Production**: Custom project-based quotation covering concept treatments, moodboards, shot lists, vetted local DP/crew coordination, live remote director supervision, editing, grading, and delivery.
+## Primary Production: Music Videos, Location-Based Filming & Visualizers
+- [Music Video Production & Creative Direction](https://74-studio.com/music-videos):
+  - **Three Delivery Categories**:
+    1. **Remote Creative & Post-Production**: Creative direction, treatments, editing ($50/min, $150 min), colour grading, VFX, 2D/3D animation, visualizers, lyric videos, and artwork delivered worldwide.
+    2. **On-Location Production**: Music video filming, performance/narrative shoots, artist promo videos, and local director/cinematographer coordination via carefully vetted local partners—subject to location, project requirements, and confirmed local production arrangements.
+    3. **Full-Service Production**: Concept through treatments, moodboards, shot planning, local partner coordination, filming, post-production finishing, and final platform delivery led by 74 STUDIO.
+  - **Local Production & Travel Disclaimer**: Physical filming availability depends on location and confirmed partner availability; local crew, production equipment, location fees, and travel costs are assessed separately where applicable. 74 STUDIO does not maintain permanent crews in every city, nor should editing-only services be confused with physical filming quotes.
   - **Supplied-Footage Music Video Editing**: **$50 USD / finished minute** ($150 USD minimum engagement).
   - **AI-Assisted Conceptual Visuals**: **$80 USD / finished minute** (strictly opt-in and explicitly labeled).
   - **2D Animated Music Videos**: **$250 USD / finished minute**.

@@ -90,6 +90,7 @@ export type StudioCaseStudy = {
   clientSubtitle: string;
   projectTitle: string;
   discipline: string;
+  studioRole: string;
   duration: string;
   turnaroundSla: string;
   brief: string;
@@ -124,6 +125,7 @@ export const STUDIO_CASE_STUDIES: readonly StudioCaseStudy[] = [
     clientSubtitle: "Blues & Roots Rock · Official Single Visual",
     projectTitle: "Blues Comes Callin' — Delta Blues Outlaws",
     discipline: "3D Music Video Production",
+    studioRole: "Creative Direction, 3D World-Building, Animation & Grading",
     duration: "00:45 Master Cut",
     turnaroundSla: "1–3 Week Music Video SLA",
     brief:
@@ -153,6 +155,7 @@ export const STUDIO_CASE_STUDIES: readonly StudioCaseStudy[] = [
     clientSubtitle: "Singer-Songwriter, Producer & Bassist · Alternative / Art Pop",
     projectTitle: "30 Seconds Demo — Promotional Edit",
     discipline: "Promotional Video Editing",
+    studioRole: "Supplied-Footage Editing, Motion Titles, Grading & Audio Polish",
     duration: "00:30 Promotional Cut",
     turnaroundSla: "3–5 Day Editing SLA",
     brief:
@@ -177,6 +180,119 @@ export const STUDIO_CASE_STUDIES: readonly StudioCaseStudy[] = [
     },
   },
 ];
+
+export type DeliveryCategorySpec = {
+  code: string;
+  title: string;
+  subtitle: string;
+  items: readonly string[];
+  note: string;
+};
+
+export const PRODUCTION_DELIVERY_CATEGORIES: readonly DeliveryCategorySpec[] = [
+  {
+    code: "A",
+    title: "Remote Creative & Post-Production",
+    subtitle: "Worldwide direct execution from 74 STUDIO",
+    items: [
+      "Creative direction and concept development",
+      "Music video editing & cinematic post-production",
+      "Colour grading, motion graphics & visual effects",
+      "2D/3D animation, visualizers & lyric videos",
+      "Release artwork & promotional content",
+    ],
+    note: "Delivered worldwide from 74 STUDIO—ideal when footage is already shot or when a visual does not require a live shoot.",
+  },
+  {
+    code: "B",
+    title: "On-Location Production",
+    subtitle: "Location-based filming via vetted local partners",
+    items: [
+      "Music video filming & performance-based shoots",
+      "Narrative music video production",
+      "Artist promotional videos & cinematic trailers",
+      "Creative direction and remote on-set supervision",
+      "Local director, DP & production crew coordination",
+    ],
+    note: "Physical filming availability depends on location, project requirements, and confirmed local production arrangements. Local crew, filming, and travel expenses are assessed separately.",
+  },
+  {
+    code: "C",
+    title: "Full-Service Production",
+    subtitle: "Concept through filming, finishing & rollout",
+    items: [
+      "Concept development, treatments & moodboards",
+      "Pre-production & detailed shot planning",
+      "Local director & cinematographer coordination",
+      "On-location filming, editing & post-production",
+      "Final delivery of platform-ready release content",
+    ],
+    note: "74 STUDIO retains unified creative direction, coordination, post-production, and quality control across the entire release.",
+  },
+] as const;
+
+export type ProductionNetworkStep = {
+  number: string;
+  title: string;
+  detail: string;
+};
+
+export const PRODUCTION_NETWORK_STEPS: readonly ProductionNetworkStep[] = [
+  {
+    number: "01",
+    title: "Project Discovery",
+    detail: "We review the song, visual concept, target timeline, production location and budget.",
+  },
+  {
+    number: "02",
+    title: "Creative Development",
+    detail: "We create the concept, visual treatment, moodboard and shot plan.",
+  },
+  {
+    number: "03",
+    title: "Local Production Coordination",
+    detail:
+      "We select and brief suitable local production professionals based on project needs and availability.",
+  },
+  {
+    number: "04",
+    title: "Filming",
+    detail: "The agreed visual scenes are filmed on location under 74 STUDIO's creative direction.",
+  },
+  {
+    number: "05",
+    title: "Post-Production",
+    detail: "74 STUDIO handles editing, colour grading, motion graphics and visual finishing.",
+  },
+  {
+    number: "06",
+    title: "Final Delivery",
+    detail: "The artist receives platform-ready music video content and promotional formats.",
+  },
+] as const;
+
+export const LOCATION_PRODUCTION_FAQ: readonly [string, string][] = [
+  [
+    "Can 74 STUDIO produce music videos outside Nigeria?",
+    "Yes. 74 STUDIO works with clients internationally. When physical filming is required, we can coordinate suitable local directors, cinematographers or production professionals depending on location, project scope and availability.",
+  ],
+  [
+    "Do you have your own filming crews in every location?",
+    "No. We partner with carefully selected local professionals based on each project's requirements, location and confirmed availability.",
+  ],
+  [
+    "Who handles the creative direction?",
+    "74 STUDIO manages creative direction, visual planning, post-production and quality control so every project reflects our creative standards.",
+  ],
+  [
+    "Can I hire 74 STUDIO for editing only?",
+    "Yes. Clients who already have filmed footage can work with us strictly for music video editing, colour grading, motion graphics and post-production.",
+  ],
+  [
+    "Can you manage the entire production?",
+    "Yes. Depending on the project location, budget and confirmed local production arrangements, 74 STUDIO can coordinate the creative process from concept development to final delivery.",
+  ],
+] as const;
 
 export const STUDIO_OPERATIONS_MODEL = {
   eyebrow: "Studio Operations · Production Model",

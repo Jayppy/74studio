@@ -28,6 +28,7 @@ import {
 import { coverArtToProject } from "@/lib/cover-art";
 import { coverArtQuery } from "@/lib/cover-art-query";
 import { testimonialsQuery } from "@/lib/testimonials-query";
+import { PRODUCTION_DELIVERY_CATEGORIES } from "@/lib/studio-credibility";
 import { pageHead, SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
@@ -260,15 +261,15 @@ const PROCESS_STAGES = [
 const HOME_FAQS: readonly [string, string][] = [
   [
     "Does 74 STUDIO handle full music video production or only editing?",
-    "Both. We offer music video shoots, creative direction, pre-production treatments, and full end-to-end production alongside supplied-footage editing, 2D/3D animation, visualizers, YouTube & podcast packages, and $80 human-designed release artwork.",
+    "Both. We operate across Remote Creative & Post-Production, On-Location Production, and Full-Service Production—combining creative direction, location-based filming partnerships (subject to location and confirmed local availability), 2D/3D animation, editing, visualizers, YouTube & podcast packages, and $80 human-designed release artwork.",
   ],
   [
     "How does pricing differ across music videos, editing, and YouTube or podcast packages?",
-    "Supplied-footage music editing starts at $50/min ($150 min), AI visuals at $80/min, 2D animation at $250/min, and 3D music videos at $350/min. YouTube & podcast episodes use flat rates ($180–$350, $180 6-clip packs, $500/wk & $600/mo retainers), while visualizers ($120), cover art ($80), and the non-filming Single Release Suite ($450) carry fixed prices. Live shoots are quoted individually.",
+    "Supplied-footage music editing starts at $50/min ($150 min), AI visuals at $80/min, 2D animation at $250/min, and 3D music videos at $350/min. YouTube & podcast episodes use flat rates ($180–$350, $180 6-clip packs, $500/wk & $600/mo retainers), while visualizers ($120), cover art ($80), and the non-filming Single Release Suite ($450) carry fixed prices. Physical filming, local crew, and travel arrangements are assessed separately.",
   ],
   [
-    "Can I start a brief if I only have the song and no treatment yet?",
-    "Yes. We regularly help artists move from an early track or rough feeling to a full treatment, moodboard, shot plan, and finished music video.",
+    "Can I hire 74 STUDIO for a shoot outside Nigeria or only where you have local crews?",
+    "74 STUDIO works internationally. We do not maintain permanent filming crews in every city—instead, depending on project scope, location, and confirmed availability, we vet and coordinate suitable local directors, cinematographers, and production professionals while managing creative direction and post-production directly.",
   ],
   [
     "How are unreleased tracks and raw shoot files handled?",
@@ -317,23 +318,26 @@ function Home() {
         <Snowfall />
         <div className="studio-frame grid items-end gap-10 pb-16 pt-28 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pb-20">
           <div className="min-w-0">
-            <p className="eyebrow">74 STUDIO · Music Visual Production</p>
+            <p className="eyebrow">
+              74 STUDIO · Music Video Production &amp; Location-Based Partner Network
+            </p>
             <h1 className="mt-5 text-5xl font-extrabold uppercase leading-[0.94] sm:text-6xl md:text-7xl lg:text-[5.5rem]">
               <span className="text-chrome">Music deserves</span>
               <br />
               <span className="text-gold-shine">a visual identity.</span>
             </h1>
             <p className="mt-7 max-w-2xl text-lg leading-relaxed text-foreground/90">
-              Music video production, filming, visualizers and release content for independent
-              artists, labels and creative teams. From concept development and on-location filming
-              to cinematic editing and post-production, we bring music projects to life visually.
+              We develop and produce cinematic music visuals, from the first creative idea to the
+              final frame. Through our creative direction, post-production expertise and
+              location-based production partnerships, we help artists and music teams bring their
+              visual ideas to life.
             </p>
             <div className="mt-9 flex flex-wrap gap-4">
               <a href="#selected-music-work" className="btn-chrome whitespace-nowrap shrink-0">
-                Explore music work
+                Explore Our Work
               </a>
               <Link to="/contact" className="btn-line whitespace-nowrap shrink-0">
-                Start a project
+                Discuss Your Project
               </Link>
               <button
                 type="button"
@@ -443,15 +447,17 @@ function Home() {
               <div>
                 <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-steel">
                   <Film className="h-3.5 w-3.5" aria-hidden="true" />
-                  01 · Primary Production Service
+                  01 · Flagship Production Capability
                 </p>
                 <h3 className="mt-3 font-display text-3xl font-bold uppercase sm:text-4xl">
-                  <span className="text-chrome">Music Video Production & Filming</span>
+                  <span className="text-chrome">
+                    Music Video Production &amp; Creative Direction
+                  </span>
                 </h3>
                 <p className="mt-4 text-base leading-relaxed text-foreground/85">
-                  Full music video creation covering concept treatments, scene &amp; shot planning,
-                  on-location performance shoots, camera coordination, cinematic post-production,
-                  plus 2D, 3D, and AI-assisted formats.
+                  From creative treatments and shot planning to coordinated on-location filming via
+                  vetted local directors and cinematographers, cinema post-production, and 2D/3D
+                  animation—74 STUDIO retains unified direction and finishing across every frame.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link to="/music-videos" className="btn-chrome">
@@ -468,10 +474,11 @@ function Home() {
               </div>
               <ul className="space-y-2.5 border-t border-border pt-6 text-sm text-foreground/85 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
                 <li className="border-b border-border/70 pb-2">
-                  — On-location music video shoots &amp; artist performance filming
+                  — On-location filming coordinated with vetted local crews (subject to location
+                  &amp; confirmed partner availability)
                 </li>
                 <li className="border-b border-border/70 pb-2">
-                  — Creative direction, treatments, moodboards &amp; shot lists
+                  — Creative direction, treatments, moodboards &amp; shot planning
                 </li>
                 <li className="border-b border-border/70 pb-2">
                   — Cinematic editing, colour grading, VFX &amp; master finishing
@@ -480,6 +487,44 @@ function Home() {
               </ul>
             </div>
           </article>
+
+          <div className="mt-8 grid gap-5 lg:grid-cols-3">
+            {PRODUCTION_DELIVERY_CATEGORIES.map((category) => (
+              <article
+                key={category.code}
+                className="flex flex-col rounded-lg border border-border bg-background/95 p-6 shadow-card"
+              >
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-steel">
+                  {category.code} · {category.subtitle}
+                </p>
+                <h3 className="mt-2 font-display text-xl font-bold uppercase text-foreground">
+                  {category.title}
+                </h3>
+                <ul className="mt-4 flex-1 space-y-2 border-t border-border/70 pt-4 text-sm text-foreground/85">
+                  {category.items.map((item) => (
+                    <li key={item}>— {item}</li>
+                  ))}
+                </ul>
+                <p className="mt-4 border-t border-border/60 pt-3 text-xs leading-relaxed text-muted-foreground">
+                  {category.note}
+                </p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-background/70 px-5 py-3.5 text-xs text-muted-foreground">
+            <span>
+              Physical production availability depends on location, project requirements, and
+              confirmed local production arrangements. Local shoot, crew, and travel costs are
+              assessed separately where applicable.
+            </span>
+            <Link
+              to="/music-videos"
+              hash="production-network"
+              className="link-steel shrink-0 font-display font-semibold uppercase tracking-[0.12em]"
+            >
+              See production network workflow →
+            </Link>
+          </div>
 
           <div className="mt-8 divide-y divide-border border-y border-border">
             {SECONDARY_SERVICES.map((s) => (

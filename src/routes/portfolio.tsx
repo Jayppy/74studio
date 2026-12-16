@@ -74,9 +74,10 @@ function Portfolio() {
       <div className="relative w-full overflow-x-clip">
         <Snowfall count={8} />
         <PageHero eyebrow="Full Studio Archive · 70+ Works" title="Selected works">
-          Our full studio archive across four core production disciplines—Music Video Production,
-          Editing &amp; Post-Production, Motion &amp; Animation, and Release Visual Identity—beyond
-          the curated homepage highlight selection.
+          Our full studio archive organized across six disciplines—Music Video Production, Music
+          Video Editing &amp; Post-Production, Creative Direction, Animation &amp; Motion Graphics,
+          Release Visual Identity, and Promotional Video Content—with 74 STUDIO&apos;s exact role
+          identified on every release.
           <p className="mt-4 text-base">
             Explore our{" "}
             <Link to="/music-videos" className="text-foreground underline underline-offset-4">

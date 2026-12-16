@@ -16,21 +16,21 @@ export const CATEGORY_LABELS: Record<Category, string> = {
 
 export type ShowcaseTab =
   | "All"
-  | "Music Videos"
-  | "Video Editing"
-  | "Visualizers & Lyric"
-  | "Animation"
-  | "Cover Art"
-  | "Promotional";
+  | "Music Video Production"
+  | "Music Video Editing & Post"
+  | "Creative Direction"
+  | "Animation & Motion Graphics"
+  | "Release Visual Identity"
+  | "Promotional Video Content";
 
 export const SHOWCASE_TABS: readonly ShowcaseTab[] = [
   "All",
-  "Music Videos",
-  "Video Editing",
-  "Visualizers & Lyric",
-  "Animation",
-  "Cover Art",
-  "Promotional",
+  "Music Video Production",
+  "Music Video Editing & Post",
+  "Creative Direction",
+  "Animation & Motion Graphics",
+  "Release Visual Identity",
+  "Promotional Video Content",
 ];
 
 export type PortfolioOriginFilter = "All Work" | "Commissioned" | "Concept";
@@ -58,11 +58,38 @@ export function projectOriginBadge(project: Project): string {
   return project.concept ? "Visual Concept" : "AI Visual";
 }
 
+export function projectRoleLabel(project: Project): string {
+  if (project.studioRole) return project.studioRole;
+  if (project.id === STUDIO_SHOWREEL.id) {
+    return "Role: Creative Direction, Animation & Finishing Compilation";
+  }
+  switch (project.category) {
+    case "LiveAction":
+      return "Role: Creative Direction, Performance Staging & Post-Production";
+    case "3D":
+      return "Role: Creative Direction, 3D World-Building & Colour Grading";
+    case "2D":
+      return "Role: Creative Direction, 2D Illustration & Motion";
+    case "AI":
+      return "Role: Creative Direction, Concept Treatment & Editorial Grading";
+    case "Lyric":
+      return "Role: Kinetic Typography, Visualizer Direction & Mastering";
+    case "CoverArt":
+      return "Role: 100% Human-Designed Cover Artwork & Visual Identity";
+    case "Editing":
+      return project.editType === "Promotional"
+        ? "Role: Promotional Editing, Motion Titles & Audio Finishing"
+        : project.editType === "Music"
+          ? "Role: Supplied-Footage Music Editing & Colour Grading"
+          : "Role: Post-Production Editing, Pacing & Audio Mix";
+  }
+}
+
 export function matchesShowcaseTab(project: Project, tab: ShowcaseTab): boolean {
   switch (tab) {
     case "All":
       return true;
-    case "Music Videos":
+    case "Music Video Production":
       return (
         project.id === STUDIO_SHOWREEL.id ||
         project.category === "LiveAction" ||
@@ -71,16 +98,23 @@ export function matchesShowcaseTab(project: Project, tab: ShowcaseTab): boolean 
         project.category === "AI" ||
         project.category === "Lyric"
       );
-    case "Video Editing":
+    case "Music Video Editing & Post":
       return project.category === "Editing";
-    case "Visualizers & Lyric":
-      return project.category === "Lyric";
-    case "Animation":
-      return project.category === "2D" || project.category === "3D";
-    case "Cover Art":
-      return project.category === "CoverArt";
-    case "Promotional":
-      return project.editType === "Promotional";
+    case "Creative Direction":
+      return (
+        project.id === STUDIO_SHOWREEL.id ||
+        project.category === "LiveAction" ||
+        project.category === "3D" ||
+        project.category === "2D" ||
+        (project.category === "Editing" &&
+          (project.editType === "Music" || project.editType === "Promotional"))
+      );
+    case "Animation & Motion Graphics":
+      return project.category === "2D" || project.category === "3D" || project.category === "Lyric";
+    case "Release Visual Identity":
+      return project.category === "CoverArt" || project.category === "Lyric";
+    case "Promotional Video Content":
+      return project.editType === "Promotional" || project.editType === "Short-form";
   }
 }
 
@@ -109,6 +143,8 @@ export type Project = {
   techniques?: string;
   format?: string;
   vertical?: boolean;
+  /** Factual role attribution for 74 STUDIO on this specific project. */
+  studioRole?: string;
   /** Custom cover when the video's own thumbnail is blank. */
   thumb?: string;
   /** Artwork image source for Cover Art showcase cards. */

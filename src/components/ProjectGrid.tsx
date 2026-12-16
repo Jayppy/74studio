@@ -10,6 +10,7 @@ import {
   STUDIO_SHOWREEL,
   embedUrl,
   projectOriginBadge,
+  projectRoleLabel,
   thumbUrl,
   type Project,
 } from "@/lib/portfolio";
@@ -31,6 +32,7 @@ export function ProjectGrid({
 }) {
   const [open, setOpen] = useState<Project | null>(null);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [loadedVideoId, setLoadedVideoId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(initialLimit ?? projects.length);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -58,6 +60,7 @@ export function ProjectGrid({
     clearHoverTimer();
     hoverTimerRef.current = setTimeout(() => {
       hoverTimerRef.current = null;
+      setLoadedVideoId(null);
       setPreviewId(id);
     }, HOVER_VIDEO_DELAY_MS);
   };
@@ -65,6 +68,7 @@ export function ProjectGrid({
   const cancelPreview = (id: string) => {
     clearHoverTimer();
     setPreviewId((prev) => (prev === id ? null : prev));
+    setLoadedVideoId((prev) => (prev === id ? null : prev));
   };
 
   const cols =
@@ -151,9 +155,10 @@ export function ProjectGrid({
                         playsInline
                         preload="none"
                         aria-hidden="true"
-                        className={`pointer-events-none absolute inset-0 z-[3] h-full w-full object-cover ${
+                        onLoadedData={() => setLoadedVideoId(p.id)}
+                        className={`pointer-events-none absolute inset-0 z-[3] h-full w-full object-cover transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           p.vertical ? "object-[50%_22%]" : ""
-                        }`}
+                        } ${loadedVideoId === p.id ? "opacity-100" : "opacity-0"}`}
                       />
                     )}
                     {isArtwork ? (
@@ -172,8 +177,10 @@ export function ProjectGrid({
                         aria-hidden="true"
                       >
                         <span
-                          className={`flex h-12 w-12 items-center justify-center rounded-full border border-foreground/30 bg-background/90 text-foreground transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground ${
-                            showLivePreview ? "opacity-0 group-hover:opacity-100" : "opacity-95"
+                          className={`flex h-12 w-12 items-center justify-center rounded-full border border-foreground/30 bg-background/90 text-foreground transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground ${
+                            showLivePreview && loadedVideoId === p.id
+                              ? "opacity-0 group-hover:opacity-100"
+                              : "opacity-95"
                           }`}
                         >
                           <Play className="h-4 w-4 fill-current" />
@@ -215,6 +222,9 @@ export function ProjectGrid({
                     {p.title}
                   </button>
                 </h3>
+                <p className="mt-1 font-mono text-[11px] font-medium tracking-[0.04em] text-steel/90">
+                  {projectRoleLabel(p)}
+                </p>
                 {p.blurb ? (
                   <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                     {p.blurb}

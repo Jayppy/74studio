@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { CaseStudiesSection } from "@/components/CaseStudiesSection";
 import { ClientCreditsStrip } from "@/components/ClientCreditsStrip";
+import { EditingShowcases } from "@/components/EditingShowcases";
 import { HeroPromo } from "@/components/Festive";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { StudioGuaranteesBand } from "@/components/StudioGuaranteesBand";
@@ -10,6 +11,9 @@ import { StudioOperationsSection } from "@/components/StudioOperationsSection";
 import { PROJECTS, STUDIO_SHOWREEL } from "@/lib/portfolio";
 import {
   DELIVERY_PLATFORMS,
+  LOCATION_PRODUCTION_FAQ,
+  PRODUCTION_DELIVERY_CATEGORIES,
+  PRODUCTION_NETWORK_STEPS,
   STUDIO_CASE_STUDIES,
   STUDIO_OPERATIONS_MODEL,
   STUDIO_PIPELINE_STAGES,
@@ -173,5 +177,53 @@ describe("Studio credibility features", () => {
     render(<HeroPromo />);
     expect(setIntervalSpy).not.toHaveBeenCalled();
     setIntervalSpy.mockRestore();
+  });
+
+  it("supports debounced play-on-hover video preview and click playback across EditingShowcases", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<EditingShowcases />);
+      const cards = container.querySelectorAll("article");
+      expect(cards).toHaveLength(5);
+
+      const firstCard = cards[0]!;
+      fireEvent.mouseEnter(firstCard);
+      expect(container.querySelector("video")).toBeNull();
+
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      const previewVideo = container.querySelector("video");
+      expect(previewVideo).not.toBeNull();
+      expect(previewVideo?.getAttribute("src")).toContain("/portfolio-videos/");
+
+      fireEvent.mouseLeave(firstCard);
+      expect(container.querySelector("video")).toBeNull();
+
+      const playButton = screen.getByRole("button", {
+        name: /play youtube content editing sample/i,
+      });
+      fireEvent.click(playButton);
+      expect(screen.getByRole("dialog")).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("exposes the three delivery categories, 6 production network steps, and 5 location FAQs", () => {
+    expect(PRODUCTION_DELIVERY_CATEGORIES.map((c) => c.title)).toEqual([
+      "Remote Creative & Post-Production",
+      "On-Location Production",
+      "Full-Service Production",
+    ]);
+    expect(PRODUCTION_NETWORK_STEPS).toHaveLength(6);
+    expect(LOCATION_PRODUCTION_FAQ).toHaveLength(5);
+    expect(LOCATION_PRODUCTION_FAQ.map(([q]) => q)).toEqual([
+      "Can 74 STUDIO produce music videos outside Nigeria?",
+      "Do you have your own filming crews in every location?",
+      "Who handles the creative direction?",
+      "Can I hire 74 STUDIO for editing only?",
+      "Can you manage the entire production?",
+    ]);
   });
 });

@@ -156,6 +156,17 @@ const MODE_OPTIONS: {
   },
 ];
 
+export const PROJECT_TYPES = [
+  "Music video production",
+  "Music video editing",
+  "Cinematic promotional video",
+  "Artist promotional content",
+  "Visualizer or lyric video",
+  "Animation and motion graphics",
+  "Full-service visual production",
+  "Other",
+] as const;
+
 const FILMING_PROMO_ADDONS = [
   "Short-form promotional edits",
   "Vertical 9:16 social versions",
@@ -212,7 +223,19 @@ function Contact() {
       : (MODE_OPTIONS.find((m) => m.id === initialMode)?.defaultService ??
         "Full Music Video Production (Direction + Filming + Post)");
 
+  const initialProjectType =
+    initialMode === "editing"
+      ? "Music video editing"
+      : initialMode === "artwork"
+        ? "Visualizer or lyric video"
+        : /Animation|2D|3D/i.test(search.service ?? "")
+          ? "Animation and motion graphics"
+          : /Full Music Video/i.test(search.service ?? "")
+            ? "Full-service visual production"
+            : "Music video production";
+
   const [selectedService, setSelectedService] = useState(initialService);
+  const [projectType, setProjectType] = useState<string>(initialProjectType);
   const [editingDefaults, setEditingDefaults] = useState<Record<string, string>>({});
   const [promoAddons, setPromoAddons] = useState<string[]>([]);
   const [partnerDeliverables, setPartnerDeliverables] = useState<string[]>([]);
@@ -279,6 +302,15 @@ function Contact() {
     if (opt) {
       setSelectedService(opt.defaultService);
     }
+    setProjectType(
+      nextMode === "editing"
+        ? "Music video editing"
+        : nextMode === "artwork"
+          ? "Visualizer or lyric video"
+          : nextMode === "partner"
+            ? "Full-service visual production"
+            : "Music video production",
+    );
   }
 
   function toggleSelection(item: string, list: string[], setList: (next: string[]) => void) {
@@ -291,12 +323,28 @@ function Contact() {
     const raw = Object.fromEntries(new FormData(form)) as Record<string, string>;
 
     const extraNotes: string[] = [];
+    if (raw["project_type"]?.trim()) {
+      extraNotes.push(`Project type: ${raw["project_type"].trim()}`);
+    }
+    if (raw["project_location"]?.trim()) {
+      extraNotes.push(`Project location (city and country): ${raw["project_location"].trim()}`);
+    }
+    if (raw["has_filming_crew"]?.trim()) {
+      extraNotes.push(`Do you already have a filming crew?: ${raw["has_filming_crew"].trim()}`);
+    }
+    if (raw["needs_local_coordination"]?.trim()) {
+      extraNotes.push(
+        `Do you need 74 STUDIO to coordinate local production?: ${raw["needs_local_coordination"].trim()}`,
+      );
+    }
+    if (raw["expected_deliverables"]?.trim()) {
+      extraNotes.push(`Expected deliverables: ${raw["expected_deliverables"].trim()}`);
+    }
+
     if (mode === "filming") {
       if (raw["song_title"]?.trim()) extraNotes.push(`Song title: ${raw["song_title"].trim()}`);
       if (raw["music_genre"]?.trim()) extraNotes.push(`Genre: ${raw["music_genre"].trim()}`);
-      if (raw["filming_location"]?.trim())
-        extraNotes.push(`Preferred filming location: ${raw["filming_location"].trim()}`);
-      if (raw["video_type"]?.trim()) extraNotes.push(`Video type: ${raw["video_type"].trim()}`);
+      if (raw["video_type"]?.trim()) extraNotes.push(`Video approach: ${raw["video_type"].trim()}`);
       if (raw["concept_status"]?.trim())
         extraNotes.push(`Concept status: ${raw["concept_status"].trim()}`);
       if (raw["creative_direction_needed"]?.trim())
@@ -339,11 +387,11 @@ function Contact() {
       service: selectedService || raw["service"] || "",
       content_type:
         raw["content_type"] ||
-        (mode === "filming"
-          ? [raw["video_type"], raw["music_genre"]].filter(Boolean).join(" · ").slice(0, 200)
-          : mode === "partner"
-            ? partnerDeliverables.join(", ").slice(0, 200)
-            : ""),
+        [raw["project_type"], raw["video_type"], raw["music_genre"]]
+          .filter(Boolean)
+          .join(" · ")
+          .slice(0, 200) ||
+        (mode === "partner" ? partnerDeliverables.join(", ").slice(0, 200) : ""),
       description: composedDescription,
     };
 
@@ -633,6 +681,65 @@ function Contact() {
                 </select>
               </Field>
 
+              <Field name="project_type" label="Project type">
+                <select
+                  name="project_type"
+                  className={field}
+                  value={projectType}
+                  onChange={(e) => setProjectType(e.target.value)}
+                >
+                  {PROJECT_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field name="project_location" label="Project location (city and country)">
+                <input
+                  name="project_location"
+                  className={field}
+                  placeholder="e.g. Lagos, Nigeria · London, UK · Atlanta, USA"
+                />
+              </Field>
+
+              {(mode === "filming" ||
+                mode === "partner" ||
+                /production|promotional|other/i.test(projectType)) && (
+                <>
+                  <Field name="has_filming_crew" label="Do you already have a filming crew?">
+                    <select name="has_filming_crew" className={field} defaultValue="">
+                      <option value="">Select an option (optional)</option>
+                      <option>No — need local production partners</option>
+                      <option>Yes — crew is already arranged</option>
+                      <option>Not sure yet — open to recommendation</option>
+                    </select>
+                  </Field>
+                  <Field
+                    name="needs_local_coordination"
+                    label="Do you need 74 STUDIO to coordinate local production?"
+                  >
+                    <select name="needs_local_coordination" className={field} defaultValue="">
+                      <option value="">Select an option (optional)</option>
+                      <option>Yes — coordinate vetted local crew &amp; direction</option>
+                      <option>No — editing, animation or remote creative only</option>
+                      <option>Open to studio recommendation</option>
+                    </select>
+                  </Field>
+                </>
+              )}
+
+              <div className="sm:col-span-2">
+                <Field name="expected_deliverables" label="Expected deliverables">
+                  <input
+                    name="expected_deliverables"
+                    className={field}
+                    placeholder="e.g. Full 16:9 4K music video, 3 vertical Reels teasers, cover artwork"
+                  />
+                </Field>
+              </div>
+
               {mode === "filming" && (
                 <>
                   <Field name="song_title" label="Song title">
@@ -652,21 +759,14 @@ function Contact() {
                   <Field name="runtime" error={errors["runtime"]} label="Song length">
                     <input name="runtime" placeholder="e.g. 3:15 (optional)" className={field} />
                   </Field>
-                  <Field name="filming_location" label="Preferred filming location">
-                    <input
-                      name="filming_location"
-                      className={field}
-                      placeholder="City / country — remote crew available"
-                    />
-                  </Field>
                   <Field
                     name="deadline"
                     error={errors["deadline"]}
-                    label="Preferred shoot or release date"
+                    label="Preferred production date"
                   >
                     <input name="deadline" type="date" className={field} />
                   </Field>
-                  <Field name="video_type" label="Type of video wanted">
+                  <Field name="video_type" label="Visual production approach">
                     <select name="video_type" className={field} defaultValue="">
                       <option value="">Not decided yet / open to recommendation</option>
                       <option>On-location artist performance shoot</option>
@@ -759,7 +859,7 @@ function Contact() {
                   <Field
                     name="deadline"
                     error={errors["deadline"]}
-                    label="Target launch or release date"
+                    label="Preferred production date"
                   >
                     <input name="deadline" type="date" className={field} />
                   </Field>
@@ -933,17 +1033,18 @@ function Contact() {
               )}
 
               <div className="sm:col-span-2">
-                <Field
-                  name="budget"
-                  error={errors["budget"]}
-                  label={mode === "filming" ? "Estimated production budget" : "Budget"}
-                >
+                <Field name="budget" error={errors["budget"]} label="Estimated budget">
                   <input
                     name="budget"
                     placeholder="e.g. $1,500, under $500, or open to studio quote"
                     className={field}
                   />
                 </Field>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Physical filming availability depends on location, project requirements, and
+                  confirmed local production arrangements. Local production costs, crew, and travel
+                  arrangements are assessed separately where applicable.
+                </p>
               </div>
 
               {(mode === "partner" || mode === "filming") && (
@@ -1046,7 +1147,7 @@ function Contact() {
                 <Field
                   name="description"
                   error={errors["description"]}
-                  label="Project details & creative notes *"
+                  label="Additional project details *"
                 >
                   <textarea
                     name="description"
@@ -1095,10 +1196,11 @@ function Contact() {
             </a>
           </div>
           <div>
-            <p className="eyebrow">Remote filming</p>
+            <p className="eyebrow">Location-Based Production</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Need an on-location shoot? 74 STUDIO directs your project and coordinates remotely
-              with vetted production professionals in your chosen city or region.
+              Need an on-location shoot? Subject to location, project requirements, and confirmed
+              local arrangements, 74 STUDIO coordinates vetted local directors and cinematographers
+              while managing creative direction and post-production directly.
             </p>
           </div>
           <div>

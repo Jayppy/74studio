@@ -18,13 +18,33 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    optimizeDeps: {
+      include: [
+        "@radix-ui/react-accordion",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-popover",
+        "@radix-ui/react-slot",
+        "@supabase/supabase-js",
+        "@tanstack/react-query",
+        "class-variance-authority",
+        "clsx",
+        "cmdk",
+        "lucide-react",
+        "sonner",
+        "tailwind-merge",
+        "zod",
+      ],
+    },
     server: {
       host: "0.0.0.0",
       port: 3000,
       allowedHosts: true,
+      hmr: process.env["LOVABLE_SANDBOX"] === "1" ? { overlay: false } : false,
       watch: {
         ignored: [
           "**/.output/**",
+          "**/.tanstack/**",
+          "**/.lovable/**",
           "**/dist/**",
           "**/.wrangler/**",
           "**/public/portfolio-videos/**",

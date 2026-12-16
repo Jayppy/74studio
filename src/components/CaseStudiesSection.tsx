@@ -80,7 +80,7 @@ export function CaseStudiesSection() {
                     height={360}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-cover opacity-90 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100"
+                    className="h-full w-full object-cover opacity-90 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:opacity-100"
                   />
                   {isHovering && (
                     <video
@@ -98,7 +98,7 @@ export function CaseStudiesSection() {
                     className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/20 transition group-hover:bg-background/5"
                     aria-hidden="true"
                   >
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-foreground/30 bg-background/90 text-foreground transition duration-300 group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-foreground/30 bg-background/90 text-foreground transition duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:border-steel group-hover:bg-steel group-hover:text-primary-foreground">
                       <Play className="h-5 w-5 fill-current" />
                     </span>
                   </span>
@@ -116,6 +116,12 @@ export function CaseStudiesSection() {
                   </p>
 
                   <dl className="mt-6 space-y-4 border-t border-border/80 pt-5 text-sm">
+                    <div>
+                      <dt className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/75">
+                        74 STUDIO role
+                      </dt>
+                      <dd className="mt-1 font-medium text-steel">{study.studioRole}</dd>
+                    </div>
                     <div>
                       <dt className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/75">
                         Brief

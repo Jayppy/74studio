@@ -15,6 +15,7 @@ import {
   matchesOriginFilter,
   matchesShowcaseTab,
   projectOriginBadge,
+  projectRoleLabel,
   PROJECTS,
   SHOWCASE_TABS,
   SHOWREEL_TRACKS,
@@ -73,13 +74,19 @@ describe("home Selected works", () => {
 
     expect(SHOWCASE_TABS).toEqual([
       "All",
-      "Music Videos",
-      "Video Editing",
-      "Visualizers & Lyric",
-      "Animation",
-      "Cover Art",
-      "Promotional",
+      "Music Video Production",
+      "Music Video Editing & Post",
+      "Creative Direction",
+      "Animation & Motion Graphics",
+      "Release Visual Identity",
+      "Promotional Video Content",
     ]);
+
+    for (const p of portfolioItems) {
+      const role = projectRoleLabel(p);
+      expect(role).toContain("Role:");
+      expect(role).not.toMatch(/local production partner/i);
+    }
 
     for (const tab of SHOWCASE_TABS) {
       expect(homeItems.filter((p) => matchesShowcaseTab(p, tab)).length).toBeGreaterThan(0);
